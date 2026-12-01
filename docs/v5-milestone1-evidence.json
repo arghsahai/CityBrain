@@ -21,11 +21,13 @@
   "parent": "422c31ada8010fd50deb7e9b5f6cf4c7b32ce532",
   "baseline_passed": 499,
   "pytest_passed": 506,
-  "pytest_seconds": 41.6,
+  "pytest_seconds": 39.36,
   "legacy_passed": 10,
   "historical_expected": 2172,
   "historical_actual": 2172,
   "historical_mismatches": 0,
   "parent_second_leg_reproduction": "FAILED_AS_EXPECTED",
-  "browser_output": "/tmp/citybrain-v5-browser-fourth"
+  "browser_output": "/tmp/citybrain-v5-browser-final",
+  "implementation_commit": "9c313bd15ed8f8ec7148929c2d0f834d417b6726",
+  "draft_pr": "https://github.com/arghsahai/CityBrain/pull/14"
 }

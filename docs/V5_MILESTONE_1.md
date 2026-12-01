@@ -43,7 +43,7 @@ The script starts/stops its own disposable loopback server and ephemeral role cr
 
 - Untouched parent checkout: **499 passed in 39.20 s**. Initial sandbox-only socket failures were environment failures; a clean isolated clone with retained evidence and socket permissions passed.
 - Parent second-leg regression: **1 failed**, demonstrating the reported defect. Fixed regression passes.
-- Full V5 suite: **506 passed in 41.60 s**. A repeat run also passed 506 in 42.63 s; no test-count matching edits.
+- Full V5 suite: **506 passed in 39.36 s** on final implementation `9c313bd15ed8f8ec7148929c2d0f834d417b6726`. Earlier milestone runs passed 506 in 41.60/42.63 s; no test-count matching edits.
 - All ten root-level legacy scripts passed.
 - Historical validator: **2172 expected/actual**, zero missing, extra, hash or size differences. No official trials regenerated.
 - Browser walkthrough completed with a hospital-leg traffic diversion, same hospital retained, explicit completion, zero page errors and zero provider requests. Mobile screenshots inspected; no horizontal overflow at 800/390 px.
@@ -65,3 +65,5 @@ Tests cover persistent recovery via a second database connection; terminal/inval
 ## Limits and next milestone
 
 All incidents and resources are TEST. Positions are MANUAL_TEST, never GPS. Hospital endpoints are roads, not validated entrances. Estimated times are not clinical or real-world validation. Existing record retention is 24 hours on activity; this is bounded local demonstration persistence, not long-term clinical storage. One local operator role currently serves driver/crew controls; add scoped crew identities and authenticated fleet participation next. No automated diagnosis, genuine HERE request, real dispatch or physical signal control is introduced. Further work: richer driver guidance, task-scoped identity, concurrent-operator UX, broader browser/hardware checks, clinical/facility partnerships and authorized external integration.
+
+Draft PR: https://github.com/arghsahai/CityBrain/pull/14 (parent V4.2; never merged by this task). Final arrival confirmations also revalidate current route/hospital suitability before writing completion.
