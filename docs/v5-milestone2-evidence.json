@@ -1,0 +1,161 @@
+{
+  "date": "2026-12-01",
+  "baseline_commit": "9923ca5759af91770be6eb9208df2b2ee1f6d6b4",
+  "environment": {
+    "name": "CityBrain-V5-Cloud",
+    "state": "running",
+    "connectivity": "connected",
+    "source_matches_latest_published": true,
+    "config_version": "935d0a9bc875b1f36b77ff0097ecf08c0e0f5eb5bb37d33dd9cd7cacc3321e0f~cecfgver_6b0e8b9d8d0c81928d47f74abe688040",
+    "python": "3.12.14",
+    "sumo": "1.27.1",
+    "traci_probe": "connected API 22; advanced 1.0 s; closed",
+    "chromium": "156.0.8078.79",
+    "git": "2.56.1",
+    "pip_check": "PASS"
+  },
+  "pytest": {
+    "baseline_passed": 505,
+    "final_passed": 510,
+    "failed": 1,
+    "failure": "tests/test_chennai.py::test_historical_integrity",
+    "final_seconds": 68.09,
+    "targeted_passed": 17,
+    "targeted_seconds": 7.74
+  },
+  "legacy_scripts": {
+    "passed": 10,
+    "failed": 0
+  },
+  "syntax_and_diff_checks": "PASS",
+  "historical_audit": "v5-cloud-historical-audit.json",
+  "historical_cli_exit": 1,
+  "browsers": {
+    "crew": {
+      "scoped_crew": true,
+      "separate_operator_approval": true,
+      "fleet_participation": true,
+      "completed_both_legs": true,
+      "revoked_session_cleared": true,
+      "widths": [
+        800,
+        390
+      ],
+      "page_errors": [],
+      "external_requests": 0,
+      "provider_requests": 0
+    },
+    "missions": {
+      "states": [
+        "REPORTED",
+        "VERIFIED",
+        "ASSIGNED",
+        "ASSIGNED",
+        "EN_ROUTE_TO_INCIDENT",
+        "AT_INCIDENT",
+        "ASSESSED",
+        "HOSPITAL_CONFIRMED",
+        "HOSPITAL_CONFIRMED",
+        "EN_ROUTE_TO_HOSPITAL",
+        "EN_ROUTE_TO_HOSPITAL",
+        "COMPLETED"
+      ],
+      "second_leg_diversion": true,
+      "confirmed_hospital_preserved": true,
+      "source": "SYNTHETIC_TEST",
+      "page_errors": [],
+      "provider_requests": 0
+    },
+    "live": {
+      "source": "SYNTHETIC_TEST",
+      "provider_requests": 0,
+      "first_slice": {
+        "status": "PENDING_OPERATOR_REVIEW",
+        "edges": 70,
+        "estimated_edges": 70,
+        "observed_edges": 0
+      },
+      "closure_overlays": [
+        1,
+        0,
+        1
+      ],
+      "future_quarantine_and_recovery": true,
+      "layouts": {
+        "800": "NO_HORIZONTAL_OVERFLOW",
+        "390": "NO_HORIZONTAL_OVERFLOW"
+      },
+      "logout_private_state_cleared": true,
+      "hospital_portal": "FACILITY_SCOPED_STAFF_REPORTED",
+      "cesium_initialized": true,
+      "cesium_road_alignment": "PASS",
+      "cesium_route_alignment": "PASS",
+      "window_errors": {
+        "scene": [],
+        "fallback": []
+      },
+      "http_errors": [],
+      "page_errors": [],
+      "blocked_external_requests": []
+    },
+    "here": {
+      "source": "REPLAY",
+      "provider_requests": 0,
+      "closure_overlays": [
+        1,
+        0,
+        1
+      ],
+      "alternative_edges": 73,
+      "decision": "KEEP",
+      "comparison": {
+        "current_cost_seconds": 411.65879730410916,
+        "alternative_cost_seconds": 411.6587973041092,
+        "improvement_seconds": -5.684341886080802e-14,
+        "current_route_invalid": false,
+        "cooldown_seconds": 60,
+        "minimum_improvement_seconds": 30,
+        "minimum_improvement_fraction": 0.1
+      },
+      "page_errors": [],
+      "external_requests": [],
+      "accounting": {
+        "mode": "REPLAY",
+        "attempted": {
+          "flow": 4,
+          "incidents": 4
+        },
+        "real_requests": {
+          "flow": 0,
+          "incidents": 0
+        },
+        "total_limit": 20,
+        "endpoint_limits": {
+          "flow": 20,
+          "incidents": 20
+        },
+        "remaining": 12,
+        "endpoint_status": {
+          "flow": "FETCHED",
+          "incidents": "FETCHED"
+        },
+        "stop_reason": null,
+        "area": [
+          80.132,
+          12.823,
+          80.174,
+          12.863
+        ],
+        "poll_seconds": 60,
+        "session_seconds": 900
+      }
+    }
+  },
+  "constraints": {
+    "historical_experiments_regenerated": false,
+    "historical_manifest_modified": false,
+    "main_modified": false,
+    "prs_merged": false,
+    "paid_provider_requests": 0
+  }
+}

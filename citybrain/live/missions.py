@@ -16,6 +16,8 @@ class Missions:
     def __init__(self,service):
         self.service=service
         self.store=service.store
+        from .crew import CrewAccess
+        self.crew=CrewAccess(self)
 
     @contextmanager
     def transaction(self):
@@ -55,13 +57,16 @@ class Missions:
         m=self.get(key)
         return dict(id=m['id'],state=m['state'],test=True,updated_at=m['updated_at'])
 
-    def fleet(self,body):
+    def fleet(self,body,crew_id=None):
         key=body.get('id')
         if not isinstance(key,str) or not key.startswith('TEST-') or len(key)>64:raise LiveError('TEST_AMBULANCE_ID_REQUIRED')
         if type(body.get('available')) is not bool:raise LiveError('AVAILABILITY_REQUIRED')
         position=self.service.graph.snap(body.get('coordinates'),body.get('edge'))
         with self.transaction():
+            if crew_id is not None and self.crew.active(crew_id)['ambulance_id']!=key:
+                raise LiveError('CREW_FLEET_SCOPE_REQUIRED')
             old=self.store.get('fleet',key)
+            if crew_id is not None and not old:raise LiveError('AMBULANCE_NOT_FOUND')
             if old and old.get('mission_id'):raise LiveError('ASSIGNED_USE_MISSION_POSITION')
             if not old and len(self.store.rows('fleet'))>=100:raise LiveError('FLEET_LIMIT')
             row=dict(id=key,available=body['available'],position=position,source='MANUAL_TEST',mission_id=None,updated_at=self.service.iso())
@@ -94,38 +99,51 @@ class Missions:
             rows.append(dict(id=a['id'],eta_seconds=r['eta_seconds'],eta_label=r['eta_label'],eta_provenance=r['eta_provenance'],reason='AVAILABLE_REACHABLE_TRAFFIC_AWARE_ESTIMATE'))
         return sorted(rows,key=lambda r:(r['eta_seconds'],r['id']))
 
-    def position(self,key,body):
+    def position(self,key,body,crew_id=None):
         snap=self.service.graph.snap(body.get('coordinates'),body.get('edge'))
         with self.transaction():
             m=self.get(key)
+            if crew_id is not None:self.crew.authorize(crew_id,m)
             if m['state'] in TERMINAL or not m['ambulance_id']:raise LiveError('ACTIVE_ASSIGNMENT_REQUIRED')
             a=self.store.get('fleet',m['ambulance_id']);a.update(position=snap,source='MANUAL_TEST',updated_at=self.service.iso());self.save('fleet',a)
             if m['request']:
                 e=self.engine(m);e.reassess('MANUAL_TEST_POSITION',force=True);self.collect(m,e)
-            self.record(m,'MANUAL_TEST_POSITION');self.save('missions',m);return m
+            self.record(m,'MANUAL_TEST_POSITION')
+            if crew_id is not None:m['history'][-1]['actor']=crew_id
+            self.save('missions',m);return m
 
-    def route(self,key,body):
+    def route(self,key,body,crew_id=None):
         with self.transaction():
             m=self.get(key)
+            if crew_id is not None:self.crew.authorize(crew_id,m)
             if m['state'] not in {'ASSIGNED','HOSPITAL_CONFIRMED'}:raise LiveError('ROUTE_INITIATION_STATE_REQUIRED')
             second=m['state']=='HOSPITAL_CONFIRMED'
             request=dict(leg='INCIDENT_TO_HOSPITAL' if second else 'AMBULANCE_TO_INCIDENT',incident_id=m['incident_id'],
                 incident_edge=body.get('incident_edge'),incident_arrival_confirmed=bool(m['arrival_confirmations'].get('incident')),
                 hospital_id=m['hospital_id'],require_icu=bool((m['assessment'] or {}).get('icu')),require_trauma=bool((m['assessment'] or {}).get('trauma')))
             e=self.engine(m);e.recommend(request);self.collect(m,e)
-            self.record(m,'ROUTE_RECOMMENDED');self.save('missions',m);return m
+            self.record(m,'ROUTE_RECOMMENDED')
+            if crew_id is not None:m['history'][-1]['actor']=crew_id
+            self.save('missions',m);return m
 
     def refresh(self,key):
         with self.transaction():
             m=self.get(key)
-            if m['request'] and m['state'] not in TERMINAL:
-                e=self.engine(m);e.reassess('MISSION_TRAFFIC_REASSESSMENT');self.collect(m,e);self.save('missions',m)
+            self.reassess(m)
             return m
 
-    def action(self,key,body):
+    def reassess(self,m):
+        if m['request'] and m['state'] not in TERMINAL:
+            e=self.engine(m);e.reassess('MISSION_TRAFFIC_REASSESSMENT');self.collect(m,e);self.save('missions',m)
+
+    def action(self,key,body,crew_id=None):
         action=body.get('action')
         with self.transaction():
             m=self.get(key);state=m['state']
+            if crew_id is not None:
+                self.crew.authorize(crew_id,m)
+                if action not in {'START','ARRIVE','ASSESS','CONFIRM_HOSPITAL'}:
+                    raise LiveError('CREW_ACTION_FORBIDDEN')
             if state in TERMINAL:raise LiveError('MISSION_TERMINAL')
             if action=='VERIFY':
                 if state!='REPORTED':raise LiveError('INVALID_MISSION_TRANSITION')
@@ -172,4 +190,6 @@ class Missions:
             else:raise LiveError('UNKNOWN_MISSION_ACTION')
             if m['state'] in TERMINAL and m['ambulance_id']:
                 a=self.store.get('fleet',m['ambulance_id']);a.update(mission_id=None,available=True);self.save('fleet',a)
-            self.record(m,action);self.save('missions',m);return m
+            self.record(m,action)
+            if crew_id is not None:m['history'][-1]['actor']=crew_id
+            self.save('missions',m);return m

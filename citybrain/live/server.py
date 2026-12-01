@@ -103,7 +103,10 @@ def make_server(service=None,credentials=None,port=8784):
             origin=self.headers.get('Origin')
             if origin and origin!=f'http://{host}':
                 raise LiveError('INVALID_ORIGIN')
-            return credentials.role(self.headers.get('Authorization'))
+            header=self.headers.get('Authorization')
+            role=credentials.role(header)
+            self.crew=missions.crew.authenticate(header) if role is None else None
+            return role or ('crew' if self.crew else None)
 
         def do_GET(self):
             try:
@@ -113,12 +116,13 @@ def make_server(service=None,credentials=None,port=8784):
                     from urllib.parse import parse_qs
                     return self.reply(missions.public(parse_qs(urlparse(self.path).query).get('id',[''])[0]))
                 if path=='/api/live/missions':
+                    if role=='crew':return self.reply(missions.crew.view(self.crew['id']))
                     if role!='operator':return self.reply(dict(error='OPERATOR_AUTHORIZATION_REQUIRED'),403)
-                    return self.reply(dict(missions=[missions.refresh(m['id']) for m in service.store.rows('missions')],fleet=service.store.rows('fleet')))
+                    return self.reply(dict(missions=[missions.refresh(m['id']) for m in service.store.rows('missions')],fleet=service.store.rows('fleet'),crew=[missions.crew.public(r) for r in service.store.rows('crew')]))
                 if path=='/api/live/session':
                     if not role:
                         return self.reply(dict(error='AUTHENTICATION_REQUIRED'),401)
-                    return self.reply(dict(role=role,facility=credentials.facility if role=='hospital' else None))
+                    return self.reply(dict(role=role,facility=credentials.facility if role=='hospital' else None,crew=self.crew))
                 if path=='/api/live/state':
                     if self.headers.get('Authorization') and not role:
                         return self.reply(dict(error='AUTHENTICATION_REQUIRED'),401)
@@ -178,8 +182,17 @@ def make_server(service=None,credentials=None,port=8784):
                     if role!='hospital' or key!=credentials.facility:
                         return self.reply(dict(error='FACILITY_AUTHORIZATION_REQUIRED'),403)
                     return self.reply(service.hospital_update(key,body,'facility:'+key))
+                if role=='crew':
+                    crew_id=self.crew['id']
+                    if path=='/api/live/fleet':return self.reply(missions.fleet(body,crew_id=crew_id))
+                    if path=='/api/live/mission-action':return self.reply(missions.crew.mission_view(missions.action(body.get('id'),body,crew_id=crew_id)))
+                    if path=='/api/live/mission-position':return self.reply(missions.crew.mission_view(missions.position(body.get('id'),body,crew_id=crew_id)))
+                    if path=='/api/live/mission-route':return self.reply(missions.crew.mission_view(missions.route(body.get('id'),body,crew_id=crew_id)))
+                    return self.reply(dict(error='CREW_ACTION_FORBIDDEN'),403)
                 if role!='operator':
                     return self.reply(dict(error='OPERATOR_AUTHORIZATION_REQUIRED'),403)
+                if path=='/api/live/crew-enroll':return self.reply(missions.crew.enroll(body),201)
+                if path=='/api/live/crew-revoke':return self.reply(missions.crew.revoke(body.get('crew_id')))
                 if path=='/api/live/fleet':return self.reply(missions.fleet(body))
                 if path=='/api/live/mission-action':return self.reply(missions.action(body.get('id'),body))
                 if path=='/api/live/mission-position':return self.reply(missions.position(body.get('id'),body))

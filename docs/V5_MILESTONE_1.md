@@ -64,6 +64,8 @@ Tests cover persistent recovery via a second database connection; terminal/inval
 
 ## Limits and next milestone
 
+Update: scoped crew credentials and authenticated TEST fleet participation are now implemented in [milestone 2](V5_MILESTONE_2.md). The original milestone 1 validation describes its workstation; [fresh Cloud verification](V5_CLOUD_VERIFICATION.md) records the restored checkout's missing historical evidence.
+
 All incidents and resources are TEST. Positions are MANUAL_TEST, never GPS. Hospital endpoints are roads, not validated entrances. Estimated times are not clinical or real-world validation. Existing record retention is 24 hours on activity; this is bounded local demonstration persistence, not long-term clinical storage. One local operator role currently serves driver/crew controls; add scoped crew identities and authenticated fleet participation next. No automated diagnosis, genuine HERE request, real dispatch or physical signal control is introduced. Further work: richer driver guidance, task-scoped identity, concurrent-operator UX, broader browser/hardware checks, clinical/facility partnerships and authorized external integration.
 
 Draft PR: https://github.com/arghsahai/CityBrain/pull/14 (parent V4.2; never merged by this task). Final arrival confirmations also revalidate current route/hospital suitability before writing completion.

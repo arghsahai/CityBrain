@@ -2,6 +2,8 @@
 
 **Local, single-team research prototype only.** No production emergency operations, patient records, authenticated fleet feed or verified institutional identities. Internet deployment is unsupported: it needs TLS, individual identity/MFA, revocation/session controls, deployment hardening, external abuse protection, privacy/legal review and operational safety validation.
 
+V5 additionally supports [locally enrolled, ambulance-scoped TEST crew credentials](V5_MILESTONE_2.md), with hashed storage, 12-hour expiry and operator revocation. This authenticates prototype participants; it does not provide an external fleet feed or institutional identity verification.
+
 ## Access controls
 
 - Loopback bind; exact local Host and same-origin Origin allowlist; no CORS; JSON-only writes prevent browser simple-form CSRF. No credential cookies. CSP prohibits frames, third-party scripts and base-URL injection. Only optional OSM imagery tiles are allowed off-origin.
