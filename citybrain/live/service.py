@@ -136,7 +136,10 @@ class LiveService:
             beds=body.get('beds')
             if beds is not None and (type(beds) is not int or not 0<=beds<=10000):
                 raise LiveError('INVALID_BED_COUNT')
+            from .assessment import choices
+            capabilities=choices(body.get('capabilities',[]),{'OXYGEN','ISOLATION'},'INVALID_FACILITY_CAPABILITIES')
             row=dict(accepting=body.get('accepting'),trauma=body.get('trauma'),icu=body.get('icu'),beds=beds,
+                     capabilities=capabilities,
                      notes=text(body.get('notes',''),200),updated_at=self.iso(),updated_epoch=self.now(),
                      source='STAFF_REPORTED',operator=actor)
             self.store.put('hospital',key,row,self.now(),100)
@@ -202,9 +205,11 @@ class LiveService:
             choices=[]
             for h in self.hospitals():
                 status=h['status']
-                if (not status or status['accepting'] is not True or status['beds'] is None or status['beds']<getattr(self,'required_patient_count',1) or
-                    body.get('require_trauma') and status['trauma'] is not True or
-                    body.get('require_icu') and status['icu'] is not True):
+                from .assessment import suitable
+                if not suitable(status,dict(patient_count=getattr(self,'required_patient_count',1),
+                    transport_required=getattr(self,'transport_required',True),
+                    required_capabilities=getattr(self,'required_capabilities',[]),
+                    trauma=body.get('require_trauma'),icu=body.get('require_icu'))):
                     continue
                 if body.get('hospital_id') and body['hospital_id']!=h['id']:
                     continue

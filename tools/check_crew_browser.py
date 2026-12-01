@@ -137,9 +137,9 @@ def main():
 
             depart('EN_ROUTE_TO_INCIDENT')
             move_to_end(); action('ARRIVE', 'AT_INCIDENT')
-            crew.check('#crew-qualified'); action('ASSESS', 'ASSESSED')
+            crew.check('#crew-qualified');crew.select_option('#crew-urgency','URGENT');crew.check('#crew-oxygen');action('ASSESS', 'ASSESSED')
             response = op.request.post(base+'/api/live/hospital',
-                                       data=dict(hospital_id=hid, accepting=True, beds=2),
+                                       data=dict(hospital_id=hid, accepting=True, beds=2,capabilities=['OXYGEN']),
                                        headers={'Authorization': 'Bearer '+hospital})
             assert response.status == 200
             crew.click('#hospital-rank')

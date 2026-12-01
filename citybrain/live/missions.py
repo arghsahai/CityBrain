@@ -80,6 +80,8 @@ class Missions:
         e.ambulance['available']=True  # Available to its owning mission only, not fleet selection.
         e.current=deepcopy(m['recommendation']);e.route_request=m['request'];e.transport_context=m['transport_context']
         e.required_patient_count=(m['assessment'] or {}).get('patient_count',1)
+        e.required_capabilities=(m['assessment'] or {}).get('required_capabilities',[])
+        e.transport_required=(m['assessment'] or {}).get('transport_required',True)
         e.last_change=m.get('last_change');e.history=m.get('route_history',[])
         return e
 
@@ -184,7 +186,7 @@ class Missions:
             m=self.get(key);state=m['state']
             if crew_id is not None:
                 self.crew.authorize(crew_id,m)
-                if action not in {'START','ARRIVE','ASSESS','CONFIRM_HOSPITAL'}:
+                if action not in {'START','ARRIVE','ASSESS','CONFIRM_HOSPITAL','COMPLETE_NO_TRANSPORT'}:
                     raise LiveError('CREW_ACTION_FORBIDDEN')
             if state in TERMINAL:raise LiveError('MISSION_TERMINAL')
             if action in {'START','ARRIVE'} and m['ambulance_id']:
@@ -205,13 +207,18 @@ class Missions:
             elif action=='ASSESS':
                 if state!='AT_INCIDENT' or not m['arrival_confirmations'].get('incident'):raise LiveError('CONFIRMED_INCIDENT_ARRIVAL_REQUIRED')
                 a=body.get('assessment',{})
-                if set(a)!={'patient_count','icu','trauma','qualified'} or type(a['patient_count']) is not int or not 1<=a['patient_count']<=100 or any(type(a[k]) is not bool for k in ('icu','trauma','qualified')) or not a['qualified']:raise LiveError('QUALIFIED_STRUCTURED_ASSESSMENT_REQUIRED')
-                m.update(assessment=a,state='ASSESSED')
+                from .assessment import assessment
+                m.update(assessment=assessment(a,self.service.iso()),assessment_id=secrets.token_hex(12),state='ASSESSED')
+            elif action=='COMPLETE_NO_TRANSPORT':
+                if state!='ASSESSED' or m['assessment'].get('transport_required',True) or body.get('qualified') is not True or body.get('confirmed') is not True:
+                    raise LiveError('QUALIFIED_NO_TRANSPORT_CONFIRMATION_REQUIRED')
+                m.update(state='COMPLETED',request=None,completion_reason='QUALIFIED_TEST_NO_TRANSPORT')
             elif action=='CONFIRM_HOSPITAL':
                 if state!='ASSESSED' or body.get('qualified') is not True:raise LiveError('QUALIFIED_HOSPITAL_CONFIRMATION_REQUIRED')
                 hid=body.get('hospital_id');h=next((h for h in self.service.hospitals() if h['id']==hid),None)
                 status=h and h['status']
-                if not status or status['accepting'] is not True or not status['beds'] or status['beds']<m['assessment']['patient_count'] or m['assessment']['icu'] and status['icu'] is not True or m['assessment']['trauma'] and status['trauma'] is not True:raise LiveError('FRESH_SUITABLE_HOSPITAL_REQUIRED')
+                from .assessment import suitable
+                if not suitable(status,m['assessment']):raise LiveError('FRESH_SUITABLE_HOSPITAL_REQUIRED')
                 m.update(hospital_id=hid,state='HOSPITAL_CONFIRMED',hospital_confirmation_at=self.service.iso())
             elif action=='START':
                 if state not in {'ASSIGNED','HOSPITAL_CONFIRMED'}:raise LiveError('INVALID_MISSION_TRANSITION')

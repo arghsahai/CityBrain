@@ -117,3 +117,35 @@ def test_guidance_reassesses_manual_off_route_and_retains_hospital(setup):
     assert row['guidance']['position']['edge']==edge
     assert not row['guidance']['field_validated']
     assert 'guidance' not in m.public(key)
+
+
+def assessed(setup,**changes):
+    s,m,key,path,clock=assigned(setup);depart(m,key,path)
+    end=m.get(key)['recommendation']['geometry'][-1]
+    m.position(key,dict(edge=end['edge'],coordinates=end['coordinates'][-1]));act(m,key,'ARRIVE',confirmed=True)
+    act(m,key,'ASSESS',assessment=dict(dict(patient_count=1,icu=False,trauma=False,qualified=True),**changes))
+    return s,m,key,path,clock
+
+
+def test_structured_requirements_drive_hospital_candidates_and_confirmation(setup):
+    s,m,key,path,_=assessed(setup,urgency='URGENT',required_capabilities=['OXYGEN'],logistics=['STRETCHER'])
+    hid=s.directory[0]['id'];s.hospital_update(hid,dict(accepting=True,beds=2),'staff')
+    assert m.hospitals(key)==[]
+    with pytest.raises(LiveError,match='FRESH_SUITABLE_HOSPITAL_REQUIRED'):act(m,key,'CONFIRM_HOSPITAL',hospital_id=hid,qualified=True)
+    s.hospital_update(hid,dict(accepting=True,beds=2,capabilities=['OXYGEN']),'staff')
+    assert m.hospitals(key)[0]['id']==hid
+    assert m.get(key)['assessment']['assessed_at']
+    act(m,key,'CONFIRM_HOSPITAL',hospital_id=hid,qualified=True)
+    m.route(key,dict(incident_edge=path[10]))
+    assert m.get(key)['recommendation']['hospital']['id']==hid
+
+
+def test_no_transport_requires_separate_confirmation_and_releases_resource(setup):
+    s,m,key,path,_=assessed(setup,transport_required=False)
+    assert m.hospitals(key)==[]
+    with pytest.raises(LiveError):act(m,key,'COMPLETE_NO_TRANSPORT',qualified=True)
+    act(m,key,'COMPLETE_NO_TRANSPORT',qualified=True,confirmed=True)
+    assert m.get(key)['state']=='COMPLETED'
+    assert m.get(key)['completion_reason']=='QUALIFIED_TEST_NO_TRANSPORT'
+    assert 'hospital' not in m.get(key)['arrival_confirmations']
+    assert s.store.get('fleet','TEST-1')['available']
