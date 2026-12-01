@@ -8,6 +8,12 @@ A route may become unsuitable after dispatch. CityBrain evaluates the remaining 
 
 **Current completion evidence:** [Final project status](docs/FINAL_PROJECT_STATUS.md) · [Demo readiness](docs/FINAL_DEMO_READINESS.md) · [Academic submission package](deliverables/final-academic-submission/).
 
+## V5 TEST mission showcase
+
+The separate `feature/citybrain-v5-showcase` branch adds [persistent two-leg TEST missions](docs/V5_MILESTONE_1.md) and [scoped crew credentials and authenticated fleet participation](docs/V5_MILESTONE_2.md). Crew see only their ambulance's current assignment; operators approve routes and control enrollment/revocation. The [extended session](docs/V5_EXTENDED_SESSION.md) adds hospital candidate ranking, approximate journey guidance and consented TEST browser-device sharing alongside manual positions. The [second extended session](docs/V5_SESSION_2.md) adds dedicated `/citizen`, `/crew`, `/hospital` and `/control` workspaces, structured assessments, per-mission facility acceptance and an [isolated SUMO contract probe](docs/V5_SIGNAL_PRIORITY_CONTRACT.md) with interventions disabled. This remains a local research prototype with provider requests disabled.
+
+[Cloud restoration verification](docs/V5_CLOUD_VERIFICATION.md) documents the current checks and historical-data limitation: 2,148 ignored evidence paths are absent from the checkout, so the historical integrity test remains failing. Neither historical experiments nor the frozen manifest was changed.
+
 ## V4 extension — separate local live-data prototype
 
 V3 below is preserved. The additive [V4 implementation PR #11 (merged)](https://github.com/arghsahai/CityBrain/pull/11) provides public **test** incident reporting, authenticated local operator review, USER_SELECTED ambulance pins, bounded directed routing, offline traffic reassessment and facility-scoped staff-report testing. It runs without SUMO, has no authorized provider connection, and recommends routes without executing them. This is not an emergency service.

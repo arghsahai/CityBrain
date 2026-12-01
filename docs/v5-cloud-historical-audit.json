@@ -1,0 +1,54 @@
+{
+  "date": "2026-12-01",
+  "baseline_commit": "9923ca5759af91770be6eb9208df2b2ee1f6d6b4",
+  "expected": 2172,
+  "actual": 24,
+  "missing": 2148,
+  "extra": [],
+  "hash_mismatches": [],
+  "size_mismatches": [],
+  "present_tracked": 24,
+  "missing_tracked": 0,
+  "missing_ignored": 2148,
+  "missing_in_reachable_git_history": 0,
+  "ignore_rule": "experiments/results/*/ (.gitignore:22)",
+  "historical_manifest_sha256": "1bf2510c2b84d2f0373f2add1745d606905daa97239f990fbd87dba6ebe8459e",
+  "historical_manifest_container_sha256": "1651c211117c5fc3a4c2cfa3ad7df47affe43dc9922ab7ccd9b604181d85d96e",
+  "compact_archives": {
+    "experiments/results/s08_evidence_v1.tar.gz": {
+      "matching_missing_paths": 302,
+      "sha256": "f9a79bd622ff1442278a2837a55adf8512a6ed7c91e7343717a6d2a36e20696a"
+    },
+    "experiments/results/s08_evidence_v2.tar.gz": {
+      "matching_missing_paths": 302,
+      "sha256": "68ad1887d309a0c5ef2545cac1987043f1406b0caad7f27bf41eb5ca94d0ecae"
+    }
+  },
+  "missing_paths_in_compact_archives": 604,
+  "missing_paths_not_in_compact_archives": 1544,
+  "missing_by_directory": {
+    "experiments/results/demo-gui": 6,
+    "experiments/results/demo-headless": 6,
+    "experiments/results/final-runner-smoke": 27,
+    "experiments/results/integration-profiles": 39,
+    "experiments/results/integration-smoke": 87,
+    "experiments/results/matrix-heavy": 244,
+    "experiments/results/matrix-normal": 244,
+    "experiments/results/matrix-peak": 244,
+    "experiments/results/multi-change-smoke": 15,
+    "experiments/results/s05_seeded_validation": 102,
+    "experiments/results/s07_seeded_validation": 123,
+    "experiments/results/s08-analysis-v2": 8,
+    "experiments/results/s08-audit-smoke-v1": 16,
+    "experiments/results/s08-audit-smoke-v2": 16,
+    "experiments/results/s08-audit-smoke-v3": 28,
+    "experiments/results/s08-official-v1": 422,
+    "experiments/results/s08-official-v2": 422,
+    "experiments/results/scenario_smokes": 33,
+    "experiments/results/traffic_profile_smokes": 39,
+    "experiments/results/validated-runner-smoke": 27
+  },
+  "external_storage": "No LFS, submodule, DVC or external evidence storage configuration found in repository. No additional evidence found in workspace delivery folders; original workstation/backups unavailable.",
+  "conclusion": "Ignored historical working-tree evidence was not committed and is absent from this restored checkout. Compact S08 archives contain only a subset. This is a data-availability failure; retained bytes match the frozen manifest.",
+  "historical_changes": "None: no extraction, experiment regeneration, manifest edit or validator suppression."
+}

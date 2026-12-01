@@ -62,6 +62,8 @@ def make_server(service=None,credentials=None,port=8784):
     credentials=credentials or Credentials()
     if credentials.facility and credentials.facility not in {h['id'] for h in service.directory}:
         raise ValueError('Configured facility is not in the directory')
+    from .missions import Missions
+    missions=Missions(service)
     limits=Limits()
     assets=ROOT/'dashboard/live'
     cesium=ROOT/'dashboard/cesium/vendor'
@@ -101,16 +103,31 @@ def make_server(service=None,credentials=None,port=8784):
             origin=self.headers.get('Origin')
             if origin and origin!=f'http://{host}':
                 raise LiveError('INVALID_ORIGIN')
-            return credentials.role(self.headers.get('Authorization'))
+            header=self.headers.get('Authorization')
+            role=credentials.role(header)
+            self.crew=missions.crew.authenticate(header) if role is None else None
+            return role or ('crew' if self.crew else None)
 
         def do_GET(self):
             try:
                 role=self.boundary()
                 path=urlparse(self.path).path
+                if path in {'/api/live/mission-status','/api/live/mission-timeline'}:
+                    from urllib.parse import parse_qs
+                    receipt=parse_qs(urlparse(self.path).query).get('id',[''])[0]
+                    return self.reply(missions.public_timeline(receipt) if path.endswith('mission-timeline') else missions.public(receipt))
+                if path=='/api/live/missions':
+                    if role=='crew':return self.reply(missions.crew.view(self.crew['id']))
+                    if role!='operator':return self.reply(dict(error='OPERATOR_AUTHORIZATION_REQUIRED'),403)
+                    return self.reply(dict(missions=[missions.refresh(m['id']) for m in service.store.rows('missions')],fleet=service.store.rows('fleet'),crew=[missions.crew.public(r) for r in service.store.rows('crew')]))
+                if path=='/api/live/transport-requests':
+                    if role!='hospital':return self.reply(dict(error='FACILITY_AUTHORIZATION_REQUIRED'),403)
+                    from .transport import Transport
+                    return self.reply(Transport(missions).inbox(credentials.facility))
                 if path=='/api/live/session':
                     if not role:
                         return self.reply(dict(error='AUTHENTICATION_REQUIRED'),401)
-                    return self.reply(dict(role=role,facility=credentials.facility if role=='hospital' else None))
+                    return self.reply(dict(role=role,facility=credentials.facility if role=='hospital' else None,crew=self.crew))
                 if path=='/api/live/state':
                     if self.headers.get('Authorization') and not role:
                         return self.reply(dict(error='AUTHENTICATION_REQUIRED'),401)
@@ -122,7 +139,7 @@ def make_server(service=None,credentials=None,port=8784):
                     return self.reply(result)
                 if path=='/api/live/geography':
                     return self.reply(service.graph.geography())
-                static={'/':'index.html','/app.js':'app.js','/styles.css':'styles.css'}
+                static={'/citizen':'index.html','/crew':'index.html','/hospital':'index.html','/control':'index.html','/workspaces.js':'workspaces.js','/':'index.html','/app.js':'app.js','/missions.js':'missions.js','/styles.css':'styles.css'}
                 target=assets/static[path] if path in static else None
                 if path.startswith('/vendor/'):
                     target=(cesium/path.removeprefix('/vendor/')).resolve()
@@ -162,14 +179,42 @@ def make_server(service=None,credentials=None,port=8784):
                 if not isinstance(body,dict):
                     raise LiveError('OBJECT_REQUIRED')
                 if path=='/api/live/incidents':
-                    return self.reply(service.submit(body),201)
+                    incident=service.submit(body)
+                    mission=missions.create(incident)
+                    return self.reply(dict(incident,mission_id=mission['id']),201)
                 if path=='/api/live/hospital':
                     key=body.get('hospital_id')
                     if role!='hospital' or key!=credentials.facility:
                         return self.reply(dict(error='FACILITY_AUTHORIZATION_REQUIRED'),403)
                     return self.reply(service.hospital_update(key,body,'facility:'+key))
+                if path=='/api/live/transport-decision':
+                    if role!='hospital':return self.reply(dict(error='FACILITY_AUTHORIZATION_REQUIRED'),403)
+                    from .transport import Transport
+                    return self.reply(Transport(missions).decide(body.get('id'),credentials.facility,body))
+                if role=='crew':
+                    crew_id=self.crew['id']
+                    if path in {'/api/live/gps-start','/api/live/gps-stop'}:
+                        from .gps import DeviceGPS
+                        return self.reply(DeviceGPS(missions).consent(body.get('id'),crew_id,path.endswith('gps-start'),body.get('confirmed')))
+                    if path=='/api/live/gps-position':return self.reply(missions.crew.mission_view(missions.position(body.get('id'),body,crew_id=crew_id,device=True)))
+                    if path=='/api/live/mission-reassess':return self.reply(missions.crew.mission_view(missions.refresh(body.get('id'),crew_id=crew_id,force=True)))
+                    if path=='/api/live/mission-hospitals':return self.reply(missions.hospitals(body.get('id'),crew_id=crew_id))
+                    if path=='/api/live/fleet':return self.reply(missions.fleet(body,crew_id=crew_id))
+                    if path=='/api/live/mission-action':return self.reply(missions.crew.mission_view(missions.action(body.get('id'),body,crew_id=crew_id)))
+                    if path=='/api/live/mission-position':return self.reply(missions.crew.mission_view(missions.position(body.get('id'),body,crew_id=crew_id)))
+                    if path=='/api/live/mission-route':return self.reply(missions.crew.mission_view(missions.route(body.get('id'),body,crew_id=crew_id)))
+                    return self.reply(dict(error='CREW_ACTION_FORBIDDEN'),403)
                 if role!='operator':
                     return self.reply(dict(error='OPERATOR_AUTHORIZATION_REQUIRED'),403)
+                if path=='/api/live/crew-enroll':return self.reply(missions.crew.enroll(body),201)
+                if path=='/api/live/crew-revoke':return self.reply(missions.crew.revoke(body.get('crew_id')))
+                if path=='/api/live/fleet':return self.reply(missions.fleet(body))
+                if path=='/api/live/mission-reassess':return self.reply(missions.refresh(body.get('id'),force=True))
+                if path=='/api/live/mission-hospitals':return self.reply(missions.hospitals(body.get('id')))
+                if path=='/api/live/mission-action':return self.reply(missions.action(body.get('id'),body))
+                if path=='/api/live/mission-position':return self.reply(missions.position(body.get('id'),body))
+                if path=='/api/live/mission-route':return self.reply(missions.route(body.get('id'),body))
+                if path=='/api/live/mission-rank':return self.reply(missions.rank(body.get('id'),body.get('incident_edge')))
                 if path=='/api/live/verify':
                     return self.reply(service.verify(body.get('id'),body.get('status')))
                 if path=='/api/live/position':

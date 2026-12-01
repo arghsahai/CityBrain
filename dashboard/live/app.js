@@ -1,7 +1,8 @@
 'use strict';
 const $=id=>document.getElementById(id);
-let token='',role=null,facility=null,geo=null,state=null,viewer=null,useFallback=false,pin=null,pinMode='report',pendingDirection=null,dynamic=[],viewBounds=null,tilesEnabled=false;
+let token='',role=null,facility=null,crewSession=null,geo=null,state=null,viewer=null,useFallback=false,pin=null,pinMode='report',pendingDirection=null,dynamic=[],viewBounds=null,tilesEnabled=false;
 const incidentEdges=new Map(),renderedLists={};
+let stateRequest=0;
 function listChanged(key,value){const signature=JSON.stringify(value);if(renderedLists[key]===signature)return false;renderedLists[key]=signature;return true;}
 const say=text=>{$('notice').textContent=text;};
 async function api(path,body){
@@ -80,19 +81,19 @@ function draw(){
     for(const row of traffic){if(row.road_geometry?.length>1){svgLine(svg,row.road_geometry,{fill:'none',stroke:row.incident_type==='ROAD_CLOSURE'&&row.eligible_for_routing?'#ffcf70':'#b28bf0','stroke-width':4,'stroke-dasharray':row.freshness_status==='FRESH'?'':'6 4'});if(row.incident_type)marker(svg,row.road_geometry[0],`${row.source_type} · ${row.provider} ${row.incident_type} · ${row.freshness_status}`,'incident');}}
     if(r&&!['UNAVAILABLE','CANCELLED'].includes(r.status))for(const edge of r.geometry)svgLine(svg,edge.coordinates,{class:'route'});
     hospitals.forEach(h=>marker(svg,h.coordinates,h.name,'hospital'));incidents.forEach(i=>marker(svg,i.coordinates,'TEST '+i.status,'incident'));
-    if(amb)marker(svg,amb.position.coordinates,'USER_SELECTED','ambulance');if(pin)marker(svg,pin,'Selected pin','incident');
+    if(amb)marker(svg,amb.position.coordinates,amb.source||'USER_SELECTED','ambulance');if(pin)marker(svg,pin,'Selected pin','incident');
   }else if(viewer){
     dynamic.forEach(e=>viewer.entities.remove(e));dynamic=[];
     if(r&&!['UNAVAILABLE','CANCELLED'].includes(r.status))for(const edge of r.geometry)dynamic.push(viewer.entities.add({polyline:{positions:mapLine(edge.coordinates,4),width:6,material:Cesium.Color.fromCssColorString('#39e4cd')}}));
     for(const row of traffic)if(row.road_geometry?.length>1)dynamic.push(viewer.entities.add({polyline:{positions:mapLine(row.road_geometry,8),width:5,material:Cesium.Color.fromCssColorString(row.incident_type==='ROAD_CLOSURE'&&row.eligible_for_routing?'#ffcf70':'#b28bf0')}}));
     for(const row of traffic)if(row.incident_type&&row.road_geometry?.length)entityMarker(row.road_geometry[0],`${row.source_type} · ${row.provider} ${row.incident_type} · ${row.freshness_status}`,'#ffcf70');
     hospitals.forEach(h=>entityMarker(h.coordinates,h.name,'#79dfad'));incidents.forEach(i=>entityMarker(i.coordinates,'TEST INCIDENT','#ff8a7b'));
-    if(amb)entityMarker(amb.position.coordinates,'USER_SELECTED','#ffd570');if(pin)entityMarker(pin,'Selected pin','#ff8a7b');viewer.scene.requestRender();
+    if(amb)entityMarker(amb.position.coordinates,amb.source||'USER_SELECTED','#ffd570');if(pin)entityMarker(pin,'Selected pin','#ff8a7b');viewer.scene.requestRender();
   }
 }
 function item(parent,title,lines){const div=document.createElement('div');div.className='item';const b=document.createElement('b');b.textContent=title;div.append(b);for(const line of lines){const p=document.createElement('p');p.textContent=line;div.append(p);}parent.append(div);return div;}
 function render(){
-  const s=state; $('role').textContent=role?role.toUpperCase()+(facility?' · '+facility:''):'PUBLIC · no operator permissions';
+  const s=state; $('role').textContent=role?role.toUpperCase()+(facility?' · '+facility:'')+(crewSession?' · '+crewSession.ambulance_id:''):'PUBLIC · no operator permissions';
   $('operator-panel').hidden=role!=='operator';$('hospital-form').hidden=role!=='hospital';$('traffic-test-panel').hidden=role!=='operator'||!s.traffic.offline_test_enabled;
   $('facility').textContent=facility||'';
   $('traffic-source').textContent=s.traffic.source;
@@ -104,7 +105,7 @@ function render(){
   if(s.traffic.quarantine_count)item($('traffic-rows'),'UNKNOWN · FUTURE CLOCK QUARANTINED',[String(s.traffic.quarantine_count)+' invalid record(s); last valid current observation preserved.']);
   }
   if(listChanged('hospitals',s.hospitals)){
-  $('hospitals').replaceChildren();for(const h of s.hospitals){const div=item($('hospitals'),h.name,[`${h.availability} · ${h.freshness}`,h.status?`Accepting: ${h.status.accepting??'UNKNOWN'} · ICU: ${h.status.icu??'UNKNOWN'} · beds: ${h.status.beds??'UNKNOWN'}`:'Capacity and services UNKNOWN',h.road_access]);const a=document.createElement('a');a.href=h.source;a.target='_blank';a.rel='noreferrer';a.textContent='OSM source · not field verified';div.append(a);}
+  $('hospitals').replaceChildren();for(const h of s.hospitals){const div=item($('hospitals'),h.name,[`${h.availability} · ${h.freshness}`,h.status?`Accepting: ${h.status.accepting??'UNKNOWN'} · ICU: ${h.status.icu??'UNKNOWN'} · beds: ${h.status.beds??'UNKNOWN'}`:'Capacity and services UNKNOWN',h.road_access]);div.dataset.facility=h.id;const a=document.createElement('a');a.href=h.source;a.target='_blank';a.rel='noreferrer';a.textContent='OSM source · not field verified';div.append(a);}
   }
   if(listChanged('incidents',s.incidents)){
   $('queue').replaceChildren();const prior=$('incident-choice').value;$('incident-choice').replaceChildren();
@@ -119,14 +120,14 @@ function render(){
   if(listChanged('testEdges',r?.route||[])){
   const previous=$('test-edge').value;$('test-edge').replaceChildren();for(const eid of r?.route||[])$('test-edge').add(new Option(eid,eid));if([...$('test-edge').options].some(o=>o.value===previous))$('test-edge').value=previous;
   }
-  draw();
+  draw();if(typeof renderWorkspace==='function')renderWorkspace();
 }
-async function refresh(){const requestToken=token;try{const next=await api('state');if(requestToken!==token)return;state=next;render();}catch(e){if(requestToken===token)say(e.message);}}
-function clearPrivateState(){role=null;facility=null;pendingDirection=null;incidentEdges.clear();$('direction-box').hidden=true;if(state){state={...state,incidents:[],ambulance:null,recommendation:null,history:[]};render();}}
+async function refresh(){const requestToken=token,requestNumber=++stateRequest;try{const next=await api('state');if(requestNumber!==stateRequest||requestToken!==token)return;state=next;render();if(role==='operator'||role==='crew')await missionRefresh();if(role==='hospital')await refreshTransportInbox();}catch(e){if(requestNumber===stateRequest&&requestToken===token){if(role==='crew'||role==='hospital'){token='';clearPrivateState();}say(e.message);}}}
+function clearPrivateState(){stateRequest++;if(typeof clearTransportInbox==='function')clearTransportInbox();if(typeof clearMissionView==='function')clearMissionView();role=null;facility=null;crewSession=null;pendingDirection=null;incidentEdges.clear();$('direction-box').hidden=true;if(state){state={...state,incidents:[],ambulance:null,recommendation:null,history:[]};render();}}
 async function act(action){try{await action();await refresh();}catch(e){say(e.message);}}
-$('report-form').onsubmit=e=>{e.preventDefault();act(async()=>{const r=await api('incidents',{test:true,confirmed:$('confirm').checked,coordinates:pointInput(),type:$('incident-type').value,description:$('description').value});say('TEST report '+r.id+' submitted: '+r.status+'. No emergency service contacted.');$('confirm').checked=false;$('description').value='';});};
-$('login-form').onsubmit=e=>{e.preventDefault();act(async()=>{const nextToken=$('token').value;$('token').value='';token='';clearPrivateState();token=nextToken;try{const s=await api('session');role=s.role;facility=s.facility;say('Authenticated '+role+'.');}catch(err){token='';clearPrivateState();throw err;}});};
-$('logout').onclick=()=>{token='';clearPrivateState();refresh();say('Signed out. Token cleared from tab memory.');};
+$('report-form').onsubmit=e=>{e.preventDefault();act(async()=>{const r=await api('incidents',{test:true,confirmed:$('confirm').checked,coordinates:pointInput(),type:$('incident-type').value,description:$('description').value});if(r.mission_id)$('citizen-id').value=r.mission_id;say('TEST report '+r.id+' submitted: '+r.status+'. No emergency service contacted.');$('confirm').checked=false;$('description').value='';});};
+$('login-form').onsubmit=e=>{e.preventDefault();act(async()=>{const nextToken=$('token').value;$('token').value='';token='';clearPrivateState();token=nextToken;try{const s=await api('session');role=s.role;facility=s.facility;crewSession=s.crew;say('Authenticated '+role+'.');}catch(err){token='';clearPrivateState();throw err;}});};
+$('logout').onclick=async()=>{if(typeof stopGPS==='function')await stopGPS();token='';clearPrivateState();refresh();say('Signed out. Token cleared from tab memory.');};
 $('report-pin').onclick=()=>{pinMode='report';say('Click the map to select a test incident location.');$('report').scrollIntoView({block:'nearest'});};
 $('ambulance-pin').onclick=()=>{pinMode='ambulance';say('Click a pilot road for the USER_SELECTED test ambulance. Operator sign-in required.');};
 $('position-from-pin').onclick=()=>directed(edge=>place(pointInput(),edge));
@@ -134,7 +135,7 @@ $('direction-confirm').onclick=()=>{if(pendingDirection){const action=pendingDir
 $('recommend').onclick=()=>{const id=$('incident-choice').value;directed(async edge=>{if(edge)incidentEdges.set(id,edge);const r=await api('recommend',{leg:$('leg').value,incident_id:id,incident_edge:incidentEdges.get(id),incident_arrival_confirmed:$('at-incident').checked,require_icu:$('require-icu').checked,require_trauma:$('require-trauma').checked});say(r.status+' · '+r.eta_label);});};
 for(const b of document.querySelectorAll('[data-state]'))b.onclick=()=>act(()=>api('transition',{status:b.dataset.state,recommendation_id:state?.recommendation?.id}));
 $('location').onclick=()=>{if(!navigator.geolocation)return say('Geolocation unavailable. Place a pin manually.');navigator.geolocation.getCurrentPosition(p=>{pinMode='report';setPin([p.coords.longitude,p.coords.latitude]);say('Device location selected once, accuracy ±'+Math.round(p.coords.accuracy)+' m. Not submitted until you confirm.');},()=>say('Location unavailable or denied. Place a pin manually.'),{enableHighAccuracy:true,timeout:10000,maximumAge:0});};
-$('hospital-form').onsubmit=e=>{e.preventDefault();act(async()=>{const value=id=>$(id).value===''?null:$(id).value==='true';await api('hospital',{hospital_id:facility,accepting:value('accepting'),trauma:value('trauma'),icu:value('icu'),beds:$('beds').value===''?null:Number($('beds').value),notes:$('hospital-notes').value});say('Saved STAFF_REPORTED availability; expires after 15 minutes.');});};
+$('hospital-form').onsubmit=e=>{e.preventDefault();act(async()=>{const value=id=>$(id).value===''?null:$(id).value==='true';await api('hospital',{hospital_id:facility,accepting:value('accepting'),trauma:value('trauma'),icu:value('icu'),beds:$('beds').value===''?null:Number($('beds').value),notes:$('hospital-notes').value,capabilities:[...($('facility-oxygen').checked?['OXYGEN']:[]),...($('facility-isolation').checked?['ISOLATION']:[])]});if(typeof hospitalFormSaved==='function')hospitalFormSaved();say('Saved STAFF_REPORTED availability; expires after 15 minutes.');});};
 $('traffic-test').onclick=()=>act(async()=>{await api('traffic-test',{edge:$('test-edge').value,condition:$('test-condition').value});say('Applied SYNTHETIC_TEST condition. No provider request.');});
 $('fallback').onclick=e=>{
   const svg=e.currentTarget,p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;
