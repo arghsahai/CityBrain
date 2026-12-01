@@ -1,0 +1,31 @@
+{
+  "states": [
+    "REPORTED",
+    "VERIFIED",
+    "ASSIGNED",
+    "ASSIGNED",
+    "EN_ROUTE_TO_INCIDENT",
+    "AT_INCIDENT",
+    "ASSESSED",
+    "HOSPITAL_CONFIRMED",
+    "HOSPITAL_CONFIRMED",
+    "EN_ROUTE_TO_HOSPITAL",
+    "EN_ROUTE_TO_HOSPITAL",
+    "COMPLETED"
+  ],
+  "second_leg_diversion": true,
+  "confirmed_hospital_preserved": true,
+  "source": "SYNTHETIC_TEST",
+  "page_errors": [],
+  "provider_requests": 0,
+  "parent": "422c31ada8010fd50deb7e9b5f6cf4c7b32ce532",
+  "baseline_passed": 499,
+  "pytest_passed": 506,
+  "pytest_seconds": 41.6,
+  "legacy_passed": 10,
+  "historical_expected": 2172,
+  "historical_actual": 2172,
+  "historical_mismatches": 0,
+  "parent_second_leg_reproduction": "FAILED_AS_EXPECTED",
+  "browser_output": "/tmp/citybrain-v5-browser-fourth"
+}

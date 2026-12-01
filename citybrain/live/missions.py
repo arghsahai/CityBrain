@@ -1,0 +1,173 @@
+"""Persistent local TEST missions. No dispatch, diagnosis, GPS or inferred arrival."""
+from contextlib import contextmanager
+from copy import deepcopy
+import json
+import math
+import secrets
+from .graph import LiveError
+from .service import LiveService
+
+STATES=('REPORTED','VERIFIED','ASSIGNED','EN_ROUTE_TO_INCIDENT','AT_INCIDENT','ASSESSED','HOSPITAL_CONFIRMED','EN_ROUTE_TO_HOSPITAL','COMPLETED','CANCELLED')
+NEXT=dict(zip(STATES[:-2],STATES[1:-1]))
+TERMINAL={'COMPLETED','CANCELLED'}
+
+
+class Missions:
+    def __init__(self,service):
+        self.service=service
+        self.store=service.store
+
+    @contextmanager
+    def transaction(self):
+        # SQLite serializes competing assignment attempts, including other connections.
+        with self.service.lock,self.store.lock:
+            self.store.db.execute('BEGIN IMMEDIATE')
+            try:
+                yield
+                self.store.db.commit()
+            except Exception:
+                self.store.db.rollback();raise
+
+    def save(self,kind,row):
+        self.store.db.execute('INSERT OR REPLACE INTO records VALUES (?,?,?,?)',
+            (kind,row['id'],self.service.now(),json.dumps(row,allow_nan=False)))
+
+    def create(self,incident):
+        with self.transaction():
+            if len(self.store.rows('missions'))>=1000:raise LiveError('MISSION_LIMIT')
+            row=dict(id=secrets.token_hex(16),incident_id=incident['id'],state='REPORTED',test=True,
+                ambulance_id=None,assessment=None,hospital_id=None,arrival_confirmations={},
+                recommendation=None,request=None,transport_context=None,history=[])
+            self.record(row,'REPORTED');self.save('missions',row)
+            return row
+
+    def record(self,m,action):
+        m['updated_at']=self.service.iso()
+        m['history']=(m['history']+[dict(action=action,at=m['updated_at'])])[-100:]
+
+    def get(self,key):
+        if not isinstance(key,str):raise LiveError('MISSION_ID_REQUIRED')
+        row=self.store.get('missions',key)
+        if not row:raise LiveError('MISSION_NOT_FOUND')
+        return row
+
+    def public(self,key):
+        m=self.get(key)
+        return dict(id=m['id'],state=m['state'],test=True,updated_at=m['updated_at'])
+
+    def fleet(self,body):
+        key=body.get('id')
+        if not isinstance(key,str) or not key.startswith('TEST-') or len(key)>64:raise LiveError('TEST_AMBULANCE_ID_REQUIRED')
+        if type(body.get('available')) is not bool:raise LiveError('AVAILABILITY_REQUIRED')
+        position=self.service.graph.snap(body.get('coordinates'),body.get('edge'))
+        with self.transaction():
+            old=self.store.get('fleet',key)
+            if old and old.get('mission_id'):raise LiveError('ASSIGNED_USE_MISSION_POSITION')
+            if not old and len(self.store.rows('fleet'))>=100:raise LiveError('FLEET_LIMIT')
+            row=dict(id=key,available=body['available'],position=position,source='MANUAL_TEST',mission_id=None,updated_at=self.service.iso())
+            self.save('fleet',row);return row
+
+    def engine(self,m):
+        e=LiveService(store=self.store,clock=self.service.clock,graph=self.service.graph,traffic=self.service.traffic)
+        e.ambulance=deepcopy(self.store.get('fleet',m['ambulance_id']))
+        if e.ambulance is None:raise LiveError('AMBULANCE_NOT_FOUND')
+        if e.ambulance.get('mission_id')!=m['id']:raise LiveError('ASSIGNMENT_MISMATCH')
+        e.ambulance['available']=True  # Available to its owning mission only, not fleet selection.
+        e.current=deepcopy(m['recommendation']);e.route_request=m['request'];e.transport_context=m['transport_context']
+        e.required_patient_count=(m['assessment'] or {}).get('patient_count',1)
+        e.last_change=m.get('last_change');e.history=m.get('route_history',[])
+        return e
+
+    def collect(self,m,e):
+        m.update(recommendation=e.current,request=e.route_request,transport_context=e.transport_context,
+            last_change=e.last_change,route_history=e.history)
+
+    def rank(self,key,incident_edge=None):
+        m=self.get(key);incident=self.store.get('incidents',m['incident_id'])
+        if not incident or incident['status']!='VERIFIED_FOR_TESTING':raise LiveError('VERIFIED_TEST_INCIDENT_REQUIRED')
+        end=self.service.graph.snap(incident['coordinates'],incident_edge)
+        costs=self.service._traffic().get('costs',{});rows=[]
+        for a in self.store.rows('fleet'):
+            if not a['available'] or a.get('mission_id'):continue
+            try:r=self.service.graph.route(a['position'],end,costs)
+            except LiveError:continue
+            rows.append(dict(id=a['id'],eta_seconds=r['eta_seconds'],eta_label=r['eta_label'],eta_provenance=r['eta_provenance'],reason='AVAILABLE_REACHABLE_TRAFFIC_AWARE_ESTIMATE'))
+        return sorted(rows,key=lambda r:(r['eta_seconds'],r['id']))
+
+    def position(self,key,body):
+        snap=self.service.graph.snap(body.get('coordinates'),body.get('edge'))
+        with self.transaction():
+            m=self.get(key)
+            if m['state'] in TERMINAL or not m['ambulance_id']:raise LiveError('ACTIVE_ASSIGNMENT_REQUIRED')
+            a=self.store.get('fleet',m['ambulance_id']);a.update(position=snap,source='MANUAL_TEST',updated_at=self.service.iso());self.save('fleet',a)
+            if m['request']:
+                e=self.engine(m);e.reassess('MANUAL_TEST_POSITION',force=True);self.collect(m,e)
+            self.record(m,'MANUAL_TEST_POSITION');self.save('missions',m);return m
+
+    def route(self,key,body):
+        with self.transaction():
+            m=self.get(key)
+            if m['state'] not in {'ASSIGNED','HOSPITAL_CONFIRMED'}:raise LiveError('ROUTE_INITIATION_STATE_REQUIRED')
+            second=m['state']=='HOSPITAL_CONFIRMED'
+            request=dict(leg='INCIDENT_TO_HOSPITAL' if second else 'AMBULANCE_TO_INCIDENT',incident_id=m['incident_id'],
+                incident_edge=body.get('incident_edge'),incident_arrival_confirmed=bool(m['arrival_confirmations'].get('incident')),
+                hospital_id=m['hospital_id'],require_icu=bool((m['assessment'] or {}).get('icu')),require_trauma=bool((m['assessment'] or {}).get('trauma')))
+            e=self.engine(m);e.recommend(request);self.collect(m,e)
+            self.record(m,'ROUTE_RECOMMENDED');self.save('missions',m);return m
+
+    def refresh(self,key):
+        with self.transaction():
+            m=self.get(key)
+            if m['request'] and m['state'] not in TERMINAL:
+                e=self.engine(m);e.reassess('MISSION_TRAFFIC_REASSESSMENT');self.collect(m,e);self.save('missions',m)
+            return m
+
+    def action(self,key,body):
+        action=body.get('action')
+        with self.transaction():
+            m=self.get(key);state=m['state']
+            if state in TERMINAL:raise LiveError('MISSION_TERMINAL')
+            if action=='VERIFY':
+                if state!='REPORTED':raise LiveError('INVALID_MISSION_TRANSITION')
+                i=self.store.get('incidents',m['incident_id'])
+                if not i or i['status'] not in {'PENDING_VERIFICATION','VERIFIED_FOR_TESTING'}:raise LiveError('INCIDENT_UNAVAILABLE')
+                i['status']='VERIFIED_FOR_TESTING';self.save('incidents',i);m['state']='VERIFIED'
+            elif action=='ASSIGN':
+                if state!='VERIFIED':raise LiveError('INVALID_MISSION_TRANSITION')
+                ranked=self.rank(key,body.get('incident_edge'));choice=body.get('ambulance_id')
+                if choice not in {r['id'] for r in ranked}:raise LiveError('AMBULANCE_UNAVAILABLE_OR_UNREACHABLE')
+                a=self.store.get('fleet',choice);a.update(mission_id=key,available=False);self.save('fleet',a)
+                m.update(ambulance_id=choice,state='ASSIGNED',assignment_explanation=ranked)
+            elif action=='ASSESS':
+                if state!='AT_INCIDENT' or not m['arrival_confirmations'].get('incident'):raise LiveError('CONFIRMED_INCIDENT_ARRIVAL_REQUIRED')
+                a=body.get('assessment',{})
+                if set(a)!={'patient_count','icu','trauma','qualified'} or type(a['patient_count']) is not int or not 1<=a['patient_count']<=100 or any(type(a[k]) is not bool for k in ('icu','trauma','qualified')) or not a['qualified']:raise LiveError('QUALIFIED_STRUCTURED_ASSESSMENT_REQUIRED')
+                m.update(assessment=a,state='ASSESSED')
+            elif action=='CONFIRM_HOSPITAL':
+                if state!='ASSESSED' or body.get('qualified') is not True:raise LiveError('QUALIFIED_HOSPITAL_CONFIRMATION_REQUIRED')
+                hid=body.get('hospital_id');h=next((h for h in self.service.hospitals() if h['id']==hid),None)
+                status=h and h['status']
+                if not status or status['accepting'] is not True or not status['beds'] or status['beds']<m['assessment']['patient_count'] or m['assessment']['icu'] and status['icu'] is not True or m['assessment']['trauma'] and status['trauma'] is not True:raise LiveError('FRESH_SUITABLE_HOSPITAL_REQUIRED')
+                m.update(hospital_id=hid,state='HOSPITAL_CONFIRMED',hospital_confirmation_at=self.service.iso())
+            elif action=='START':
+                if state not in {'ASSIGNED','HOSPITAL_CONFIRMED'}:raise LiveError('INVALID_MISSION_TRANSITION')
+                e=self.engine(m)
+                if not e.current or e.current['status']!='APPROVED':raise LiveError('APPROVED_ROUTE_REQUIRED')
+                e.transition('ACKNOWLEDGED',body.get('recommendation_id'));self.collect(m,e)
+                m['state']='EN_ROUTE_TO_HOSPITAL' if state=='HOSPITAL_CONFIRMED' else 'EN_ROUTE_TO_INCIDENT'
+            elif action=='APPROVE':
+                e=self.engine(m);e.transition('APPROVED',body.get('recommendation_id'));self.collect(m,e)
+            elif action=='ARRIVE':
+                if state not in {'EN_ROUTE_TO_INCIDENT','EN_ROUTE_TO_HOSPITAL'} or body.get('confirmed') is not True:raise LiveError('EXPLICIT_ARRIVAL_REQUIRED')
+                e=self.engine(m)
+                if not e.current or e.current['status']=='UNAVAILABLE':raise LiveError('VALID_ROUTE_REQUIRED')
+                end=e.current['geometry'][-1]['coordinates'][-1];p=e.ambulance['position']['coordinates']
+                if math.hypot((p[0]-end[0])*108500,(p[1]-end[1])*111320)>50:raise LiveError('ARRIVAL_POSITION_NOT_NEAR_DESTINATION')
+                leg='hospital' if state=='EN_ROUTE_TO_HOSPITAL' else 'incident'
+                m['arrival_confirmations'][leg]=dict(at=self.service.iso(),source='QUALIFIED_MANUAL_TEST_CONFIRMATION')
+                m['state']='COMPLETED' if leg=='hospital' else 'AT_INCIDENT';m['request']=None
+            elif action=='CANCEL':m.update(state='CANCELLED',request=None)
+            else:raise LiveError('UNKNOWN_MISSION_ACTION')
+            if m['state'] in TERMINAL and m['ambulance_id']:
+                a=self.store.get('fleet',m['ambulance_id']);a.update(mission_id=None,available=True);self.save('fleet',a)
+            self.record(m,action);self.save('missions',m);return m

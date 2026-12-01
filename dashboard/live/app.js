@@ -122,9 +122,9 @@ function render(){
   draw();
 }
 async function refresh(){const requestToken=token;try{const next=await api('state');if(requestToken!==token)return;state=next;render();}catch(e){if(requestToken===token)say(e.message);}}
-function clearPrivateState(){role=null;facility=null;pendingDirection=null;incidentEdges.clear();$('direction-box').hidden=true;if(state){state={...state,incidents:[],ambulance:null,recommendation:null,history:[]};render();}}
+function clearPrivateState(){if(typeof clearMissionView==='function')clearMissionView();role=null;facility=null;pendingDirection=null;incidentEdges.clear();$('direction-box').hidden=true;if(state){state={...state,incidents:[],ambulance:null,recommendation:null,history:[]};render();}}
 async function act(action){try{await action();await refresh();}catch(e){say(e.message);}}
-$('report-form').onsubmit=e=>{e.preventDefault();act(async()=>{const r=await api('incidents',{test:true,confirmed:$('confirm').checked,coordinates:pointInput(),type:$('incident-type').value,description:$('description').value});say('TEST report '+r.id+' submitted: '+r.status+'. No emergency service contacted.');$('confirm').checked=false;$('description').value='';});};
+$('report-form').onsubmit=e=>{e.preventDefault();act(async()=>{const r=await api('incidents',{test:true,confirmed:$('confirm').checked,coordinates:pointInput(),type:$('incident-type').value,description:$('description').value});if(r.mission_id)$('citizen-id').value=r.mission_id;say('TEST report '+r.id+' submitted: '+r.status+'. No emergency service contacted.');$('confirm').checked=false;$('description').value='';});};
 $('login-form').onsubmit=e=>{e.preventDefault();act(async()=>{const nextToken=$('token').value;$('token').value='';token='';clearPrivateState();token=nextToken;try{const s=await api('session');role=s.role;facility=s.facility;say('Authenticated '+role+'.');}catch(err){token='';clearPrivateState();throw err;}});};
 $('logout').onclick=()=>{token='';clearPrivateState();refresh();say('Signed out. Token cleared from tab memory.');};
 $('report-pin').onclick=()=>{pinMode='report';say('Click the map to select a test incident location.');$('report').scrollIntoView({block:'nearest'});};

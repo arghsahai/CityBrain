@@ -125,6 +125,8 @@ class PilotGraph:
         if first not in self.edges or target not in self.edges or not math.isfinite(seconds(first)):
             raise LiveError('UNREACHABLE')
         sf,tf = start['fraction'],end['fraction']
+        if first==target and abs(tf-sf)<1e-8:
+            tf=sf  # Reprojection roundoff at an explicitly confirmed road-level endpoint.
         if first == target and tf >= sf:
             path = [first]
         else:

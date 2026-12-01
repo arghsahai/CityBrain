@@ -62,6 +62,8 @@ def make_server(service=None,credentials=None,port=8784):
     credentials=credentials or Credentials()
     if credentials.facility and credentials.facility not in {h['id'] for h in service.directory}:
         raise ValueError('Configured facility is not in the directory')
+    from .missions import Missions
+    missions=Missions(service)
     limits=Limits()
     assets=ROOT/'dashboard/live'
     cesium=ROOT/'dashboard/cesium/vendor'
@@ -107,6 +109,12 @@ def make_server(service=None,credentials=None,port=8784):
             try:
                 role=self.boundary()
                 path=urlparse(self.path).path
+                if path=='/api/live/mission-status':
+                    from urllib.parse import parse_qs
+                    return self.reply(missions.public(parse_qs(urlparse(self.path).query).get('id',[''])[0]))
+                if path=='/api/live/missions':
+                    if role!='operator':return self.reply(dict(error='OPERATOR_AUTHORIZATION_REQUIRED'),403)
+                    return self.reply(dict(missions=[missions.refresh(m['id']) for m in service.store.rows('missions')],fleet=service.store.rows('fleet')))
                 if path=='/api/live/session':
                     if not role:
                         return self.reply(dict(error='AUTHENTICATION_REQUIRED'),401)
@@ -122,7 +130,7 @@ def make_server(service=None,credentials=None,port=8784):
                     return self.reply(result)
                 if path=='/api/live/geography':
                     return self.reply(service.graph.geography())
-                static={'/':'index.html','/app.js':'app.js','/styles.css':'styles.css'}
+                static={'/':'index.html','/app.js':'app.js','/missions.js':'missions.js','/styles.css':'styles.css'}
                 target=assets/static[path] if path in static else None
                 if path.startswith('/vendor/'):
                     target=(cesium/path.removeprefix('/vendor/')).resolve()
@@ -162,7 +170,9 @@ def make_server(service=None,credentials=None,port=8784):
                 if not isinstance(body,dict):
                     raise LiveError('OBJECT_REQUIRED')
                 if path=='/api/live/incidents':
-                    return self.reply(service.submit(body),201)
+                    incident=service.submit(body)
+                    mission=missions.create(incident)
+                    return self.reply(dict(incident,mission_id=mission['id']),201)
                 if path=='/api/live/hospital':
                     key=body.get('hospital_id')
                     if role!='hospital' or key!=credentials.facility:
@@ -170,6 +180,11 @@ def make_server(service=None,credentials=None,port=8784):
                     return self.reply(service.hospital_update(key,body,'facility:'+key))
                 if role!='operator':
                     return self.reply(dict(error='OPERATOR_AUTHORIZATION_REQUIRED'),403)
+                if path=='/api/live/fleet':return self.reply(missions.fleet(body))
+                if path=='/api/live/mission-action':return self.reply(missions.action(body.get('id'),body))
+                if path=='/api/live/mission-position':return self.reply(missions.position(body.get('id'),body))
+                if path=='/api/live/mission-route':return self.reply(missions.route(body.get('id'),body))
+                if path=='/api/live/mission-rank':return self.reply(missions.rank(body.get('id'),body.get('incident_edge')))
                 if path=='/api/live/verify':
                     return self.reply(service.verify(body.get('id'),body.get('status')))
                 if path=='/api/live/position':

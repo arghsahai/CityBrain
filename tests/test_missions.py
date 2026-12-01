@@ -1,0 +1,86 @@
+from datetime import datetime,timezone,timedelta
+import json
+import pytest
+from citybrain.live.service import LiveService
+from citybrain.live.store import Store
+from citybrain.live.missions import Missions
+from citybrain.live.graph import LiveError
+from citybrain.chennai.network import PILOT
+
+@pytest.fixture
+def setup(tmp_path):
+    clock=[datetime(2026,12,1,tzinfo=timezone.utc)]
+    s=LiveService(store=Store(str(tmp_path/'state.sqlite')),clock=lambda:clock[0]);m=Missions(s)
+    path=next(iter(json.loads((PILOT/'network/metadata.json').read_text())['routes'].values()))
+    incident=s.submit(dict(test=True,confirmed=True,type='ROAD_COLLISION',coordinates=s.graph.point_at(path[10],.5)))
+    mission=m.create(incident)
+    for i in (1,2):m.fleet(dict(id=f'TEST-{i}',available=True,edge=path[0],coordinates=s.graph.point_at(path[0],.5)))
+    yield s,m,mission['id'],path,clock
+    s.store.close()
+
+def act(m,key,action,**kw):return m.action(key,dict(action=action,**kw))
+
+def depart(m,key,path):
+    m.route(key,dict(incident_edge=path[10]));r=m.get(key)['recommendation'];act(m,key,'APPROVE',recommendation_id=r['id']);act(m,key,'START',recommendation_id=m.get(key)['recommendation']['id'])
+
+def assigned(setup):
+    s,m,key,path,clock=setup;act(m,key,'VERIFY');act(m,key,'ASSIGN',ambulance_id='TEST-1',incident_edge=path[10]);return s,m,key,path,clock
+
+def hospital_leg(setup):
+    s,m,key,path,clock=assigned(setup);depart(m,key,path)
+    end=m.get(key)['recommendation']['geometry'][-1]
+    m.position(key,dict(edge=end['edge'],coordinates=end['coordinates'][-1]))
+    act(m,key,'ARRIVE',confirmed=True)
+    act(m,key,'ASSESS',assessment=dict(patient_count=1,icu=False,trauma=False,qualified=True))
+    hid=s.directory[0]['id'];s.hospital_update(hid,dict(accepting=True,beds=2),'qualified-test-staff')
+    act(m,key,'CONFIRM_HOSPITAL',hospital_id=hid,qualified=True)
+    m.route(key,dict(incident_edge=path[10]));r=m.get(key)['recommendation'];act(m,key,'APPROVE',recommendation_id=r['id']);act(m,key,'START',recommendation_id=m.get(key)['recommendation']['id'])
+    return s,m,key,path,clock
+
+def test_full_mission_and_persistence(setup):
+    s,m,key,path,clock=hospital_leg(setup)
+    e=m.get(key)['recommendation']['geometry'][4];m.position(key,dict(edge=e['edge'],coordinates=e['coordinates'][-1]))
+    assert m.refresh(key)['recommendation']['status']!='UNAVAILABLE'
+    assert m.get(key)['hospital_id']==s.directory[0]['id']
+    end=m.get(key)['recommendation']['geometry'][-1]
+    m.position(key,dict(edge=end['edge'],coordinates=end['coordinates'][-1]));act(m,key,'ARRIVE',confirmed=True)
+    assert m.get(key)['state']=='COMPLETED'
+    assert s.store.get('fleet','TEST-1')['available']
+    restored=Missions(LiveService(store=s.store,clock=s.clock,graph=s.graph));assert restored.get(key)['arrival_confirmations']['hospital']
+    with pytest.raises(LiveError):act(m,key,'CANCEL')
+
+def test_duplicate_assignment_invalid_transition_and_cancel(setup):
+    s,m,key,path,_=assigned(setup)
+    with pytest.raises(LiveError):act(m,key,'ASSESS',assessment={})
+    other=s.submit(dict(test=True,confirmed=True,type='OTHER_TEST',coordinates=s.graph.point_at(path[11],.5)))
+    second=m.create(other)['id'];act(m,second,'VERIFY')
+    with pytest.raises(LiveError):act(m,second,'ASSIGN',ambulance_id='TEST-1',incident_edge=path[11])
+    assert m.rank(second,path[11])[0]['id']=='TEST-2'
+    act(m,key,'CANCEL');assert s.store.get('fleet','TEST-1')['available']
+    assert 'assessment' not in m.public(key)
+
+def test_explicit_arrival_and_assessment_validation(setup):
+    s,m,key,path,_=assigned(setup);depart(m,key,path)
+    with pytest.raises(LiveError):act(m,key,'ARRIVE',confirmed=True)
+    end=m.get(key)['recommendation']['geometry'][-1];m.position(key,dict(edge=end['edge'],coordinates=end['coordinates'][-1]))
+    with pytest.raises(LiveError):act(m,key,'ARRIVE')
+    act(m,key,'ARRIVE',confirmed=True)
+    for a in [dict(patient_count=0,icu=False,trauma=False,qualified=True),dict(patient_count=1,icu=False,trauma=False,qualified=False),dict(patient_count=1,icu=False,trauma=False,qualified=True,name='identifier')]:
+        with pytest.raises(LiveError):act(m,key,'ASSESS',assessment=a)
+
+def test_stale_confirmed_hospital_is_not_silently_changed(setup):
+    s,m,key,path,clock=hospital_leg(setup);hid=m.get(key)['hospital_id'];clock[0]+=timedelta(seconds=901)
+    result=m.refresh(key);assert result['hospital_id']==hid
+    assert result['recommendation']['status']=='UNAVAILABLE'
+    with pytest.raises(LiveError):act(m,key,'ARRIVE',confirmed=True)
+
+
+def test_new_database_connection_recovers_mission_and_fleet(setup):
+    s,m,key,path,_=assigned(setup)
+    dbpath=s.store.db.execute('PRAGMA database_list').fetchone()[2]
+    fresh=Store(dbpath)
+    try:
+        recovered=Missions(LiveService(store=fresh,clock=s.clock,graph=s.graph))
+        assert recovered.get(key)['state']=='ASSIGNED'
+        assert fresh.get('fleet','TEST-1')['mission_id']==key
+    finally:fresh.close()

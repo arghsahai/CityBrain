@@ -36,6 +36,7 @@ class LiveService:
         self.current=None
         self.history=[]
         self.last_change=None
+        self.transport_context=None
         self.route_request=None
         raw=json.loads((PILOT/'network/metadata.json').read_text())['hospitals']
         self.directory=[dict(id=h['id'],name=h['name'],coordinates=[h['longitude'],h['latitude']],
@@ -158,12 +159,24 @@ class LiveService:
                 raise LiveError('INVALID_JOURNEY_LEG')
             if type(body.get('require_icu',False)) is not bool or type(body.get('require_trauma',False)) is not bool:
                 raise LiveError('INVALID_SERVICE_REQUIREMENT')
-            result=self._compute(body)
+            # A new journey must pass arrival/proximity checks; clients cannot supply a context.
+            previous=self.transport_context
+            self.transport_context=None
+            try:
+                result=self._compute(body)
+            except Exception:
+                self.transport_context=previous
+                raise
+            body=dict(body)
+            if body['leg']=='INCIDENT_TO_HOSPITAL':
+                body['hospital_id']=result['hospital']['id']
+                self.transport_context=dict(incident_id=body['incident_id'],hospital_id=body['hospital_id'])
             self.route_request=dict(body)
             return self._accept_candidate(result,'INITIAL_RECOMMENDATION')
 
     def _compute(self,body):
-        self.store.prune(self.now())
+        if not self.store.db.in_transaction:
+            self.store.prune(self.now())
         incident=self.store.get('incidents',text(body.get('incident_id',''),64,required=True))
         if not incident or incident['status']!='VERIFIED_FOR_TESTING':
             raise LiveError('VERIFIED_TEST_INCIDENT_REQUIRED')
@@ -180,15 +193,16 @@ class LiveService:
         else:
             # Second leg begins at the CURRENT test ambulance position; operator
             # must explicitly confirm the vehicle has reached the incident road.
-            if body.get('incident_arrival_confirmed') is not True:
+            continuing=self.transport_context==dict(incident_id=body['incident_id'],hospital_id=body.get('hospital_id'))
+            if not continuing and body.get('incident_arrival_confirmed') is not True:
                 raise LiveError('INCIDENT_ARRIVAL_CONFIRMATION_REQUIRED')
             p,q=self.ambulance['position']['coordinates'],destination['coordinates']
-            if math.hypot((p[0]-q[0])*108500,(p[1]-q[1])*111320)>50:
+            if not continuing and math.hypot((p[0]-q[0])*108500,(p[1]-q[1])*111320)>50:
                 raise LiveError('CURRENT_POSITION_NOT_AT_INCIDENT')
             choices=[]
             for h in self.hospitals():
                 status=h['status']
-                if (not status or status['accepting'] is not True or status['beds'] is None or status['beds']<=0 or
+                if (not status or status['accepting'] is not True or status['beds'] is None or status['beds']<getattr(self,'required_patient_count',1) or
                     body.get('require_trauma') and status['trauma'] is not True or
                     body.get('require_icu') and status['icu'] is not True):
                     continue

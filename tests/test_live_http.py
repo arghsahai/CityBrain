@@ -99,3 +99,20 @@ def test_cesium_static_json_is_served_without_reserialization(api, asset):
         payload = response.read()
     assert payload == expected
     assert isinstance(json.loads(payload), dict)
+
+
+def test_mission_permissions_and_private_citizen_status(api):
+    call,s,_=api
+    edge=next(iter(s.graph.edges))
+    status,row=call('incidents',dict(test=True,confirmed=True,type='ROAD_COLLISION',coordinates=s.graph.point_at(edge,.5)))
+    assert status==201
+    assert call('missions')[0]==403
+    assert call('mission-action',dict(id=row['mission_id'],action='VERIFY'))[0]==401
+    assert call('mission-action',dict(id=row['mission_id'],action='VERIFY'),HOSP)[0]==403
+    assert call('mission-action',dict(id=row['mission_id'],action='VERIFY'),OP)[0]==200
+    from urllib.request import urlopen
+    with urlopen(call.base+'/api/live/mission-status?id='+row['mission_id']) as response:
+        public=json.load(response)
+    assert public['state']=='VERIFIED'
+    assert set(public)=={'id','state','test','updated_at'}
+    assert 'ambulance_id' not in public
