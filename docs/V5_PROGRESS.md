@@ -4,7 +4,7 @@ Updated: 1 December 2026 (Asia/Kolkata). Read [V5_ROADMAP.md](V5_ROADMAP.md) and
 
 ## Current state
 
-- Project status: **IN_PROGRESS**; M1/M2 implemented, M3/M5 extended with hospital ranking, guidance and TEST device sharing; full four-interface showcase not yet verified.
+- Project status: **IN_PROGRESS**; M1/M2 implemented; dedicated four-role workspaces, structured assessment, per-mission acceptance and isolated SUMO contract/probe implemented. Full showcase remains IN_PROGRESS; active priority controller and wider routing remain unfinished.
 - Repository/branch: `arghsahai/CityBrain`, `feature/citybrain-v5-showcase`.
 - Original scoped-crew baseline: **0f6b0fa3b9d11e6808ba33437af1df5d4f772575** (superseded by the extended-session increments below), independently confirmed on origin after push. Fetch before relying on this checkpoint; documentation commits can follow it.
 - Existing PR: [Draft #14](https://github.com/arghsahai/CityBrain/pull/14), head V5 feature branch, base `feature/citybrain-v42-here-traffic`. Open/unmerged/draft confirmed 1 December. Maintain this PR; never create a duplicate, merge or mark ready automatically.
@@ -27,22 +27,22 @@ Most recent implementation validation (1 December at 0f6b0fa source): **510 pass
 
 ## Next exact checkpoint
 
-The extended-session checkpoint below supersedes the original M3 starting point. Fetch the remote branch, read the extended-session report/evidence and inspect actual code before implementation. Next priority is structured TEST assessment/mission-specific acceptance and dedicated role UX, with cross-tab/GPS recovery tests. Preserve independently verified hospital ranking, guidance and consented device sharing.
+Fetch latest feature head and inspect this session's evidence in V5_SESSION_2.md and v5-session2-evidence.json. Next engineering priority is the bounded simulation-only priority controller on the new validated three-junction fixture. Read V5_SIGNAL_PRIORITY_CONTRACT.md: minimum-green/clearance, single-movement grants, route cancellation, actual passage detection, bounded timeouts/failure handling and verified program restoration must be tested before interventions are enabled. Then add matched normal/priority demand metrics and actual SIMULATED control-center telemetry. This is authorized internal engineering work, not an indefinite external Chennai-contract blocker. Do not modify original networks or physical signals.
+
+Also complete broader browser permission-denial/reload/network-loss/mobile hardware checks, cross-tab operator conflicts, accessibility and acceptance retention/migration cases. Existing 781-edge pilot remains the routing reference; wider Chennai import/turn/access/connectivity/performance validation is pending.
 
 ## Active work / interrupted changes
 
-Extended-session delivery checkpoint: three verified increments; hospital ranking e79eab4, guided navigation 44bc8c2 and TEST-device GPS in the commit containing this checkpoint. No intentional unverified edits remain after delivery. See V5_EXTENDED_SESSION.md and v5-extended-session-evidence.json for checks and limits.
+Session 2 delivered independent workspace, assessment, acceptance and isolated contract increments, followed by a recorded citizen timeline/shared-state recovery increment. No intentional unverified edits remain after delivery. The next run must fetch and inspect current changes, preserve interruption edits and avoid repeating these features. Exact delivery SHA is this checkpoint's Git commit; earlier independently verified SHAs are recorded below.
 
-Resume next: assess dedicated crew/control/citizen/hospital workspaces, structured urgency/transport-needs with matching capabilities, and mission-specific hospital acceptance before expanding SUMO/citywide scope. Test cross-tab stale decisions and GPS restart/permission/lost-signal edge cases. The first queued task is the structured assessment/acceptance design: inspect current hospital_update schema and the count/ICU/trauma contract, add explicit TEST fields without diagnosis or patient data, and retain compatibility. M3/M4/M5 remain partially complete; do not mark the complete showcase verified.
-
-Session boundary: reserve remaining context/execution budget for final verification, remote publication and a durable handoff rather than beginning the larger acceptance/schema or signal-network changes. No claim is made about the user's remaining account allowance. Daily automation unchanged. A later session must fetch again and inspect any edits before resuming.
+Session boundary: remaining context/execution budget is reserved for final verification, remote publication and durable handoff before starting the larger active controller/refinement work. No assertion is made about the user's remaining account allowance. The daily automation is unchanged.
 
 ## External blockers and independent alternatives
 
 - Provider licensing/credentials/paid request authorization: blocked; continue offline normalization, fixtures, provenance and UI.
 - Partner GPS/institutional identity/clinical availability/entrance/field ETA: blocked; continue TEST scopes, manual positions, report freshness and suitability.
 - Citywide graph and access validation: blocked; keep bounded pilot and honest display-only city view.
-- SUMO priority safety contract: gated; physical signal control prohibited. Continue advisory explanations.
+- SUMO priority: isolated normal contract/probe verified; bounded active controller, passage/restoration and matched comparison are the next internal engineering task. Physical signal control remains prohibited; original Chennai intervention remains unvalidated.
 - Historical originals: unavailable; preserve retained bytes and manifest, report failure and continue development.
 
 Do not spend a run retrying unchanged external blockers. No automatic purchases, extra credits, provider transactions or safety-gate bypasses.
@@ -106,3 +106,9 @@ Validation: 43 focused transport/assessment/mission/crew/GPS/HTTP/second-leg tes
 ## Session 2 increment 4 — isolated SUMO safety contract/read-back
 
 Created a separate synthetic three-signal-junction fixture and read-only contract/probe. It validates twelve controlled movements per junction, reviewed symmetric foe mapping, protected-green conflicts, 10 s minimum green, 3 s yellow, 1 s all-red, static program identity and exact TraCI lane/program/state read-back. Proposed single-movement grants are recorded but never actuated. Eight regressions passed; separate actual TraCI probe observed all six normal phases at J1/J2/J3 over 45 s, with zero interventions. Full combined suite: **544 passed / 1 historical failure** (65.35 s). See V5_SIGNAL_PRIORITY_CONTRACT.md for reviewed scope and required next controller tests. This is engineering progress rather than an external Chennai-contract blocker; no green-corridor controller, restoration or matched priority comparison is claimed. Increment 3 independently verified as 5d2ae27777c9512e9328a6b894d79fd54e2c0b4a; increment 2 as bafb194a54cf1299e65a81390e23ef4490b93cf9.
+
+## Session 2 increment 5 — recorded public timeline and state recovery
+
+Added receipt-capability transition projection containing only recorded state/time pairs; legacy/truncated history is explicitly partial. No-transport completion does not fabricate hospital stages. Older general state responses cannot overwrite newer state, complementing mission/inbox ordering guards. Hospital forms hydrate current scoped reports without clobbering unsaved edits and clear private fields/inbox on logout; completed acceptance cards distinguish closed transport from incoming ETA or clinical admission. GPS regression covers replacement sessions, a fresh service/database connection, ordering preservation and explicit stop. The final four-role browser test includes delayed response ordering and hospital edit/logout checks.
+
+Validation: final full pytest **547 passed / 1 historical failure** (66.26 s); focused timeline/GPS/mission/transport/HTTP/crew **35 passed** (16.98 s). Contract suite **8 passed**; separate actual probe observed every normal phase and issued zero interventions. Ten legacy scripts and fresh Chennai simulation/audit passed (SUCCESS 704 s, travel 653 s, zero changes). Final browser results and preserved historical fingerprints are in the session evidence. No genuine provider request, main edit, PR merge, credential publication, credit purchase or automation modification. Signal contract increment independently verified at f0abfbd4c240770bd191373cf4709e1452e677a4. Active corridor controller/restoration/priority comparison and larger Chennai routing are not complete.

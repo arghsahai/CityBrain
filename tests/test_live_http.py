@@ -125,3 +125,13 @@ def test_role_workspace_assets_share_existing_authorized_api(api,path):
         assert response.status==200
         assert b'workspace' in response.read()
     assert call('missions')[0]==403
+
+
+def test_public_timeline_is_a_minimal_receipt_projection(api):
+    call,s,_=api;edge=next(iter(s.graph.edges))
+    code,row=call('incidents',dict(test=True,confirmed=True,type='OTHER_TEST',coordinates=s.graph.point_at(edge,.5)))
+    assert code==201
+    result=call('mission-timeline?id='+row['mission_id'],token=None)
+    assert result[0]==200 and result[1]['events'][0]['state']=='REPORTED'
+    assert set(result[1]['events'][0])=={'state','at'}
+    assert 'ambulance_id' not in result[1] and 'assessment' not in result[1]

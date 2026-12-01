@@ -45,7 +45,7 @@ class Missions:
 
     def record(self,m,action):
         m['updated_at']=self.service.iso()
-        m['history']=(m['history']+[dict(action=action,at=m['updated_at'])])[-100:]
+        m['history']=(m['history']+[dict(action=action,state=m['state'],at=m['updated_at'])])[-100:]
 
     def get(self,key):
         if not isinstance(key,str):raise LiveError('MISSION_ID_REQUIRED')
@@ -56,6 +56,14 @@ class Missions:
     def public(self,key):
         m=self.get(key)
         return dict(id=m['id'],state=m['state'],test=True,updated_at=m['updated_at'])
+
+    def public_timeline(self,key):
+        m=self.get(key);events=[]
+        for entry in m['history']:
+            state=entry.get('state')
+            if state in STATES and (not events or events[-1]['state']!=state):
+                events.append(dict(state=state,at=entry['at']))
+        return dict(self.public(key),events=events,partial=len(m['history'])>=100 or any('state' not in e for e in m['history']))
 
     def fleet(self,body,crew_id=None):
         key=body.get('id')

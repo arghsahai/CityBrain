@@ -157,3 +157,18 @@ def accept_transport(m,key,hid):
     from citybrain.live.transport import Transport
     act(m,key,'REQUEST_TRANSPORT',hospital_id=hid)
     Transport(m).decide(m.get(key)['transport_request_id'],hid,dict(decision='ACCEPTED',qualified=True))
+
+
+def test_public_timeline_reports_only_recorded_states_and_no_private_data(setup):
+    s,m,key,path,_=assessed(setup,transport_required=False)
+    act(m,key,'COMPLETE_NO_TRANSPORT',qualified=True,confirmed=True)
+    public=m.public_timeline(key)
+    states=[e['state'] for e in public['events']]
+    assert states==['REPORTED','VERIFIED','ASSIGNED','EN_ROUTE_TO_INCIDENT','AT_INCIDENT','ASSESSED','COMPLETED']
+    assert all(set(e)=={'state','at'} for e in public['events'])
+    assert set(public)=={'id','state','test','updated_at','events','partial'}
+    assert not public['partial']
+    # Older records have no state-at-transition; do not reconstruct guessed history.
+    old=m.get(key);old['history']=[dict(action='REPORTED',at=old['updated_at'])]
+    with m.transaction():m.save('missions',old)
+    assert m.public_timeline(key)['partial'] and m.public_timeline(key)['events']==[]

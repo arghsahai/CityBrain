@@ -183,23 +183,35 @@ def main():
             response=op.request.post(base+'/api/live/mission-action',data=dict(id=receipt,action='VERIFY'),headers={'Authorization':'Bearer '+operator})
             assert response.status==200
             expect(citizen.locator('#citizen-state')).to_contain_text('VERIFIED',timeout=10000)
-            expect(citizen.locator('#citizen-timeline [aria-current=step]')).to_have_text('VERIFIED')
-            hospital_page=context.new_page();hospital_page.goto(base+'/hospital?fallback=1')
-            hospital_page.fill('#token',hospital);hospital_page.locator('#login-form button[type=submit]').click()
+            expect(citizen.locator('#citizen-timeline [aria-current=step]')).to_contain_text('VERIFIED')
             expect(hospital_page.locator('#hospital-form')).to_be_visible()
             expect(hospital_page.locator('#report')).to_be_hidden()
             expect(hospital_page.locator('#facility')).to_contain_text(service.directory[0]['name'])
             expect(hospital_page.locator('#facility')).to_contain_text('expires')
+            expect(hospital_page.locator('#beds')).to_have_value('2')
+            expect(hospital_page.locator('#facility-oxygen')).to_be_checked()
+            hospital_page.fill('#beds','3');hospital_page.evaluate('refresh()')
+            expect(hospital_page.locator('#beds')).to_have_value('3')
+            expect(hospital_page.locator('#transport-requests')).to_contain_text('transport closed')
+            assert citizen.evaluate("""async()=>{
+              const original=api,base=state;const pending=[];
+              api=()=>new Promise(resolve=>pending.push(resolve));
+              try{const old=refresh(),latest=refresh();pending[1]({...base,probe_revision:2});await latest;pending[0]({...base,probe_revision:1});await old;return state.probe_revision===2;}
+              finally{api=original;await refresh();}
+            }""")
             for page in (citizen,hospital_page):
                 page.set_viewport_size(dict(width=390,height=900))
                 assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
                 page.screenshot(path=str(args.output/('citizen.png' if page is citizen else 'hospital.png')),full_page=True)
+            hospital_page.click('#logout')
+            expect(hospital_page.locator('#transport-inbox')).to_be_hidden()
+            expect(hospital_page.locator('#beds')).to_have_value('')
             assert not errors, errors
             assert not external, external
             result = dict(scoped_crew=True, separate_operator_approval=True,
                           fleet_participation=True, completed_both_legs=True,
                           browser_emulated_device_fix=True, explicit_gps_stop=True,
-                          four_workspaces=True,citizen_automatic_status=True,facility_mission_acceptance=True,
+                          four_workspaces=True,citizen_automatic_status=True,facility_mission_acceptance=True,stale_state_response_rejected=True,
                           revoked_session_cleared=True, widths=[800, 390],
                           page_errors=errors, external_requests=0, provider_requests=0)
             (args.output/'result.json').write_text(json.dumps(result, indent=2)+'\n')

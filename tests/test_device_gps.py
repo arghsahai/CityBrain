@@ -45,3 +45,30 @@ def test_device_consent_expiry_and_credential_revocation(crew_api):
     assert call('gps-position',body,token)[1]['error']=='ACTIVE_GPS_CONSENT_REQUIRED'
     call('crew-revoke',dict(crew_id='TEST-CREW-1'))
     assert call('gps-position',body,token)[0]==401
+
+
+def test_device_session_replacement_and_restart_preserve_scope_and_order(crew_api):
+    from citybrain.live.missions import Missions
+    from citybrain.live.service import LiveService
+    from citybrain.live.store import Store
+    from citybrain.live.gps import DeviceGPS
+    from citybrain.live.graph import LiveError
+    import pytest
+    call,s,m,keys,path,clock=crew_api;token=enroll(call);key=keys[0]
+    first=call('gps-start',dict(id=key,confirmed=True),token)[1]
+    latest=call('gps-start',dict(id=key,confirmed=True),token)[1]
+    body=dict(id=key,session=latest['session'],sequence=1,timestamp=clock[0].isoformat(),accuracy_m=5,
+              edge=path[0],coordinates=s.graph.point_at(path[0],.5))
+    assert call('gps-position',dict(body,session=first['session']),token)[1]['error']=='ACTIVE_GPS_CONSENT_REQUIRED'
+    assert call('gps-position',body,token)[0]==200
+    fresh=Store(s.store.db.execute('PRAGMA database_list').fetchone()[2])
+    try:
+        restored=Missions(LiveService(store=fresh,clock=s.clock,graph=s.graph))
+        assert restored.crew.authenticate('Bearer '+token)['id']=='TEST-CREW-1'
+        assert restored.refresh(key)['guidance']['position_source']=='DEVICE_GPS_TEST'
+        with pytest.raises(LiveError,match='GPS_OUT_OF_ORDER'):restored.position(key,body,crew_id='TEST-CREW-1',device=True)
+        clock[0]+=timedelta(seconds=2)
+        restored.position(key,dict(body,sequence=2,timestamp=clock[0].isoformat()),crew_id='TEST-CREW-1',device=True)
+        DeviceGPS(restored).consent(key,'TEST-CREW-1',False)
+        assert call('gps-position',dict(body,sequence=3,timestamp=clock[0].isoformat()),token)[1]['error']=='ACTIVE_GPS_CONSENT_REQUIRED'
+    finally:fresh.close()

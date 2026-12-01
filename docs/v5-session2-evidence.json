@@ -1,0 +1,246 @@
+{
+  "date": "2026-12-01",
+  "base": "fcd0378c1fd5116e39878f4dda839f55c19f7b35",
+  "increments": {
+    "workspaces": "f02ca9a005c736671f74d1ceb5b2b7c9ec9c01ba",
+    "assessment": "bafb194a54cf1299e65a81390e23ef4490b93cf9",
+    "acceptance": "5d2ae27777c9512e9328a6b894d79fd54e2c0b4a",
+    "signal_contract": "f0abfbd4c240770bd191373cf4709e1452e677a4",
+    "timeline_recovery": "commit containing this evidence"
+  },
+  "pytest": {
+    "baseline_passed": 515,
+    "final_passed": 547,
+    "failed": 1,
+    "failure": "tests/test_chennai.py::test_historical_integrity",
+    "final_seconds": 66.26,
+    "recovery_focused_passed": 35,
+    "signal_contract_passed": 8
+  },
+  "legacy_scripts_passed": 10,
+  "browsers": {
+    "roles": {
+      "scoped_crew": true,
+      "separate_operator_approval": true,
+      "fleet_participation": true,
+      "completed_both_legs": true,
+      "browser_emulated_device_fix": true,
+      "explicit_gps_stop": true,
+      "four_workspaces": true,
+      "citizen_automatic_status": true,
+      "facility_mission_acceptance": true,
+      "stale_state_response_rejected": true,
+      "revoked_session_cleared": true,
+      "widths": [
+        800,
+        390
+      ],
+      "page_errors": [],
+      "external_requests": 0,
+      "provider_requests": 0
+    },
+    "missions": {
+      "states": [
+        "REPORTED",
+        "VERIFIED",
+        "ASSIGNED",
+        "ASSIGNED",
+        "EN_ROUTE_TO_INCIDENT",
+        "AT_INCIDENT",
+        "ASSESSED",
+        "ASSESSED",
+        "HOSPITAL_CONFIRMED",
+        "HOSPITAL_CONFIRMED",
+        "EN_ROUTE_TO_HOSPITAL",
+        "EN_ROUTE_TO_HOSPITAL",
+        "COMPLETED"
+      ],
+      "second_leg_diversion": true,
+      "confirmed_hospital_preserved": true,
+      "source": "SYNTHETIC_TEST",
+      "page_errors": [],
+      "provider_requests": 0
+    },
+    "here": {
+      "source": "REPLAY",
+      "provider_requests": 0,
+      "closure_overlays": [
+        1,
+        0,
+        1
+      ],
+      "alternative_edges": 73,
+      "decision": "KEEP",
+      "comparison": {
+        "current_cost_seconds": 411.65879730410916,
+        "alternative_cost_seconds": 411.6587973041092,
+        "improvement_seconds": -5.684341886080802e-14,
+        "current_route_invalid": false,
+        "cooldown_seconds": 60,
+        "minimum_improvement_seconds": 30,
+        "minimum_improvement_fraction": 0.1
+      },
+      "page_errors": [],
+      "external_requests": [],
+      "accounting": {
+        "mode": "REPLAY",
+        "attempted": {
+          "flow": 4,
+          "incidents": 4
+        },
+        "real_requests": {
+          "flow": 0,
+          "incidents": 0
+        },
+        "total_limit": 20,
+        "endpoint_limits": {
+          "flow": 20,
+          "incidents": 20
+        },
+        "remaining": 12,
+        "endpoint_status": {
+          "flow": "FETCHED",
+          "incidents": "FETCHED"
+        },
+        "stop_reason": null,
+        "area": [
+          80.132,
+          12.823,
+          80.174,
+          12.863
+        ],
+        "poll_seconds": 60,
+        "session_seconds": 900
+      }
+    },
+    "live": {
+      "source": "SYNTHETIC_TEST",
+      "provider_requests": 0,
+      "first_slice": {
+        "status": "PENDING_OPERATOR_REVIEW",
+        "edges": 70,
+        "estimated_edges": 70,
+        "observed_edges": 0
+      },
+      "closure_overlays": [
+        1,
+        0,
+        1
+      ],
+      "future_quarantine_and_recovery": true,
+      "layouts": {
+        "800": "NO_HORIZONTAL_OVERFLOW",
+        "390": "NO_HORIZONTAL_OVERFLOW"
+      },
+      "logout_private_state_cleared": true,
+      "hospital_portal": "FACILITY_SCOPED_STAFF_REPORTED",
+      "cesium_initialized": true,
+      "cesium_road_alignment": "PASS",
+      "cesium_route_alignment": "PASS",
+      "window_errors": {
+        "scene": [],
+        "fallback": []
+      },
+      "http_errors": [],
+      "page_errors": [],
+      "blocked_external_requests": []
+    }
+  },
+  "signal_contract": {
+    "source": "ACTUAL_ISOLATED_SUMO_TRACI",
+    "state": "NORMAL",
+    "observed_seconds": 45,
+    "observed_states": {
+      "J1": [
+        "GGgrrrGGgrrr",
+        "rrrGGgrrrGGg",
+        "rrrrrrrrrrrr",
+        "rrryyyrrryyy",
+        "yyyrrryyyrrr"
+      ],
+      "J3": [
+        "GGgrrrGGgrrr",
+        "rrrGGgrrrGGg",
+        "rrrrrrrrrrrr",
+        "rrryyyrrryyy",
+        "yyyrrryyyrrr"
+      ],
+      "J2": [
+        "GGgrrrGGgrrr",
+        "rrrGGgrrrGGg",
+        "rrrrrrrrrrrr",
+        "rrryyyrrryyy",
+        "yyyrrryyyrrr"
+      ]
+    },
+    "observed_phases": {
+      "J1": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "J3": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "J2": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "signal_interventions": 0,
+    "controller_implemented": false,
+    "restoration_tested": false,
+    "matched_priority_comparison_performed": false,
+    "network_sha256": "776deda9b94d90779cd4ecda436fe8f4e73f689485eace0fbe10d84d554e6cfc",
+    "controlled_movements": 36,
+    "minimum_green_seconds": 10,
+    "yellow_seconds": 3,
+    "all_red_seconds": 1,
+    "interventions_enabled": false
+  },
+  "chennai_smoke": {
+    "terminal_outcome": "SUCCESS",
+    "arrival_time": 704.0,
+    "dispatch_time": 51.0,
+    "travel_time": 653.0,
+    "route_changes": 0,
+    "frames": 704
+  },
+  "historical": {
+    "expected": 2172,
+    "retained": 24,
+    "missing": 2148,
+    "extra": 0,
+    "hash_mismatches": 0,
+    "size_mismatches": 0,
+    "manifest_sha256": "1bf2510c2b84d2f0373f2add1745d606905daa97239f990fbd87dba6ebe8459e",
+    "changed": false
+  },
+  "limitations": [
+    "Active priority controller, passage/cancellation/restoration and matched comparison not implemented",
+    "Chennai routing remains the existing 781-edge bounded pilot",
+    "Browser device location is emulated, not field hardware evidence",
+    "Broader permission/lost-network/mobile hardware and cross-tab operator coverage remains",
+    "Clinical admission, institutional identity, entrances and field ETA not verified"
+  ],
+  "constraints": {
+    "genuine_provider_requests": 0,
+    "physical_signal_actions": 0,
+    "main_modified": false,
+    "research_regenerated": false,
+    "automation_modified": false,
+    "credits_purchased": false
+  }
+}

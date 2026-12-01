@@ -112,9 +112,10 @@ def make_server(service=None,credentials=None,port=8784):
             try:
                 role=self.boundary()
                 path=urlparse(self.path).path
-                if path=='/api/live/mission-status':
+                if path in {'/api/live/mission-status','/api/live/mission-timeline'}:
                     from urllib.parse import parse_qs
-                    return self.reply(missions.public(parse_qs(urlparse(self.path).query).get('id',[''])[0]))
+                    receipt=parse_qs(urlparse(self.path).query).get('id',[''])[0]
+                    return self.reply(missions.public_timeline(receipt) if path.endswith('mission-timeline') else missions.public(receipt))
                 if path=='/api/live/missions':
                     if role=='crew':return self.reply(missions.crew.view(self.crew['id']))
                     if role!='operator':return self.reply(dict(error='OPERATOR_AUTHORIZATION_REQUIRED'),403)
