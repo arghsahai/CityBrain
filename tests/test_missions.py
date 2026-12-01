@@ -70,6 +70,7 @@ def test_explicit_arrival_and_assessment_validation(setup):
 
 def test_stale_confirmed_hospital_is_not_silently_changed(setup):
     s,m,key,path,clock=hospital_leg(setup);hid=m.get(key)['hospital_id'];clock[0]+=timedelta(seconds=901)
+    with pytest.raises(LiveError):act(m,key,'ARRIVE',confirmed=True)
     result=m.refresh(key);assert result['hospital_id']==hid
     assert result['recommendation']['status']=='UNAVAILABLE'
     with pytest.raises(LiveError):act(m,key,'ARRIVE',confirmed=True)

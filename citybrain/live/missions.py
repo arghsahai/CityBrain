@@ -160,6 +160,8 @@ class Missions:
             elif action=='ARRIVE':
                 if state not in {'EN_ROUTE_TO_INCIDENT','EN_ROUTE_TO_HOSPITAL'} or body.get('confirmed') is not True:raise LiveError('EXPLICIT_ARRIVAL_REQUIRED')
                 e=self.engine(m)
+                if m['request']:
+                    e.reassess('PRE_ARRIVAL_VALIDATION');self.collect(m,e)
                 if not e.current or e.current['status']=='UNAVAILABLE':raise LiveError('VALID_ROUTE_REQUIRED')
                 end=e.current['geometry'][-1]['coordinates'][-1];p=e.ambulance['position']['coordinates']
                 if math.hypot((p[0]-end[0])*108500,(p[1]-end[1])*111320)>50:raise LiveError('ARRIVAL_POSITION_NOT_NEAR_DESTINATION')
