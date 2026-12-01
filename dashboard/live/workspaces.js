@@ -35,3 +35,16 @@ async function refreshReceipt(){
 }
 setInterval(()=>{if(workspace==='citizen')refreshReceipt();},5000);
 renderWorkspace();
+
+let transportInboxVersion=0,transportSignature='';
+function clearTransportInbox(){transportInboxVersion++;transportSignature='';$('transport-requests').replaceChildren();$('transport-inbox').hidden=true;$('hospital-qualified').checked=false;}
+async function refreshTransportInbox(){
+ if(role!=='hospital')return;const requestToken=token,version=++transportInboxVersion;
+ const rows=await api('transport-requests');if(token!==requestToken||version!==transportInboxVersion||role!=='hospital')return;
+ $('transport-inbox').hidden=false;const signature=JSON.stringify(rows);if(signature===transportSignature)return;transportSignature=signature;
+ const list=$('transport-requests');list.replaceChildren();if(!rows.length)list.textContent='No incoming TEST transports.';
+ for(const row of rows){const card=document.createElement('div');card.className='item';card.dataset.request=row.id;
+ const text=document.createElement('p');text.textContent='TEST '+row.mission_id+' · '+row.state+' · '+row.assessment.patient_count+' patient(s) · '+(row.assessment.urgency||'UNKNOWN')+' · capabilities '+(row.assessment.required_capabilities||[]).join(', ')+' · '+Math.ceil((row.current_eta_seconds??row.eta_seconds)/60)+' min estimated (not field validated) · expires '+new Date(row.expires_at*1000).toLocaleTimeString();card.append(text);
+ if(row.state==='REQUESTED')for(const decision of ['ACCEPTED','DECLINED']){const button=document.createElement('button');button.dataset.decision=decision;button.textContent=decision==='ACCEPTED'?'Accept TEST transport':'Decline TEST transport';button.onclick=()=>act(async()=>{button.disabled=true;try{await api('transport-decision',{id:row.id,decision,qualified:$('hospital-qualified').checked});await refreshTransportInbox();}finally{button.disabled=false;}});card.append(button);}
+ const history=document.createElement('details'),summary=document.createElement('summary'),events=document.createElement('p');summary.textContent='Acceptance history';events.textContent=row.history.map(e=>e.state+' · '+e.at+' · '+e.reason).join(' / ');history.append(summary,events);card.append(history);list.append(card);}
+}

@@ -39,7 +39,10 @@ def main():
     m=s.store.rows('missions')[0];end=m['recommendation']['geometry'][-1];point(end['edge'],end['coordinates'][-1]);page.click('#mission-position');return m
    move_to_end();page.check('#crew-confirmed');action('ARRIVE','AT_INCIDENT');page.check('#crew-qualified');action('ASSESS','ASSESSED')
    response=page.request.post(base+'/api/live/hospital',data=dict(hospital_id=hid,accepting=True,beds=2),headers={'Authorization':'Bearer '+staff});assert response.status==200
-   page.fill('#mission-hospital',hid);action('CONFIRM_HOSPITAL','HOSPITAL_CONFIRMED');page.click('#mission-route');action('APPROVE','HOSPITAL_CONFIRMED');action('START','EN_ROUTE_TO_HOSPITAL')
+   page.fill('#mission-hospital',hid);action('REQUEST_TRANSPORT','ASSESSED')
+   pending=s.store.rows('transports')[0]
+   response=page.request.post(base+'/api/live/transport-decision',data=dict(id=pending['id'],decision='ACCEPTED',qualified=True),headers={'Authorization':'Bearer '+staff});assert response.status==200
+   page.click('#mission-refresh');action('CONFIRM_HOSPITAL','HOSPITAL_CONFIRMED');page.click('#mission-route');action('APPROVE','HOSPITAL_CONFIRMED');action('START','EN_ROUTE_TO_HOSPITAL')
    m=s.store.rows('missions')[0];edge=m['recommendation']['geometry'][4];point(edge['edge'],edge['coordinates'][-1]);page.click('#mission-position');page.click('#mission-refresh');assert s.store.rows('missions')[0]['recommendation']['status']!='UNAVAILABLE'
    # A current route closure must lead to a connected alternative toward the SAME hospital.
    m=s.store.rows('missions')[0];e=m['recommendation'];changed=False

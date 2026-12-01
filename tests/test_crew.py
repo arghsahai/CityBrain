@@ -178,6 +178,10 @@ def test_scoped_crew_completes_both_legs_with_operator_approval(crew_api):
     assert call('hospital', dict(hospital_id=hid, accepting=True, beds=2), HOSP)[0] == 200
     code,candidates=call('mission-hospitals',dict(id=key),token)
     assert code==200 and candidates[0]['id']==hid
+    action('REQUEST_TRANSPORT',hospital_id=candidates[0]['id'])
+    pending=call('transport-requests',token=HOSP)[1]
+    assert len(pending)==1
+    assert call('transport-decision',dict(id=pending[0]['id'],decision='ACCEPTED',qualified=True),HOSP)[0]==200
     action('CONFIRM_HOSPITAL', hospital_id=candidates[0]['id'], qualified=True)
     depart()
     row = arrive()

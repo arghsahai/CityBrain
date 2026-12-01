@@ -51,7 +51,7 @@ document.getElementById('mission-rank').onclick=()=>missionWrite(async()=>{const
 document.getElementById('citizen-check').onclick=()=>missionWrite(async()=>{const id=document.getElementById('citizen-id').value;const r=await fetch('/api/live/mission-status?id='+encodeURIComponent(id));const result=await r.json();if(!r.ok)throw new Error(result.error);document.getElementById('citizen-state').textContent='TEST '+result.state+' · updated '+result.updated_at;renderCitizenTimeline(result.state);});
 
 
-function clearMissionView(){missionRequest++;clearGPSWatch();if(window.speechSynthesis)window.speechSynthesis.cancel();document.getElementById("driver-steps").replaceChildren();document.getElementById("hospital-candidates").replaceChildren();missionRows=[];selectedMission=null;document.getElementById("mission-panel").hidden=true;document.getElementById("crew-admin").hidden=true;clearIssuedCredential();document.getElementById("crew-list").textContent="";document.getElementById("mission-detail").textContent="";document.getElementById("fleet-ranking").textContent="";}
+function clearMissionView(){missionRequest++;clearGPSWatch();if(window.speechSynthesis)window.speechSynthesis.cancel();document.getElementById("driver-steps").replaceChildren();document.getElementById("hospital-candidates").replaceChildren();document.getElementById('transport-status').textContent='';missionRows=[];selectedMission=null;document.getElementById("mission-panel").hidden=true;document.getElementById("crew-admin").hidden=true;clearIssuedCredential();document.getElementById("crew-list").textContent="";document.getElementById("mission-detail").textContent="";document.getElementById("fleet-ranking").textContent="";}
 
 document.getElementById('hospital-rank').onclick=()=>missionWrite(async()=>{
  const requestToken=token,key=selectedMission?.id;
@@ -67,6 +67,7 @@ document.getElementById('hospital-rank').onclick=()=>missionWrite(async()=>{
 function renderDriverGuidance(){
  if(gpsSession&&(gpsSession.mission!==selectedMission?.id||Date.now()/1000>gpsSession.expires))stopGPS();
  const m=selectedMission,g=m?.guidance,r=m?.recommendation;
+ document.getElementById('transport-status').textContent=(m?.transport_requests||[]).map(t=>t.hospital_id+' · '+t.state+(t.closed?' · closed':'')+' · '+t.updated_at).join(' | ');
  if(m?.state!=='ASSESSED')document.getElementById('hospital-candidates').replaceChildren();
  document.getElementById('gps-start').hidden=role!=='crew';document.getElementById('gps-stop').hidden=role!=='crew';
  const next={REPORTED:'Await operator verification',VERIFIED:'Await ambulance assignment',ASSIGNED:r?.status==='APPROVED'?'Start the approved incident leg':'Request a route and await operator approval',EN_ROUTE_TO_INCIDENT:'Follow the reviewed route; explicitly confirm arrival',AT_INCIDENT:'Enter a qualified structured TEST assessment',ASSESSED:'Find suitable hospitals and confirm the destination',HOSPITAL_CONFIRMED:r?.status==='APPROVED'?'Start the approved hospital leg':'Request a hospital route and await operator approval',EN_ROUTE_TO_HOSPITAL:'Continue to the confirmed hospital; explicitly confirm arrival',COMPLETED:'TEST mission completed',CANCELLED:'TEST mission cancelled'};
@@ -77,7 +78,7 @@ function renderDriverGuidance(){
  document.getElementById('driver-reason').textContent=[g?.decision,g?.reason,g?.off_route_event?.detected?'Off previous route: reassessed from manual position; review current route.':''].filter(Boolean).join(' · ');
  const steps=document.getElementById('driver-steps');steps.replaceChildren();
  for(const step of g?.steps||[]){const li=document.createElement('li');li.textContent=step.instruction;steps.append(li);}
- const allowed={COMPLETE_NO_TRANSPORT:['ASSESSED'],VERIFY:['REPORTED'],ASSIGN:['VERIFIED'],ASSESS:['AT_INCIDENT'],CONFIRM_HOSPITAL:['ASSESSED'],START:['ASSIGNED','HOSPITAL_CONFIRMED'],ARRIVE:['EN_ROUTE_TO_INCIDENT','EN_ROUTE_TO_HOSPITAL']};
+ const allowed={REQUEST_TRANSPORT:['ASSESSED'],CANCEL_TRANSPORT:['ASSESSED','HOSPITAL_CONFIRMED','EN_ROUTE_TO_HOSPITAL'],RESELECT_HOSPITAL:['HOSPITAL_CONFIRMED','EN_ROUTE_TO_HOSPITAL'],COMPLETE_NO_TRANSPORT:['ASSESSED'],VERIFY:['REPORTED'],ASSIGN:['VERIFIED'],ASSESS:['AT_INCIDENT'],CONFIRM_HOSPITAL:['ASSESSED'],START:['ASSIGNED','HOSPITAL_CONFIRMED'],ARRIVE:['EN_ROUTE_TO_INCIDENT','EN_ROUTE_TO_HOSPITAL']};
  for(const button of document.querySelectorAll('[data-mission]')){const action=button.dataset.mission;button.disabled=missionBusy||!m||(['COMPLETED','CANCELLED'].includes(m.state))||(allowed[action]&&!allowed[action].includes(m.state))||(['START','ARRIVE'].includes(action)&&g?.position_stale)||(action==='COMPLETE_NO_TRANSPORT'&&m?.assessment?.transport_required!==false)||(action==='START'&&r?.status!=='APPROVED')||(action==='APPROVE'&&r?.status!=='PENDING_OPERATOR_REVIEW');}
  document.getElementById('hospital-rank').disabled=m?.state!=='ASSESSED';
  document.getElementById('mission-route').disabled=missionBusy||!['ASSIGNED','HOSPITAL_CONFIRMED'].includes(m?.state);

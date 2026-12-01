@@ -39,7 +39,7 @@ class Missions:
             if len(self.store.rows('missions'))>=1000:raise LiveError('MISSION_LIMIT')
             row=dict(id=secrets.token_hex(16),incident_id=incident['id'],state='REPORTED',test=True,
                 ambulance_id=None,assessment=None,hospital_id=None,arrival_confirmations={},
-                recommendation=None,request=None,transport_context=None,history=[])
+                recommendation=None,request=None,transport_context=None,history=[],acceptance_required=True)
             self.record(row,'REPORTED');self.save('missions',row)
             return row
 
@@ -132,10 +132,16 @@ class Missions:
             if crew_id is not None:self.crew.authorize(crew_id,m)
             if m['state'] not in {'ASSIGNED','HOSPITAL_CONFIRMED'}:raise LiveError('ROUTE_INITIATION_STATE_REQUIRED')
             second=m['state']=='HOSPITAL_CONFIRMED'
+            if second:
+                from .transport import Transport
+                Transport(self).require(m,m['hospital_id'])
             request=dict(leg='INCIDENT_TO_HOSPITAL' if second else 'AMBULANCE_TO_INCIDENT',incident_id=m['incident_id'],
                 incident_edge=body.get('incident_edge'),incident_arrival_confirmed=bool(m['arrival_confirmations'].get('incident')),
                 hospital_id=m['hospital_id'],require_icu=bool((m['assessment'] or {}).get('icu')),require_trauma=bool((m['assessment'] or {}).get('trauma')))
-            e=self.engine(m);e.recommend(request);self.collect(m,e)
+            e=self.engine(m)
+            context=dict(incident_id=m['incident_id'],hospital_id=m['hospital_id']) if second and m.get('reselecting') else None
+            e.recommend(request,transport_context=context);self.collect(m,e)
+            if not second:m['incident_edge']=e.current['geometry'][-1]['edge']
             self.record(m,'ROUTE_RECOMMENDED')
             if crew_id is not None:m['history'][-1]['actor']=crew_id
             self.save('missions',m);return m
@@ -151,7 +157,8 @@ class Missions:
 
     def describe(self,m):
         from .guidance import guidance
-        return dict(m,guidance=guidance(m,self.store.get('fleet',m['ambulance_id']) if m['ambulance_id'] else None,self.service.graph,self.service.now()))
+        from .transport import Transport
+        return dict(m,transport_requests=Transport(self).rows(m['id']),guidance=guidance(m,self.store.get('fleet',m['ambulance_id']) if m['ambulance_id'] else None,self.service.graph,self.service.now()))
 
     def hospitals(self,key,crew_id=None):
         """Rank fresh suitable TEST facilities without choosing a destination."""
@@ -159,25 +166,38 @@ class Missions:
             m=self.get(key)
             if crew_id is not None:self.crew.authorize(crew_id,m)
             if m['state']!='ASSESSED':raise LiveError('ASSESSED_MISSION_REQUIRED')
-            e=self.engine(m);a=m['assessment'];rows=[]
-            for h in self.service.directory:
-                try:
-                    route=e._compute(dict(leg='INCIDENT_TO_HOSPITAL',incident_id=m['incident_id'],
-                        incident_edge=m['recommendation']['geometry'][-1]['edge'],
-                        incident_arrival_confirmed=True,hospital_id=h['id'],
-                        require_icu=a['icu'],require_trauma=a['trauma']))
-                except LiveError as error:
-                    if error.code=='NO_RECENT_SUITABLE_REACHABLE_HOSPITAL':continue
-                    raise
-                rows.append(dict(id=h['id'],name=h['name'],eta_seconds=route['eta_seconds'],
-                    eta_label=route['eta_label'],eta_provenance=route['eta_provenance'],
-                    distance_m=sum(c['distance_m'] for c in route['components']),
-                    status_updated_at=route['hospital']['status']['updated_at'],
-                    reason='FRESH_STAFF_REPORTED_SUITABLE_REACHABLE_TEST_FACILITY'))
-            return sorted(rows,key=lambda row:(row['eta_seconds'],row['id']))
+            return self.hospital_candidates(m)
+
+    def hospital_candidates(self,m):
+        e=self.engine(m);a=m['assessment'];rows=[]
+        from .transport import Transport
+        from .assessment import suitable
+        for h in self.service.directory:
+            if not suitable(Transport(self).available(h['id'],exclude=m.get('transport_request_id')),a):continue
+            if m.get('reselecting'):e.transport_context=dict(incident_id=m['incident_id'],hospital_id=h['id'])
+            try:
+                route=e._compute(dict(leg='INCIDENT_TO_HOSPITAL',incident_id=m['incident_id'],
+                    incident_edge=m.get('incident_edge') or m['recommendation']['geometry'][-1]['edge'],
+                    incident_arrival_confirmed=True,hospital_id=h['id'],
+                    require_icu=a['icu'],require_trauma=a['trauma']))
+            except LiveError as error:
+                if error.code=='NO_RECENT_SUITABLE_REACHABLE_HOSPITAL':continue
+                raise
+            rows.append(dict(id=h['id'],name=h['name'],eta_seconds=route['eta_seconds'],
+                eta_label=route['eta_label'],eta_provenance=route['eta_provenance'],
+                distance_m=sum(c['distance_m'] for c in route['components']),
+                status_updated_at=route['hospital']['status']['updated_at'],
+                reason='FRESH_STAFF_REPORTED_SUITABLE_REACHABLE_TEST_FACILITY'))
+        return sorted(rows,key=lambda row:(row['eta_seconds'],row['id']))
 
     def reassess(self,m):
         if m['request'] and m['state'] not in TERMINAL:
+            if m.get('hospital_id'):
+                from .transport import Transport
+                try:Transport(self).require(m,m['hospital_id'])
+                except LiveError as error:
+                    m['recommendation']=dict(id=secrets.token_hex(12),status='UNAVAILABLE',reason=error.code,geometry=[],route=[],components=[])
+                    self.save('missions',m);return
             e=self.engine(m);e.reassess('MISSION_TRAFFIC_REASSESSMENT');self.collect(m,e);self.save('missions',m)
 
     def action(self,key,body,crew_id=None):
@@ -186,13 +206,16 @@ class Missions:
             m=self.get(key);state=m['state']
             if crew_id is not None:
                 self.crew.authorize(crew_id,m)
-                if action not in {'START','ARRIVE','ASSESS','CONFIRM_HOSPITAL','COMPLETE_NO_TRANSPORT'}:
+                if action not in {'START','ARRIVE','ASSESS','CONFIRM_HOSPITAL','COMPLETE_NO_TRANSPORT','REQUEST_TRANSPORT','CANCEL_TRANSPORT','RESELECT_HOSPITAL'}:
                     raise LiveError('CREW_ACTION_FORBIDDEN')
             if state in TERMINAL:raise LiveError('MISSION_TERMINAL')
             if action in {'START','ARRIVE'} and m['ambulance_id']:
                 a=self.store.get('fleet',m['ambulance_id'])
                 if a.get('source')=='DEVICE_GPS_TEST' and self.service.now()-a['device']['measured_epoch']>30:
                     raise LiveError('POSITION_STALE_UPDATE_REQUIRED')
+            if action in {'START','ARRIVE','APPROVE'} and m.get('hospital_id'):
+                from .transport import Transport
+                Transport(self).require(m,m['hospital_id'])
             if action=='VERIFY':
                 if state!='REPORTED':raise LiveError('INVALID_MISSION_TRANSITION')
                 i=self.store.get('incidents',m['incident_id'])
@@ -203,7 +226,7 @@ class Missions:
                 ranked=self.rank(key,body.get('incident_edge'));choice=body.get('ambulance_id')
                 if choice not in {r['id'] for r in ranked}:raise LiveError('AMBULANCE_UNAVAILABLE_OR_UNREACHABLE')
                 a=self.store.get('fleet',choice);a.update(mission_id=key,available=False);self.save('fleet',a)
-                m.update(ambulance_id=choice,state='ASSIGNED',assignment_explanation=ranked)
+                m.update(ambulance_id=choice,state='ASSIGNED',assignment_explanation=ranked,incident_edge=body.get('incident_edge'))
             elif action=='ASSESS':
                 if state!='AT_INCIDENT' or not m['arrival_confirmations'].get('incident'):raise LiveError('CONFIRMED_INCIDENT_ARRIVAL_REQUIRED')
                 a=body.get('assessment',{})
@@ -213,12 +236,23 @@ class Missions:
                 if state!='ASSESSED' or m['assessment'].get('transport_required',True) or body.get('qualified') is not True or body.get('confirmed') is not True:
                     raise LiveError('QUALIFIED_NO_TRANSPORT_CONFIRMATION_REQUIRED')
                 m.update(state='COMPLETED',request=None,completion_reason='QUALIFIED_TEST_NO_TRANSPORT')
+            elif action=='REQUEST_TRANSPORT':
+                from .transport import Transport
+                Transport(self).request(m,body.get('hospital_id'),crew_id or 'operator')
+            elif action in {'CANCEL_TRANSPORT','RESELECT_HOSPITAL'}:
+                if state not in {'ASSESSED','HOSPITAL_CONFIRMED','EN_ROUTE_TO_HOSPITAL'} or body.get('qualified') is not True:raise LiveError('QUALIFIED_TRANSPORT_CHANGE_REQUIRED')
+                from .transport import Transport
+                Transport(self).cancel(m,crew_id or 'operator')
+                m.update(transport_request_id=None)
+                if state!='ASSESSED':m.update(state='ASSESSED',hospital_id=None,request=None,recommendation=None,transport_context=None,reselecting=True)
             elif action=='CONFIRM_HOSPITAL':
                 if state!='ASSESSED' or body.get('qualified') is not True:raise LiveError('QUALIFIED_HOSPITAL_CONFIRMATION_REQUIRED')
                 hid=body.get('hospital_id');h=next((h for h in self.service.hospitals() if h['id']==hid),None)
                 status=h and h['status']
                 from .assessment import suitable
                 if not suitable(status,m['assessment']):raise LiveError('FRESH_SUITABLE_HOSPITAL_REQUIRED')
+                from .transport import Transport
+                Transport(self).require(m,hid)
                 m.update(hospital_id=hid,state='HOSPITAL_CONFIRMED',hospital_confirmation_at=self.service.iso())
             elif action=='START':
                 if state not in {'ASSIGNED','HOSPITAL_CONFIRMED'}:raise LiveError('INVALID_MISSION_TRANSITION')
@@ -242,6 +276,9 @@ class Missions:
             elif action=='CANCEL':m.update(state='CANCELLED',request=None)
             else:raise LiveError('UNKNOWN_MISSION_ACTION')
             if m['state'] in TERMINAL:
+                from .transport import Transport
+                if m['state']=='CANCELLED':Transport(self).cancel(m,crew_id or 'operator','MISSION_CANCELLED')
+                else:Transport(self).complete(m)
                 for consent in self.store.rows('gps'):
                     if consent['mission_id']==key:
                         consent['active']=False;self.save('gps',consent)

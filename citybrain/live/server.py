@@ -119,6 +119,10 @@ def make_server(service=None,credentials=None,port=8784):
                     if role=='crew':return self.reply(missions.crew.view(self.crew['id']))
                     if role!='operator':return self.reply(dict(error='OPERATOR_AUTHORIZATION_REQUIRED'),403)
                     return self.reply(dict(missions=[missions.refresh(m['id']) for m in service.store.rows('missions')],fleet=service.store.rows('fleet'),crew=[missions.crew.public(r) for r in service.store.rows('crew')]))
+                if path=='/api/live/transport-requests':
+                    if role!='hospital':return self.reply(dict(error='FACILITY_AUTHORIZATION_REQUIRED'),403)
+                    from .transport import Transport
+                    return self.reply(Transport(missions).inbox(credentials.facility))
                 if path=='/api/live/session':
                     if not role:
                         return self.reply(dict(error='AUTHENTICATION_REQUIRED'),401)
@@ -182,6 +186,10 @@ def make_server(service=None,credentials=None,port=8784):
                     if role!='hospital' or key!=credentials.facility:
                         return self.reply(dict(error='FACILITY_AUTHORIZATION_REQUIRED'),403)
                     return self.reply(service.hospital_update(key,body,'facility:'+key))
+                if path=='/api/live/transport-decision':
+                    if role!='hospital':return self.reply(dict(error='FACILITY_AUTHORIZATION_REQUIRED'),403)
+                    from .transport import Transport
+                    return self.reply(Transport(missions).decide(body.get('id'),credentials.facility,body))
                 if role=='crew':
                     crew_id=self.crew['id']
                     if path in {'/api/live/gps-start','/api/live/gps-stop'}:

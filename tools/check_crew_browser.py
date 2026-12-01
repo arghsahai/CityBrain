@@ -53,6 +53,10 @@ def main():
                 expect(page.locator('#role')).to_contain_text(role)
                 expect(page.locator('#mission-panel')).to_be_visible()
 
+            hospital_page=context.new_page();hospital_page.goto(base+'/hospital?fallback=1')
+            hospital_page.fill('#token',hospital);hospital_page.locator('#login-form button[type=submit]').click()
+            expect(hospital_page.locator('#hospital-form')).to_be_visible()
+
             def point(page, edge, coordinates):
                 page.fill('#longitude', str(coordinates[0]))
                 page.fill('#latitude', str(coordinates[1]))
@@ -146,6 +150,12 @@ def main():
             expect(crew.locator('#hospital-candidates')).to_contain_text(service.directory[0]['name'])
             crew.locator('#hospital-candidates button').first.click()
             expect(crew.locator('#mission-hospital')).to_have_value(hid)
+            action('REQUEST_TRANSPORT','ASSESSED')
+            expect(hospital_page.locator('#transport-requests')).to_contain_text('REQUESTED',timeout=10000)
+            hospital_page.check('#hospital-qualified')
+            hospital_page.locator('[data-decision="ACCEPTED"]').click()
+            expect(hospital_page.locator('#transport-requests')).to_contain_text('ACCEPTED')
+            expect(crew.locator('#transport-status')).to_contain_text('ACCEPTED',timeout=10000)
             action('CONFIRM_HOSPITAL', 'HOSPITAL_CONFIRMED')
             depart('EN_ROUTE_TO_HOSPITAL')
             for width in (800, 390):
@@ -189,7 +199,7 @@ def main():
             result = dict(scoped_crew=True, separate_operator_approval=True,
                           fleet_participation=True, completed_both_legs=True,
                           browser_emulated_device_fix=True, explicit_gps_stop=True,
-                          four_workspaces=True,citizen_automatic_status=True,
+                          four_workspaces=True,citizen_automatic_status=True,facility_mission_acceptance=True,
                           revoked_session_cleared=True, widths=[800, 390],
                           page_errors=errors, external_requests=0, provider_requests=0)
             (args.output/'result.json').write_text(json.dumps(result, indent=2)+'\n')

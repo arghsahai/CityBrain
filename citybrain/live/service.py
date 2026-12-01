@@ -156,15 +156,16 @@ class LiveService:
             pass  # No provider exception text or credentials cross this boundary.
         return dict(source='UNAVAILABLE',observations=[],costs={},providers={},errors=['TRAFFIC_UNAVAILABLE'])
 
-    def recommend(self,body):
+    def recommend(self,body,*,transport_context=None):
         with self.lock:
             if body.get('leg') not in {'AMBULANCE_TO_INCIDENT','INCIDENT_TO_HOSPITAL'}:
                 raise LiveError('INVALID_JOURNEY_LEG')
             if type(body.get('require_icu',False)) is not bool or type(body.get('require_trauma',False)) is not bool:
                 raise LiveError('INVALID_SERVICE_REQUIREMENT')
-            # A new journey must pass arrival/proximity checks; clients cannot supply a context.
+            # New journeys pass arrival/proximity checks. Only the mission server
+            # can supply a context for qualified, accepted destination reselection.
             previous=self.transport_context
-            self.transport_context=None
+            self.transport_context=transport_context
             try:
                 result=self._compute(body)
             except Exception:

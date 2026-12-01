@@ -33,6 +33,7 @@ def hospital_leg(setup):
     act(m,key,'ARRIVE',confirmed=True)
     act(m,key,'ASSESS',assessment=dict(patient_count=1,icu=False,trauma=False,qualified=True))
     hid=s.directory[0]['id'];s.hospital_update(hid,dict(accepting=True,beds=2),'qualified-test-staff')
+    accept_transport(m,key,hid)
     act(m,key,'CONFIRM_HOSPITAL',hospital_id=hid,qualified=True)
     m.route(key,dict(incident_edge=path[10]));r=m.get(key)['recommendation'];act(m,key,'APPROVE',recommendation_id=r['id']);act(m,key,'START',recommendation_id=m.get(key)['recommendation']['id'])
     return s,m,key,path,clock
@@ -135,6 +136,7 @@ def test_structured_requirements_drive_hospital_candidates_and_confirmation(setu
     s.hospital_update(hid,dict(accepting=True,beds=2,capabilities=['OXYGEN']),'staff')
     assert m.hospitals(key)[0]['id']==hid
     assert m.get(key)['assessment']['assessed_at']
+    accept_transport(m,key,hid)
     act(m,key,'CONFIRM_HOSPITAL',hospital_id=hid,qualified=True)
     m.route(key,dict(incident_edge=path[10]))
     assert m.get(key)['recommendation']['hospital']['id']==hid
@@ -149,3 +151,9 @@ def test_no_transport_requires_separate_confirmation_and_releases_resource(setup
     assert m.get(key)['completion_reason']=='QUALIFIED_TEST_NO_TRANSPORT'
     assert 'hospital' not in m.get(key)['arrival_confirmations']
     assert s.store.get('fleet','TEST-1')['available']
+
+
+def accept_transport(m,key,hid):
+    from citybrain.live.transport import Transport
+    act(m,key,'REQUEST_TRANSPORT',hospital_id=hid)
+    Transport(m).decide(m.get(key)['transport_request_id'],hid,dict(decision='ACCEPTED',qualified=True))
