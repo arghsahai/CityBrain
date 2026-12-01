@@ -1,0 +1,44 @@
+# CityBrain V5 development contract
+
+## Objective and sources
+
+Build and verify the complete CityBrain V5 emergency-coordination **TEST showcase** described in [docs/V5_ROADMAP.md](docs/V5_ROADMAP.md). Read that file and [docs/V5_PROGRESS.md](docs/V5_PROGRESS.md) before choosing work. The roadmap preserves the project vision, four interfaces, architecture, lifecycle, feature inventory and acceptance criteria; progress records evidence, blockers and the exact resume point. Historical milestone reports remain evidence for their original revisions, not current completion claims.
+
+## Execution and Git
+
+- Work only on the managed **CityBrain-V5-Cloud** computer using its published saved configuration and `/workspace/CityBrain`. Saved configuration selector: `d538ea5a-3390-4357-9f66-77411ac61baa~asenvcfg_9bdaf4a2280881918eeb04239af35dbf`. Do not use the user's Mac, a local checkout or local worktree. If Cloud is unavailable, report the blocker; do not fall back locally.
+- Inspect local state, fetch origin and resolve the latest `feature/citybrain-v5-showcase` before implementation. Preserve edits/commits. Fast-forward only when safe. Never reset, discard work or force-push.
+- Push only with `git push origin HEAD:refs/heads/feature/citybrain-v5-showcase`. Independently verify the remote SHA using `git ls-remote` and fetch. Never modify `main`, merge PRs or enable auto-merge.
+- Maintain existing Draft PR **#14**, https://github.com/arghsahai/CityBrain/pull/14, stacked on `feature/citybrain-v42-here-traffic`. Keep it draft. Update its description to reflect verified scope, tests and limitations; do not create replacement/duplicate PRs or retarget it without user instruction.
+
+## Autonomous development loop
+
+1. Read the roadmap and previous checkpoint, inspect actual code and current remote revision, and select the highest-priority unblocked acceptance criterion.
+2. Record the in-progress target, affected files, assumptions and next action in V5_PROGRESS.md before substantial work. Maintain checkpoints after meaningful steps, including failures and partial work, so interruption is recoverable.
+3. Implement a coherent milestone, add meaningful regression coverage, run appropriate checks, inspect/review the diff and fix introduced regressions. Do not count documentation or test-count changes as implementation completion.
+4. Update progress with actual outcomes, evidence and remaining criteria. Commit and push **each verified milestone independently**, verifying its remote SHA. Keep unverified partial changes distinct; never present them as verified or overwrite them on resume. A necessary progress-only checkpoint commit must be explicitly labelled as such, with failing checks and incomplete work stated.
+5. Continue with the next unblocked milestone in the same run. **Do not stop just because one milestone completed.** Skip externally blocked work, document its dependency and continue independent work.
+6. Stop only when execution/usage limits are reached, no safe productive work remains, or all showcase acceptance criteria are verified. Reserve time to checkpoint and report. Never buy credits or automatically expand a spending limit. Do not loop on unchanged external blockers.
+7. Deliver a daily report to the existing Codex chat: completed features, per-milestone commits and verified remote SHAs, checks/results, baseline failures, blockers, partial work, and exact next checkpoint. Do not claim future runs or unexecuted checks succeeded.
+
+## Non-negotiable preservation and safety
+
+- Preserve original research evidence, networks/scenarios and validated Core/agent/planner/executor behavior. Keep V3 simulation separate from the additive live recommendation path. Do not regenerate official experiments.
+- Known Cloud baseline: historical manifest expects **2172** files, **24** present, **2148** missing; all missing paths are ignored and absent from reachable Git history. Compact archives preserve **604** missing paths; **1544** were not found. See docs/V5_CLOUD_VERIFICATION.md and docs/v5-cloud-historical-audit.json. Retained hashes/sizes match.
+- Do not extract/overwrite historical evidence, alter the frozen manifest or validator, skip/xfail the integrity test, hide its failure or claim the full suite is green while it fails. Unexpected missing/extra/hash/size changes are new failures and must be investigated. Data restoration needs authentic original files and separate authorization.
+- All incidents, fleets, identities and mission actions remain TEST; positions are MANUAL_TEST/USER_SELECTED or clearly labelled replay/simulation. ETA never proves arrival. No automated diagnosis, patient identifiers, real dispatch or clinical certification claim.
+- Do not expose credentials in source, logs, screenshots, URLs, evidence or reports. Tokens are server-controlled/scoped; no public role selection. Keep local HTTP loopback and existing Host/Origin/body/retention guards.
+- No unauthorized paid/provider API requests, credit purchases or license/budget expansion. Genuine HERE/TomTom/Google access requires separate explicit endpoint/area/expiry/request-budget authorization and licensing. Defaults remain offline/disabled. Fixtures remain REPLAY/SYNTHETIC_TEST, never LIVE_VERIFIED.
+- Never control physical traffic signals. Police and signal outputs remain ADVISORY_ONLY. SUMO-only signal-priority work is externally gated by a reviewed movement/clearance/restoration contract; do not infer approval from this roadmap.
+- A complete showcase can have clearly documented external operational gates. Never call genuine live integration, citywide routing, hospital entrances, field ETA or institutional identity verified without corresponding evidence.
+
+## Validation and runtime
+
+Use `export PATH="/workspace/CityBrain/venv/bin:$PATH"`. Restored tools: Python 3.12, SUMO/TraCI 1.27.1, pyproj, pytest, Playwright and `/usr/bin/chromium`. `/workspace/citybrain-cloud/START.md` contains snapshot guidance; actual current checks take precedence over old counts.
+
+- Full suite: `venv/bin/python -m pytest -q` (run the historical test and report the documented failure separately).
+- Focused tests should prove changed contracts: authorization, lifecycle, transaction/race behavior, route safety, restart recovery and UI as relevant. Do not hard-code a required pass count.
+- Run the ten root compatibility scripts when integration behavior changes: test_ambulance_agent.py, test_emergency_planner.py, test_hospital_agent.py, test_models.py, test_plan_validator.py, test_police_agent.py, test_replanner.py, test_route_scorer.py, test_signal_agent.py, test_traffic_agent.py.
+- Offline browser checks: `venv/bin/python /workspace/citybrain-cloud/browser_test.py tools/check_crew_browser.py --output /tmp/UNUSED-crew` and equivalent check_mission_browser.py, check_live_browser.py, check_here_browser.py. Choose fresh output paths; block external requests; never retain secrets. Inspect meaningful screenshots and check 390/800 px layouts, Cesium/SVG and logout as relevant.
+- Use temporary output for non-research simulation tests; never write into historical result paths. Check Python/JavaScript syntax and `git diff --check` as relevant. Record actual revision, commands and outcomes.
+- Offer previews only when useful; open only on request. Do not publish a public service or change access policies as part of daily development.

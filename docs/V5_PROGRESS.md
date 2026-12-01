@@ -1,0 +1,60 @@
+# CityBrain V5 development checkpoint
+
+Updated: 1 December 2026 (Asia/Kolkata). Read [V5_ROADMAP.md](V5_ROADMAP.md) and [../AGENTS.md](../AGENTS.md) before resuming. This is the durable handoff between daily Cloud runs; update it during work and include it in each verified milestone commit.
+
+## Current state
+
+- Project status: **IN_PROGRESS**; M1/M2 implemented, full four-interface showcase not yet verified.
+- Repository/branch: `arghsahai/CityBrain`, `feature/citybrain-v5-showcase`.
+- Latest verified implementation: **0f6b0fa3b9d11e6808ba33437af1df5d4f772575**, independently confirmed on origin after push. Fetch before relying on this checkpoint; documentation commits can follow it.
+- Existing PR: [Draft #14](https://github.com/arghsahai/CityBrain/pull/14), head V5 feature branch, base `feature/citybrain-v42-here-traffic`. Open/unmerged/draft confirmed 1 December. Maintain this PR; never create a duplicate, merge or mark ready automatically.
+- Cloud: CityBrain-V5-Cloud, published saved configuration; use `/workspace/CityBrain` and restored venv. No local execution/worktree. Snapshot may start at older commit 9923ca5; fetch and safely fast-forward to current feature head.
+- Daily automation: existing **CityBrain V5 Autonomous Development**, 06:30 Asia/Kolkata, reports in the existing Codex chat. Continue multiple unblocked milestones per run within execution/usage limits; no credit purchases.
+
+## Completed and actual evidence
+
+| Milestone | Commit / evidence | Verified behavior |
+| --- | --- | --- |
+| M1 | 4dfe71b, 9c313bd, 9923ca5; V5_MILESTONE_1.md, v5-milestone1-evidence.json | Shared persistent TEST missions/fleet, reachable ranking and assignment, explicit arrivals/assessment, pinned suitable hospital, second-leg position/reassessment fix, lifecycle browser with diversion/completion. Original workstation historical validation differs from Cloud baseline below. |
+| M2 | 0f6b0fa; V5_MILESTONE_2.md, v5-milestone2-evidence.json | Scoped hashed 12-hour TEST crew credentials, enrollment/revocation, authenticated fleet availability and current assignment, transaction-time authorization, separate operator approval, scoped browser workflow, role/logout/revocation clearing. |
+| Planning/automation upgrade | This documentation change; inspect Git history for its published SHA | Root execution contract, full available feature roadmap, prioritized acceptance and durable checkpoint. Documentation-only; no new runtime feature claimed. |
+
+Most recent implementation validation (1 December at 0f6b0fa source): **510 passed, 1 failed** in full pytest; sole failure `tests/test_chennai.py::test_historical_integrity`. Focused crew/mission/HTTP: **17 passed**. Ten legacy scripts passed. Four offline browser workflows (crew, mission, live and HERE) passed, including both legs, same-hospital diversion, Cesium/SVG alignment, 800/390 px checks and secret clearing; no genuine provider requests. Python/JavaScript syntax and diff checks passed. See V5_CLOUD_VERIFICATION.md for commands, versions and evidence limits. These are historical outcomes, not a promised future test count.
+
+## Historical integrity baseline — do not repair by regeneration
+
+2172 expected, 24 present, **2148 missing**, zero extra/hash/size mismatches. Every missing path is Git-ignored and absent from reachable history; 604 logical missing files are preserved in compact S08 archives, 1544 were not found. No configured external evidence storage found. Frozen manifest/archive unchanged. See v5-cloud-historical-audit.json, V5_CLOUD_VERIFICATION.md. Run/report the failing validation; do not skip, weaken or relabel it. Any new data difference is a separate regression. Authentic restoration remains separately gated.
+
+## Next exact checkpoint
+
+1. Fetch/resolve the remote head, inspect working tree and safely fast-forward if clean/appropriate. Read current instructions and checkpoint; preserve any interruption edits.
+2. Begin **M3: guided four-role experience**, first the crew view's current leg/destination, next allowed action and route approval/review state. Inspect dashboard/live/{index.html,app.js,missions.js,styles.css}, citybrain/live/{missions.py,server.py,crew.py} and existing tests/tools before design changes.
+3. Record an in-progress acceptance slice here. Build a coherent role experience from existing records; preserve separate operator approval and server guards. Add browser assertions for actual next-action/state changes and role-specific access; do not rely on merely hiding buttons for security.
+4. Validate the slice, review the diff, update this file, commit and push it independently, and verify its remote SHA. Update Draft PR scope/validation. Continue with the next M3 slice or another unblocked priority in the same run.
+5. Then address M4 stale/concurrent operator UX and recovery, M5 explanation/dynamic guidance, M6 persistence/retention robustness and M7 final showcase matrix. Reassess actual gaps rather than duplicating tested features.
+
+## Active work / interrupted changes
+
+No unverified runtime edits at this checkpoint. This request only upgrades planning and scheduling; no M3 implementation is claimed. Before starting work replace this paragraph with: acceptance target, branch/base revision, edited files, completed steps, checks/failures and precise next command/action. After interruption inspect these files before switching targets. Keep partial changes distinct from verified milestone commits; make an explicitly labelled checkpoint commit when necessary for durable recovery, never a false completion claim.
+
+## External blockers and independent alternatives
+
+- Provider licensing/credentials/paid request authorization: blocked; continue offline normalization, fixtures, provenance and UI.
+- Partner GPS/institutional identity/clinical availability/entrance/field ETA: blocked; continue TEST scopes, manual positions, report freshness and suitability.
+- Citywide graph and access validation: blocked; keep bounded pilot and honest display-only city view.
+- SUMO priority safety contract: gated; physical signal control prohibited. Continue advisory explanations.
+- Historical originals: unavailable; preserve retained bytes and manifest, report failure and continue development.
+
+Do not spend a run retrying unchanged external blockers. No automatic purchases, extra credits, provider transactions or safety-gate bypasses.
+
+## Per-run checkpoint/report template
+
+- Date/time, fetched base SHA, current branch and local-state handling.
+- Prioritized acceptance target and status: IN_PROGRESS / VERIFIED / BLOCKED.
+- Completed features and affected files; independent milestone commit and verified remote SHA.
+- Actual test commands/results, browser evidence and review performed; known baseline failure versus introduced regressions.
+- External blockers and alternatives completed; partial edits with exact resume action.
+- Next unblocked checkpoint; reason for stopping (execution/usage limit, no safe productive work, or verified completion).
+- PR #14 status and scope/validation update; no merge. Historical preservation, provider request count and credential-safety confirmation.
+
+Keep this file concise enough to resume from; retain older detailed per-milestone outcomes in linked evidence/documents rather than losing provenance or treating stale counts as current checks.
