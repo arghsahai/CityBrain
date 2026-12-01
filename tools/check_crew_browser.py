@@ -127,7 +127,10 @@ def main():
                                        data=dict(hospital_id=hid, accepting=True, beds=2),
                                        headers={'Authorization': 'Bearer '+hospital})
             assert response.status == 200
-            crew.fill('#mission-hospital', hid)
+            crew.click('#hospital-rank')
+            expect(crew.locator('#hospital-candidates')).to_contain_text(service.directory[0]['name'])
+            crew.locator('#hospital-candidates button').first.click()
+            expect(crew.locator('#mission-hospital')).to_have_value(hid)
             action('CONFIRM_HOSPITAL', 'HOSPITAL_CONFIRMED')
             depart('EN_ROUTE_TO_HOSPITAL')
             for width in (800, 390):

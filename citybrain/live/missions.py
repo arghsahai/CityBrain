@@ -132,6 +132,29 @@ class Missions:
             self.reassess(m)
             return m
 
+    def hospitals(self,key,crew_id=None):
+        """Rank fresh suitable TEST facilities without choosing a destination."""
+        with self.transaction():
+            m=self.get(key)
+            if crew_id is not None:self.crew.authorize(crew_id,m)
+            if m['state']!='ASSESSED':raise LiveError('ASSESSED_MISSION_REQUIRED')
+            e=self.engine(m);a=m['assessment'];rows=[]
+            for h in self.service.directory:
+                try:
+                    route=e._compute(dict(leg='INCIDENT_TO_HOSPITAL',incident_id=m['incident_id'],
+                        incident_edge=m['recommendation']['geometry'][-1]['edge'],
+                        incident_arrival_confirmed=True,hospital_id=h['id'],
+                        require_icu=a['icu'],require_trauma=a['trauma']))
+                except LiveError as error:
+                    if error.code=='NO_RECENT_SUITABLE_REACHABLE_HOSPITAL':continue
+                    raise
+                rows.append(dict(id=h['id'],name=h['name'],eta_seconds=route['eta_seconds'],
+                    eta_label=route['eta_label'],eta_provenance=route['eta_provenance'],
+                    distance_m=sum(c['distance_m'] for c in route['components']),
+                    status_updated_at=route['hospital']['status']['updated_at'],
+                    reason='FRESH_STAFF_REPORTED_SUITABLE_REACHABLE_TEST_FACILITY'))
+            return sorted(rows,key=lambda row:(row['eta_seconds'],row['id']))
+
     def reassess(self,m):
         if m['request'] and m['state'] not in TERMINAL:
             e=self.engine(m);e.reassess('MISSION_TRAFFIC_REASSESSMENT');self.collect(m,e);self.save('missions',m)

@@ -78,6 +78,7 @@ def test_crew_scope_and_operator_only_actions(crew_api):
         ('mission-route', dict(incident_edge=path[12])),
         ('mission-position', dict(edge=path[0], coordinates=s.graph.point_at(path[0], .5))),
         ('mission-action', dict(action='START')),
+        ('mission-hospitals', {}),
     ):
         assert call(endpoint, dict(id=keys[1], **body), token)[1]['error'] == 'CREW_ASSIGNMENT_REQUIRED'
     for endpoint in ('crew-enroll', 'crew-revoke', 'mission-rank', 'verify', 'position', 'recommend', 'transition', 'delete', 'traffic-test'):
@@ -174,7 +175,9 @@ def test_scoped_crew_completes_both_legs_with_operator_approval(crew_api):
     action('ASSESS', assessment=dict(patient_count=1, icu=False, trauma=False, qualified=True))
     hid = s.directory[0]['id']
     assert call('hospital', dict(hospital_id=hid, accepting=True, beds=2), HOSP)[0] == 200
-    action('CONFIRM_HOSPITAL', hospital_id=hid, qualified=True)
+    code,candidates=call('mission-hospitals',dict(id=key),token)
+    assert code==200 and candidates[0]['id']==hid
+    action('CONFIRM_HOSPITAL', hospital_id=candidates[0]['id'], qualified=True)
     depart()
     row = arrive()
     assert row['state'] == 'COMPLETED'

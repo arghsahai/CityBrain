@@ -85,3 +85,21 @@ def test_new_database_connection_recovers_mission_and_fleet(setup):
         assert recovered.get(key)['state']=='ASSIGNED'
         assert fresh.get('fleet','TEST-1')['mission_id']==key
     finally:fresh.close()
+
+
+def test_rank_hospitals_uses_fresh_capacity_and_preserves_confirmation(setup):
+    s,m,key,path,clock=assigned(setup);depart(m,key,path)
+    end=m.get(key)['recommendation']['geometry'][-1]
+    m.position(key,dict(edge=end['edge'],coordinates=end['coordinates'][-1]))
+    act(m,key,'ARRIVE',confirmed=True)
+    act(m,key,'ASSESS',assessment=dict(patient_count=1,icu=False,trauma=False,qualified=True))
+    for h in s.directory:s.hospital_update(h['id'],dict(accepting=True,beds=2),'test-staff')
+    ranked=m.hospitals(key)
+    assert ranked and ranked==sorted(ranked,key=lambda r:(r['eta_seconds'],r['id']))
+    assert all(r['eta_provenance']['field_validated'] is False for r in ranked)
+    assert m.get(key)['hospital_id'] is None
+    for h in s.directory:s.hospital_update(h['id'],dict(accepting=True,beds=0),'test-staff')
+    assert m.hospitals(key)==[]
+    for h in s.directory:s.hospital_update(h['id'],dict(accepting=True,beds=2),'test-staff')
+    clock[0]+=timedelta(seconds=901)
+    assert m.hospitals(key)==[]

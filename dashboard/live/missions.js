@@ -50,4 +50,15 @@ document.getElementById('mission-rank').onclick=()=>act(async()=>{const rows=awa
 document.getElementById('citizen-check').onclick=()=>act(async()=>{const id=document.getElementById('citizen-id').value;const r=await fetch('/api/live/mission-status?id='+encodeURIComponent(id));document.getElementById('citizen-state').textContent=JSON.stringify(await r.json());});
 
 
-function clearMissionView(){missionRows=[];selectedMission=null;document.getElementById("mission-panel").hidden=true;document.getElementById("crew-admin").hidden=true;clearIssuedCredential();document.getElementById("crew-list").textContent="";document.getElementById("mission-detail").textContent="";document.getElementById("fleet-ranking").textContent="";}
+function clearMissionView(){document.getElementById("hospital-candidates").replaceChildren();missionRows=[];selectedMission=null;document.getElementById("mission-panel").hidden=true;document.getElementById("crew-admin").hidden=true;clearIssuedCredential();document.getElementById("crew-list").textContent="";document.getElementById("mission-detail").textContent="";document.getElementById("fleet-ranking").textContent="";}
+
+document.getElementById('hospital-rank').onclick=()=>act(async()=>{
+ const requestToken=token,key=selectedMission?.id;
+ const rows=await api('mission-hospitals',{id:key});
+ if(token!==requestToken||selectedMission?.id!==key)return;
+ const list=document.getElementById('hospital-candidates');list.replaceChildren();
+ if(!rows.length)list.textContent='No fresh suitable reachable TEST hospitals. Ask authorized staff to update availability.';
+ for(const row of rows){const box=document.createElement('div');box.className='item';
+ const text=document.createElement('p');text.textContent=row.name+' · '+Math.ceil(row.eta_seconds/60)+' min estimated · '+Math.round(row.distance_m)+' m · fresh staff report '+row.status_updated_at;
+ const button=document.createElement('button');button.textContent='Select '+row.name;button.onclick=()=>{document.getElementById('mission-hospital').value=row.id;say('Selected TEST facility. Qualified confirmation still required.');};box.append(text,button);list.append(box);}
+});
