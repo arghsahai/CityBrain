@@ -42,3 +42,7 @@ Use `export PATH="/workspace/CityBrain/venv/bin:$PATH"`. Restored tools: Python 
 - Offline browser checks: `venv/bin/python /workspace/citybrain-cloud/browser_test.py tools/check_crew_browser.py --output /tmp/UNUSED-crew` and equivalent check_mission_browser.py, check_live_browser.py, check_here_browser.py. Choose fresh output paths; block external requests; never retain secrets. Inspect meaningful screenshots and check 390/800 px layouts, Cesium/SVG and logout as relevant.
 - Use temporary output for non-research simulation tests; never write into historical result paths. Check Python/JavaScript syntax and `git diff --check` as relevant. Record actual revision, commands and outcomes.
 - Offer previews only when useful; open only on request. Do not publish a public service or change access policies as part of daily development.
+
+## Session 2 simulation-contract authorization
+
+The user's session-2 request explicitly authorizes developing and validating a separate isolated SUMO priority demonstration contract instead of waiting for Chennai contracts. See docs/V5_SIGNAL_PRIORITY_CONTRACT.md. Preserve all safety requirements above: original networks/research stay unchanged; physical signals are prohibited; proposed grants remain disabled until movement/conflict/clearance/timeout/passage/restoration controller tests and read-back support them. The current contract probe only observes a newly spawned local SUMO process and is not controller or performance-comparison completion.
