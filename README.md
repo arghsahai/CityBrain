@@ -10,7 +10,7 @@ A route may become unsuitable after dispatch. CityBrain evaluates the remaining 
 
 ## V5 TEST mission showcase
 
-The separate `feature/citybrain-v5-showcase` branch adds [persistent two-leg TEST missions](docs/V5_MILESTONE_1.md) and [scoped crew credentials and authenticated fleet participation](docs/V5_MILESTONE_2.md). Crew see only their ambulance's current assignment; operators approve routes and control enrollment/revocation. This remains a local research prototype with manual TEST positions and provider requests disabled.
+The separate `feature/citybrain-v5-showcase` branch adds [persistent two-leg TEST missions](docs/V5_MILESTONE_1.md) and [scoped crew credentials and authenticated fleet participation](docs/V5_MILESTONE_2.md). Crew see only their ambulance's current assignment; operators approve routes and control enrollment/revocation. The [extended session](docs/V5_EXTENDED_SESSION.md) adds hospital candidate ranking, approximate journey guidance and consented TEST browser-device sharing alongside manual positions. This remains a local research prototype with provider requests disabled.
 
 [Cloud restoration verification](docs/V5_CLOUD_VERIFICATION.md) documents the current checks and historical-data limitation: 2,148 ignored evidence paths are absent from the checkout, so the historical integrity test remains failing. Neither historical experiments nor the frozen manifest was changed.
 

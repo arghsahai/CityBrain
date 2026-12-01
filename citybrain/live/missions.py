@@ -1,4 +1,4 @@
-"""Persistent local TEST missions. No dispatch, diagnosis, GPS or inferred arrival."""
+"""Persistent local TEST missions. No dispatch, diagnosis or inferred arrival."""
 from contextlib import contextmanager
 from copy import deepcopy
 import json
@@ -99,20 +99,28 @@ class Missions:
             rows.append(dict(id=a['id'],eta_seconds=r['eta_seconds'],eta_label=r['eta_label'],eta_provenance=r['eta_provenance'],reason='AVAILABLE_REACHABLE_TRAFFIC_AWARE_ESTIMATE'))
         return sorted(rows,key=lambda r:(r['eta_seconds'],r['id']))
 
-    def position(self,key,body,crew_id=None):
+    def position(self,key,body,crew_id=None,device=False):
         snap=self.service.graph.snap(body.get('coordinates'),body.get('edge'))
         with self.transaction():
             m=self.get(key)
             if crew_id is not None:self.crew.authorize(crew_id,m)
             if m['state'] in TERMINAL or not m['ambulance_id']:raise LiveError('ACTIVE_ASSIGNMENT_REQUIRED')
+            metadata=None
+            if device:
+                if crew_id is None:raise LiveError('CREW_AUTHORIZATION_REQUIRED')
+                from .gps import DeviceGPS
+                metadata=DeviceGPS(self).validate(key,crew_id,body)
             previous=m.get('recommendation') or {}
             if m['state'].startswith('EN_ROUTE') and previous.get('route'):
                 m['off_route_event']=dict(at=self.service.iso(),detected=snap['edge'] not in previous['route'],
-                    reason='MANUAL_TEST_EDGE_OUTSIDE_PREVIOUS_ROUTE' if snap['edge'] not in previous['route'] else 'ON_PREVIOUS_ROUTE')
-            a=self.store.get('fleet',m['ambulance_id']);a.update(position=snap,source='MANUAL_TEST',updated_at=self.service.iso());self.save('fleet',a)
+                    reason=('DEVICE_GPS_TEST_EDGE_OUTSIDE_PREVIOUS_ROUTE' if device else 'MANUAL_TEST_EDGE_OUTSIDE_PREVIOUS_ROUTE') if snap['edge'] not in previous['route'] else 'ON_PREVIOUS_ROUTE')
+            a=self.store.get('fleet',m['ambulance_id']);a.update(position=snap,source='MANUAL_TEST',updated_at=self.service.iso())
+            a.pop('device',None)
+            if metadata:a.update(source='DEVICE_GPS_TEST',device=metadata)
+            self.save('fleet',a)
             if m['request']:
-                e=self.engine(m);e.reassess('MANUAL_TEST_POSITION',force=True);self.collect(m,e)
-            self.record(m,'MANUAL_TEST_POSITION')
+                e=self.engine(m);e.reassess('DEVICE_GPS_TEST_POSITION' if device else 'MANUAL_TEST_POSITION',force=True);self.collect(m,e)
+            self.record(m,'DEVICE_GPS_TEST_POSITION' if device else 'MANUAL_TEST_POSITION')
             if crew_id is not None:m['history'][-1]['actor']=crew_id
             self.save('missions',m);return m
 
@@ -141,7 +149,7 @@ class Missions:
 
     def describe(self,m):
         from .guidance import guidance
-        return dict(m,guidance=guidance(m,self.store.get('fleet',m['ambulance_id']) if m['ambulance_id'] else None,self.service.graph))
+        return dict(m,guidance=guidance(m,self.store.get('fleet',m['ambulance_id']) if m['ambulance_id'] else None,self.service.graph,self.service.now()))
 
     def hospitals(self,key,crew_id=None):
         """Rank fresh suitable TEST facilities without choosing a destination."""
@@ -179,6 +187,10 @@ class Missions:
                 if action not in {'START','ARRIVE','ASSESS','CONFIRM_HOSPITAL'}:
                     raise LiveError('CREW_ACTION_FORBIDDEN')
             if state in TERMINAL:raise LiveError('MISSION_TERMINAL')
+            if action in {'START','ARRIVE'} and m['ambulance_id']:
+                a=self.store.get('fleet',m['ambulance_id'])
+                if a.get('source')=='DEVICE_GPS_TEST' and self.service.now()-a['device']['measured_epoch']>30:
+                    raise LiveError('POSITION_STALE_UPDATE_REQUIRED')
             if action=='VERIFY':
                 if state!='REPORTED':raise LiveError('INVALID_MISSION_TRANSITION')
                 i=self.store.get('incidents',m['incident_id'])
@@ -222,6 +234,10 @@ class Missions:
                 m['state']='COMPLETED' if leg=='hospital' else 'AT_INCIDENT';m['request']=None
             elif action=='CANCEL':m.update(state='CANCELLED',request=None)
             else:raise LiveError('UNKNOWN_MISSION_ACTION')
+            if m['state'] in TERMINAL:
+                for consent in self.store.rows('gps'):
+                    if consent['mission_id']==key:
+                        consent['active']=False;self.save('gps',consent)
             if m['state'] in TERMINAL and m['ambulance_id']:
                 a=self.store.get('fleet',m['ambulance_id']);a.update(mission_id=None,available=True);self.save('fleet',a)
             self.record(m,action)

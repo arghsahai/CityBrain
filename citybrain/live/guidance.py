@@ -14,7 +14,7 @@ def maneuver(before,after):
     return 'Continue'
 
 
-def guidance(mission,ambulance,graph):
+def guidance(mission,ambulance,graph,now=None):
     route=mission.get('recommendation') or {}
     active=mission['state'] in {'ASSIGNED','EN_ROUTE_TO_INCIDENT','HOSPITAL_CONFIRMED','EN_ROUTE_TO_HOSPITAL'}
     usable=active and bool(route.get('geometry')) and route.get('status')!='UNAVAILABLE'
@@ -39,5 +39,7 @@ def guidance(mission,ambulance,graph):
         position=ambulance.get('position') if ambulance else None,
         position_source=ambulance.get('source') if ambulance else None,
         position_updated_at=ambulance.get('updated_at') if ambulance else None,
+        device=ambulance.get('device') if ambulance else None,
+        position_stale=bool(ambulance and ambulance.get('source')=='DEVICE_GPS_TEST' and now is not None and now-ambulance['device']['measured_epoch']>30),
         reason=route.get('reason'),decision=route.get('decision'),
         off_route_event=mission.get('off_route_event'),steps=steps)

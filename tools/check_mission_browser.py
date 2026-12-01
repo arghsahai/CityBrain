@@ -25,7 +25,10 @@ def main():
    page.click('#citizen-check');expect(page.locator('#citizen-state')).to_contain_text('REPORTED');states.append('REPORTED')
    page.fill('#token',op);page.locator('#login-form button[type=submit]').click();expect(page.locator('#role')).to_have_text('OPERATOR');page.click('#mission-refresh');page.fill('#mission-incident-edge',path[10])
    def action(action,state):
-    page.locator('[data-mission="'+action+'"]').click();expect(page.locator('#mission-state')).to_have_text(state);states.append(state)
+    with page.expect_response(lambda response: response.url.endswith('/mission-action')) as response:
+     page.locator('[data-mission="'+action+'"]').click()
+    assert response.value.status==200
+    expect(page.locator('#mission-state')).to_have_text(state);states.append(state)
    action('VERIFY','VERIFIED')
    point(path[0],s.graph.point_at(path[0],.5))
    for key in ('TEST-1','TEST-2'):

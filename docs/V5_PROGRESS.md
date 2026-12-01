@@ -4,9 +4,9 @@ Updated: 1 December 2026 (Asia/Kolkata). Read [V5_ROADMAP.md](V5_ROADMAP.md) and
 
 ## Current state
 
-- Project status: **IN_PROGRESS**; M1/M2 implemented, full four-interface showcase not yet verified.
+- Project status: **IN_PROGRESS**; M1/M2 implemented, M3/M5 extended with hospital ranking, guidance and TEST device sharing; full four-interface showcase not yet verified.
 - Repository/branch: `arghsahai/CityBrain`, `feature/citybrain-v5-showcase`.
-- Latest verified implementation: **0f6b0fa3b9d11e6808ba33437af1df5d4f772575**, independently confirmed on origin after push. Fetch before relying on this checkpoint; documentation commits can follow it.
+- Original scoped-crew baseline: **0f6b0fa3b9d11e6808ba33437af1df5d4f772575** (superseded by the extended-session increments below), independently confirmed on origin after push. Fetch before relying on this checkpoint; documentation commits can follow it.
 - Existing PR: [Draft #14](https://github.com/arghsahai/CityBrain/pull/14), head V5 feature branch, base `feature/citybrain-v42-here-traffic`. Open/unmerged/draft confirmed 1 December. Maintain this PR; never create a duplicate, merge or mark ready automatically.
 - Cloud: CityBrain-V5-Cloud, published saved configuration; use `/workspace/CityBrain` and restored venv. No local execution/worktree. Snapshot may start at older commit 9923ca5; fetch and safely fast-forward to current feature head.
 - Daily automation: existing **CityBrain V5 Autonomous Development**, 06:30 Asia/Kolkata, reports in the existing Codex chat. Continue multiple unblocked milestones per run within execution/usage limits; no credit purchases.
@@ -27,15 +27,15 @@ Most recent implementation validation (1 December at 0f6b0fa source): **510 pass
 
 ## Next exact checkpoint
 
-1. Fetch/resolve the remote head, inspect working tree and safely fast-forward if clean/appropriate. Read current instructions and checkpoint; preserve any interruption edits.
-2. Begin **M3: guided four-role experience**, first the crew view's current leg/destination, next allowed action and route approval/review state. Inspect dashboard/live/{index.html,app.js,missions.js,styles.css}, citybrain/live/{missions.py,server.py,crew.py} and existing tests/tools before design changes.
-3. Record an in-progress acceptance slice here. Build a coherent role experience from existing records; preserve separate operator approval and server guards. Add browser assertions for actual next-action/state changes and role-specific access; do not rely on merely hiding buttons for security.
-4. Validate the slice, review the diff, update this file, commit and push it independently, and verify its remote SHA. Update Draft PR scope/validation. Continue with the next M3 slice or another unblocked priority in the same run.
-5. Then address M4 stale/concurrent operator UX and recovery, M5 explanation/dynamic guidance, M6 persistence/retention robustness and M7 final showcase matrix. Reassess actual gaps rather than duplicating tested features.
+The extended-session checkpoint below supersedes the original M3 starting point. Fetch the remote branch, read the extended-session report/evidence and inspect actual code before implementation. Next priority is structured TEST assessment/mission-specific acceptance and dedicated role UX, with cross-tab/GPS recovery tests. Preserve independently verified hospital ranking, guidance and consented device sharing.
 
 ## Active work / interrupted changes
 
-Extended session: hospital ranking implemented and verified at e79eab4; IN_PROGRESS guided driver navigation (guidance module, mission projections, dashboard and tests). Baseline suite running in /tmp/v5-extended-baseline.log. No provider requests. This request only upgrades planning and scheduling; no M3 implementation is claimed. Before starting work replace this paragraph with: acceptance target, branch/base revision, edited files, completed steps, checks/failures and precise next command/action. After interruption inspect these files before switching targets. Keep partial changes distinct from verified milestone commits; make an explicitly labelled checkpoint commit when necessary for durable recovery, never a false completion claim.
+Extended-session delivery checkpoint: three verified increments; hospital ranking e79eab4, guided navigation 44bc8c2 and TEST-device GPS in the commit containing this checkpoint. No intentional unverified edits remain after delivery. See V5_EXTENDED_SESSION.md and v5-extended-session-evidence.json for checks and limits.
+
+Resume next: assess dedicated crew/control/citizen/hospital workspaces, structured urgency/transport-needs with matching capabilities, and mission-specific hospital acceptance before expanding SUMO/citywide scope. Test cross-tab stale decisions and GPS restart/permission/lost-signal edge cases. The first queued task is the structured assessment/acceptance design: inspect current hospital_update schema and the count/ICU/trauma contract, add explicit TEST fields without diagnosis or patient data, and retain compatibility. M3/M4/M5 remain partially complete; do not mark the complete showcase verified.
+
+Session boundary: reserve remaining context/execution budget for final verification, remote publication and a durable handoff rather than beginning the larger acceptance/schema or signal-network changes. No claim is made about the user's remaining account allowance. Daily automation unchanged. A later session must fetch again and inspect any edits before resuming.
 
 ## External blockers and independent alternatives
 
@@ -72,3 +72,9 @@ Implemented a journey card showing destination/leg, manual position source/time,
 Focused guidance/mission/crew/HTTP: 20 passed. Updated separate-role crew browser passed both legs, maneuver/distance display, scoped reassessment, hospital ranking, completion, revoked-state clearing and 800/390 px layouts with no external/provider requests. Full suite results follow in the next checkpoint. Next active slice: explicit consent-based TEST device GPS; institutional fleet tracking remains gated.
 
 Increment 2 full suite: **513 passed, 1 failed** in 52.90 s; only the unchanged historical-integrity baseline. Syntax/diff checks passed. Increment 1 remote verified as e79eab4c436864e9181e90eb28e8de61521d8773.
+
+## Extended session increment 3 — authorized TEST browser device sharing
+
+Implemented scoped explicit consent/start/stop, one-hour session expiry, finite coordinates and directed road matching, accuracy ≤50 m, source freshness/order, monotonic sequence and ≤60 m/s plausibility checks. Device accuracy/time provenance is distinct from manual pins; stale signal is displayed and blocks start/arrival. Reassessment uses current device position. Browser fixes in automated tests are explicitly emulated, not field validation. Terminal missions invalidate sharing; revocation/expiry blocks writes. Same-tab write locking and refresh ordering address an intermittent approval/Start browser race.
+
+Full pytest: **515 passed / 1 baseline historical failure** (58.23 s); final focused GPS/guidance/mission/crew/HTTP: **22 passed**. Ten legacy scripts passed. Chennai simulation audit SUCCESS at 704 s, travel 653 s, zero changes; all signal telemetry remains advisory. Final offline crew/mission/HERE/live browser results are retained in the extended-session evidence; no genuine provider transactions. Historical 24 retained files and manifest still match, 2148 remain missing. No main change, auto-merge, paid request, credit purchase or scheduled-task change. Exact delivery SHA is obtainable from this checkpoint's Git commit; previous remote increment 44bc8c294b0ff961675c4acb626a9db3f1eaa9af was independently fetched and verified.

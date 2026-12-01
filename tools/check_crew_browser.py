@@ -97,6 +97,14 @@ def main():
             crew.click('#mission-refresh')
             expect(crew.locator('#mission-state')).to_have_text('ASSIGNED')
             crew.fill('#mission-incident-edge', path[10])
+            context.grant_permissions(['geolocation'], origin=base)
+            location=service.graph.point_at(path[0], .5)
+            context.set_geolocation(dict(longitude=location[0],latitude=location[1],accuracy=5))
+            crew.check('#gps-consent');crew.click('#gps-start')
+            crew.wait_for_function("() => selectedMission?.guidance?.position_source==='DEVICE_GPS_TEST'")
+            expect(crew.locator('#gps-status')).to_contain_text('accuracy')
+            crew.click('#gps-stop')
+            expect(crew.locator('#gps-consent')).not_to_be_checked()
 
             def action(name, state):
                 crew.locator(f'[data-mission="{name}"]').click()
@@ -156,6 +164,7 @@ def main():
             assert not external, external
             result = dict(scoped_crew=True, separate_operator_approval=True,
                           fleet_participation=True, completed_both_legs=True,
+                          browser_emulated_device_fix=True, explicit_gps_stop=True,
                           revoked_session_cleared=True, widths=[800, 390],
                           page_errors=errors, external_requests=0, provider_requests=0)
             (args.output/'result.json').write_text(json.dumps(result, indent=2)+'\n')

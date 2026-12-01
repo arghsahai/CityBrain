@@ -1,0 +1,175 @@
+{
+  "date": "2026-12-01",
+  "base": "9d41263fecd272a9119741cf3ee8963aafebcf42",
+  "increments": {
+    "hospital_candidates": "e79eab4c436864e9181e90eb28e8de61521d8773",
+    "journey_guidance": "44bc8c294b0ff961675c4acb626a9db3f1eaa9af",
+    "test_device_sharing": "commit containing this file"
+  },
+  "pytest": {
+    "baseline_passed": 510,
+    "guidance_passed": 513,
+    "final_passed": 515,
+    "failed": 1,
+    "failure": "tests/test_chennai.py::test_historical_integrity",
+    "final_seconds": 58.23,
+    "final_focused_passed": 22
+  },
+  "legacy_scripts_passed": 10,
+  "browsers": {
+    "crew": {
+      "scoped_crew": true,
+      "separate_operator_approval": true,
+      "fleet_participation": true,
+      "completed_both_legs": true,
+      "browser_emulated_device_fix": true,
+      "explicit_gps_stop": true,
+      "revoked_session_cleared": true,
+      "widths": [
+        800,
+        390
+      ],
+      "page_errors": [],
+      "external_requests": 0,
+      "provider_requests": 0
+    },
+    "missions": {
+      "states": [
+        "REPORTED",
+        "VERIFIED",
+        "ASSIGNED",
+        "ASSIGNED",
+        "EN_ROUTE_TO_INCIDENT",
+        "AT_INCIDENT",
+        "ASSESSED",
+        "HOSPITAL_CONFIRMED",
+        "HOSPITAL_CONFIRMED",
+        "EN_ROUTE_TO_HOSPITAL",
+        "EN_ROUTE_TO_HOSPITAL",
+        "COMPLETED"
+      ],
+      "second_leg_diversion": true,
+      "confirmed_hospital_preserved": true,
+      "source": "SYNTHETIC_TEST",
+      "page_errors": [],
+      "provider_requests": 0
+    },
+    "here": {
+      "source": "REPLAY",
+      "provider_requests": 0,
+      "closure_overlays": [
+        1,
+        0,
+        1
+      ],
+      "alternative_edges": 73,
+      "decision": "KEEP",
+      "comparison": {
+        "current_cost_seconds": 411.65879730410916,
+        "alternative_cost_seconds": 411.6587973041092,
+        "improvement_seconds": -5.684341886080802e-14,
+        "current_route_invalid": false,
+        "cooldown_seconds": 60,
+        "minimum_improvement_seconds": 30,
+        "minimum_improvement_fraction": 0.1
+      },
+      "page_errors": [],
+      "external_requests": [],
+      "accounting": {
+        "mode": "REPLAY",
+        "attempted": {
+          "flow": 4,
+          "incidents": 4
+        },
+        "real_requests": {
+          "flow": 0,
+          "incidents": 0
+        },
+        "total_limit": 20,
+        "endpoint_limits": {
+          "flow": 20,
+          "incidents": 20
+        },
+        "remaining": 12,
+        "endpoint_status": {
+          "flow": "FETCHED",
+          "incidents": "FETCHED"
+        },
+        "stop_reason": null,
+        "area": [
+          80.132,
+          12.823,
+          80.174,
+          12.863
+        ],
+        "poll_seconds": 60,
+        "session_seconds": 900
+      }
+    },
+    "live": {
+      "source": "SYNTHETIC_TEST",
+      "provider_requests": 0,
+      "first_slice": {
+        "status": "PENDING_OPERATOR_REVIEW",
+        "edges": 70,
+        "estimated_edges": 70,
+        "observed_edges": 0
+      },
+      "closure_overlays": [
+        1,
+        0,
+        1
+      ],
+      "future_quarantine_and_recovery": true,
+      "layouts": {
+        "800": "NO_HORIZONTAL_OVERFLOW",
+        "390": "NO_HORIZONTAL_OVERFLOW"
+      },
+      "logout_private_state_cleared": true,
+      "hospital_portal": "FACILITY_SCOPED_STAFF_REPORTED",
+      "cesium_initialized": true,
+      "cesium_road_alignment": "PASS",
+      "cesium_route_alignment": "PASS",
+      "window_errors": {
+        "scene": [],
+        "fallback": []
+      },
+      "http_errors": [],
+      "page_errors": [],
+      "blocked_external_requests": []
+    }
+  },
+  "simulation": {
+    "terminal_outcome": "SUCCESS",
+    "arrival_time": 704.0,
+    "dispatch_time": 51.0,
+    "travel_time": 653.0,
+    "route_changes": 0,
+    "frames": 704,
+    "maximum_vehicle_offset_from_edge_centerline_m": 1.7814081511030502
+  },
+  "historical": {
+    "expected": 2172,
+    "actual": 24,
+    "missing": 2148,
+    "extra": 0,
+    "hash_mismatches": 0,
+    "size_mismatches": 0,
+    "manifest_unchanged": true
+  },
+  "limitations": [
+    "GPS browser evidence uses emulated location, not field hardware",
+    "Geometry-derived maneuvers and ETA are not field validated",
+    "Speech is optional and user-triggered; actual voice output not certified",
+    "Assessment urgency/transport needs and mission-specific hospital acceptance remain unfinished",
+    "Same-tab write/refresh race fixed; broader cross-tab conflict UX remains",
+    "No signal-priority or citywide graph import implemented"
+  ],
+  "constraints": {
+    "main_modified": false,
+    "research_regenerated": false,
+    "provider_requests": 0,
+    "credits_purchased": false,
+    "daily_automation_modified": false
+  }
+}

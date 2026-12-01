@@ -237,7 +237,7 @@ class LiveService:
                     hospital=dict(reason='RECENT_STAFF_REPORT_AND_REACHABILITY' if hospital else 'NOT_REQUIRED_FOR_FIRST_LEG'))
         agents['traffic'].update(eligible_observations=sum(r.get('eligible_for_routing',False) for r in traffic['observations']),
             route_cost_sources=sorted({c['source'] for c in route['components']}))
-        sources=dict(ambulance='USER_SELECTED',traffic=traffic['source'],
+        sources=dict(ambulance=self.ambulance.get('source','USER_SELECTED'),traffic=traffic['source'],
             hospital='STAFF_REPORTED' if hospital else 'UNAVAILABLE',
             police='PUBLIC_TEST_REPORT',signal='OSM_IMPORTED_JUNCTIONS')
         source_times=dict(ambulance=self.ambulance['updated_at'],
