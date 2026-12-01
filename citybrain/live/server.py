@@ -184,6 +184,7 @@ def make_server(service=None,credentials=None,port=8784):
                     return self.reply(service.hospital_update(key,body,'facility:'+key))
                 if role=='crew':
                     crew_id=self.crew['id']
+                    if path=='/api/live/mission-reassess':return self.reply(missions.crew.mission_view(missions.refresh(body.get('id'),crew_id=crew_id,force=True)))
                     if path=='/api/live/mission-hospitals':return self.reply(missions.hospitals(body.get('id'),crew_id=crew_id))
                     if path=='/api/live/fleet':return self.reply(missions.fleet(body,crew_id=crew_id))
                     if path=='/api/live/mission-action':return self.reply(missions.crew.mission_view(missions.action(body.get('id'),body,crew_id=crew_id)))
@@ -195,6 +196,7 @@ def make_server(service=None,credentials=None,port=8784):
                 if path=='/api/live/crew-enroll':return self.reply(missions.crew.enroll(body),201)
                 if path=='/api/live/crew-revoke':return self.reply(missions.crew.revoke(body.get('crew_id')))
                 if path=='/api/live/fleet':return self.reply(missions.fleet(body))
+                if path=='/api/live/mission-reassess':return self.reply(missions.refresh(body.get('id'),force=True))
                 if path=='/api/live/mission-hospitals':return self.reply(missions.hospitals(body.get('id')))
                 if path=='/api/live/mission-action':return self.reply(missions.action(body.get('id'),body))
                 if path=='/api/live/mission-position':return self.reply(missions.position(body.get('id'),body))

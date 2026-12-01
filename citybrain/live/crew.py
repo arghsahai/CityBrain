@@ -86,7 +86,7 @@ class CrewAccess:
                 mission = self.missions.get(ambulance['mission_id'])
                 self.authorize(key, mission)
                 self.missions.reassess(mission)
-                missions.append(self.mission_view(mission))
+                missions.append(self.mission_view(self.missions.describe(mission)))
             return dict(missions=missions, fleet=[ambulance] if ambulance else [], crew=self.public(row))
 
     @staticmethod

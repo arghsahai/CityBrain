@@ -2,3 +2,5 @@
 @media(max-width:450px){.map-title{right:12px}.map-title h1{font-size:18px}.map-title small{font-size:9px}.map-controls{top:142px;right:12px;display:grid;grid-template-columns:1fr 1fr;max-width:none;gap:4px}.map-controls button{font-size:10px;padding:7px;margin:0}.map-footer{font-size:9px;line-height:1.4;bottom:8px}.map-area{min-height:520px}}
 /* V5 driver/citizen controls remain usable on narrow phones. */
 #mission-panel,#mission-panel label,#mission-panel select,#mission-panel input{min-width:0;max-width:100%;box-sizing:border-box}#mission-panel select{width:100%}#mission-panel pre{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;max-width:100%}#citizen-state{overflow-wrap:anywhere}#mission-state{overflow-wrap:anywhere}
+
+.driver-card{padding:16px;border:1px solid #37e1cc;border-radius:8px;background:#0b2230}.driver-card #driver-next{font-size:18px;color:#dcf9f5}.driver-card ol{max-height:230px;overflow:auto;padding-left:22px}.driver-card li{margin:10px 0;overflow-wrap:anywhere}.driver-card p{overflow-wrap:anywhere}

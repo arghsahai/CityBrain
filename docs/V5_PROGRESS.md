@@ -35,7 +35,7 @@ Most recent implementation validation (1 December at 0f6b0fa source): **510 pass
 
 ## Active work / interrupted changes
 
-Extended session IN_PROGRESS from 9d41263: first add scoped hospital candidate ranking and selection (missions/server/dashboard/tests), then guided driver navigation. Baseline suite running in /tmp/v5-extended-baseline.log. No provider requests. This request only upgrades planning and scheduling; no M3 implementation is claimed. Before starting work replace this paragraph with: acceptance target, branch/base revision, edited files, completed steps, checks/failures and precise next command/action. After interruption inspect these files before switching targets. Keep partial changes distinct from verified milestone commits; make an explicitly labelled checkpoint commit when necessary for durable recovery, never a false completion claim.
+Extended session: hospital ranking implemented and verified at e79eab4; IN_PROGRESS guided driver navigation (guidance module, mission projections, dashboard and tests). Baseline suite running in /tmp/v5-extended-baseline.log. No provider requests. This request only upgrades planning and scheduling; no M3 implementation is claimed. Before starting work replace this paragraph with: acceptance target, branch/base revision, edited files, completed steps, checks/failures and precise next command/action. After interruption inspect these files before switching targets. Keep partial changes distinct from verified milestone commits; make an explicitly labelled checkpoint commit when necessary for durable recovery, never a false completion claim.
 
 ## External blockers and independent alternatives
 
@@ -64,3 +64,11 @@ Keep this file concise enough to resume from; retain older detailed per-mileston
 Implemented scoped `mission-hospitals` ranking from ASSESSED missions using the existing fresh staff-report, capacity/capability, road-reachability and traffic-aware route-cost checks. Candidates include estimated distance/ETA/provenance; selecting one does not confirm it. Qualified confirmation and existing hospital revalidation remain required. UI offers a ranked facility selector instead of requiring opaque ID discovery. Cross-mission crew access is denied.
 
 Validation: baseline 510 passed / 1 known historical failure; 31 focused mission/crew/HERE/second-leg checks passed, followed by 18 mission/crew/HTTP checks and the full separate-role crew browser workflow (including ranked selection and both legs). No genuine provider requests. Next: guided driver navigation, distance/ETA, approximate geometry-derived maneuvers, reassessment status and state-appropriate actions. Broader assessment/mission-specific hospital acceptance and TEST device GPS remain unfinished.
+
+## Extended session increment 2 — guided TEST navigation
+
+Implemented a journey card showing destination/leg, manual position source/time, remaining route distance and estimated ETA, route status and reassessment reason. Geometry-derived maneuvers are explicitly approximate and unvalidated; optional speech is user-triggered only. State-appropriate controls keep operator approval separate. Manual position updates record whether the directed edge left the previous route before reassessment; confirmed hospital continuity is preserved. A scoped explicit reassess endpoint refreshes from current state. This is not field navigation or GPS.
+
+Focused guidance/mission/crew/HTTP: 20 passed. Updated separate-role crew browser passed both legs, maneuver/distance display, scoped reassessment, hospital ranking, completion, revoked-state clearing and 800/390 px layouts with no external/provider requests. Full suite results follow in the next checkpoint. Next active slice: explicit consent-based TEST device GPS; institutional fleet tracking remains gated.
+
+Increment 2 full suite: **513 passed, 1 failed** in 52.90 s; only the unchanged historical-integrity baseline. Syntax/diff checks passed. Increment 1 remote verified as e79eab4c436864e9181e90eb28e8de61521d8773.

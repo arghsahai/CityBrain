@@ -111,6 +111,10 @@ def main():
                 crew.click('#mission-refresh')
                 crew.wait_for_function("() => selectedMission?.recommendation?.status==='APPROVED'")
                 action('START', expected)
+                expect(crew.locator('#driver-metrics')).to_contain_text('remaining')
+                expect(crew.locator('#driver-steps li').first).to_contain_text('Start along')
+                expect(crew.locator('[data-mission="START"]')).to_be_disabled()
+                crew.click('#driver-reassess')
 
             def move_to_end():
                 end = missions.get(key)['recommendation']['geometry'][-1]

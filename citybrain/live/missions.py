@@ -105,6 +105,10 @@ class Missions:
             m=self.get(key)
             if crew_id is not None:self.crew.authorize(crew_id,m)
             if m['state'] in TERMINAL or not m['ambulance_id']:raise LiveError('ACTIVE_ASSIGNMENT_REQUIRED')
+            previous=m.get('recommendation') or {}
+            if m['state'].startswith('EN_ROUTE') and previous.get('route'):
+                m['off_route_event']=dict(at=self.service.iso(),detected=snap['edge'] not in previous['route'],
+                    reason='MANUAL_TEST_EDGE_OUTSIDE_PREVIOUS_ROUTE' if snap['edge'] not in previous['route'] else 'ON_PREVIOUS_ROUTE')
             a=self.store.get('fleet',m['ambulance_id']);a.update(position=snap,source='MANUAL_TEST',updated_at=self.service.iso());self.save('fleet',a)
             if m['request']:
                 e=self.engine(m);e.reassess('MANUAL_TEST_POSITION',force=True);self.collect(m,e)
@@ -126,11 +130,18 @@ class Missions:
             if crew_id is not None:m['history'][-1]['actor']=crew_id
             self.save('missions',m);return m
 
-    def refresh(self,key):
+    def refresh(self,key,crew_id=None,force=False):
         with self.transaction():
             m=self.get(key)
+            if crew_id is not None:self.crew.authorize(crew_id,m)
+            if force and m['request'] and m['state'] not in TERMINAL:
+                e=self.engine(m);e.reassess('EXPLICIT_TEST_REASSESSMENT',force=True);self.collect(m,e);self.save('missions',m)
             self.reassess(m)
-            return m
+            return self.describe(m)
+
+    def describe(self,m):
+        from .guidance import guidance
+        return dict(m,guidance=guidance(m,self.store.get('fleet',m['ambulance_id']) if m['ambulance_id'] else None,self.service.graph))
 
     def hospitals(self,key,crew_id=None):
         """Rank fresh suitable TEST facilities without choosing a destination."""

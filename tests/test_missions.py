@@ -103,3 +103,17 @@ def test_rank_hospitals_uses_fresh_capacity_and_preserves_confirmation(setup):
     for h in s.directory:s.hospital_update(h['id'],dict(accepting=True,beds=2),'test-staff')
     clock[0]+=timedelta(seconds=901)
     assert m.hospitals(key)==[]
+
+
+def test_guidance_reassesses_manual_off_route_and_retains_hospital(setup):
+    s,m,key,path,_=hospital_leg(setup)
+    old=m.get(key)['recommendation']['route']
+    edge=next(e for e in path if e not in old)
+    m.position(key,dict(edge=edge,coordinates=s.graph.point_at(edge,.5)))
+    row=m.refresh(key,force=True)
+    assert row['guidance']['off_route_event']['detected']
+    assert row['hospital_id']==s.directory[0]['id']
+    assert row['guidance']['position_source']=='MANUAL_TEST'
+    assert row['guidance']['position']['edge']==edge
+    assert not row['guidance']['field_validated']
+    assert 'guidance' not in m.public(key)
