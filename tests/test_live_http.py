@@ -116,3 +116,12 @@ def test_mission_permissions_and_private_citizen_status(api):
     assert public['state']=='VERIFIED'
     assert set(public)=={'id','state','test','updated_at'}
     assert 'ambulance_id' not in public
+
+
+@pytest.mark.parametrize('path',['citizen','crew','hospital','control','workspaces.js'])
+def test_role_workspace_assets_share_existing_authorized_api(api,path):
+    call,s,_=api
+    with urlopen(call.base+'/'+path) as response:
+        assert response.status==200
+        assert b'workspace' in response.read()
+    assert call('missions')[0]==403

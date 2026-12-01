@@ -15,7 +15,7 @@ async function missionRefresh(){
  document.getElementById('mission-state').textContent=selectedMission?selectedMission.state:'No active TEST mission';
  document.getElementById('mission-detail').textContent=selectedMission?JSON.stringify(selectedMission,null,2):'';
  document.getElementById('mission-panel').hidden=false;
- renderDriverGuidance();
+ renderDriverGuidance();if(typeof renderWorkspace==='function')renderWorkspace();
  if(state&&(role==='crew'||selectedMission?.recommendation)){state={...state,recommendation:selectedMission?.recommendation||null,ambulance:data.fleet.find(a=>a.id===(selectedMission?.ambulance_id||data.crew?.ambulance_id))||null};render();}
 }
 async function missionAction(action){
@@ -48,7 +48,7 @@ document.getElementById('crew-clear-token').onclick=clearIssuedCredential;
 document.getElementById('mission-position').onclick=()=>missionWrite(async()=>{await api('mission-position',{id:selectedMission?.id,coordinates:pointInput(),edge:document.getElementById('mission-edge').value||undefined});await missionRefresh();});
 document.getElementById('mission-route').onclick=()=>missionWrite(async()=>{await api('mission-route',{id:selectedMission?.id,incident_edge:document.getElementById('mission-incident-edge').value||undefined});await missionRefresh();});
 document.getElementById('mission-rank').onclick=()=>missionWrite(async()=>{const rows=await api('mission-rank',{id:selectedMission?.id,incident_edge:document.getElementById('mission-incident-edge').value||undefined});document.getElementById('fleet-ranking').textContent=JSON.stringify(rows,null,2);});
-document.getElementById('citizen-check').onclick=()=>missionWrite(async()=>{const id=document.getElementById('citizen-id').value;const r=await fetch('/api/live/mission-status?id='+encodeURIComponent(id));document.getElementById('citizen-state').textContent=JSON.stringify(await r.json());});
+document.getElementById('citizen-check').onclick=()=>missionWrite(async()=>{const id=document.getElementById('citizen-id').value;const r=await fetch('/api/live/mission-status?id='+encodeURIComponent(id));const result=await r.json();if(!r.ok)throw new Error(result.error);document.getElementById('citizen-state').textContent='TEST '+result.state+' · updated '+result.updated_at;renderCitizenTimeline(result.state);});
 
 
 function clearMissionView(){missionRequest++;clearGPSWatch();if(window.speechSynthesis)window.speechSynthesis.cancel();document.getElementById("driver-steps").replaceChildren();document.getElementById("hospital-candidates").replaceChildren();missionRows=[];selectedMission=null;document.getElementById("mission-panel").hidden=true;document.getElementById("crew-admin").hidden=true;clearIssuedCredential();document.getElementById("crew-list").textContent="";document.getElementById("mission-detail").textContent="";document.getElementById("fleet-ranking").textContent="";}

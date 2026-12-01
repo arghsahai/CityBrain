@@ -104,7 +104,7 @@ function render(){
   if(s.traffic.quarantine_count)item($('traffic-rows'),'UNKNOWN · FUTURE CLOCK QUARANTINED',[String(s.traffic.quarantine_count)+' invalid record(s); last valid current observation preserved.']);
   }
   if(listChanged('hospitals',s.hospitals)){
-  $('hospitals').replaceChildren();for(const h of s.hospitals){const div=item($('hospitals'),h.name,[`${h.availability} · ${h.freshness}`,h.status?`Accepting: ${h.status.accepting??'UNKNOWN'} · ICU: ${h.status.icu??'UNKNOWN'} · beds: ${h.status.beds??'UNKNOWN'}`:'Capacity and services UNKNOWN',h.road_access]);const a=document.createElement('a');a.href=h.source;a.target='_blank';a.rel='noreferrer';a.textContent='OSM source · not field verified';div.append(a);}
+  $('hospitals').replaceChildren();for(const h of s.hospitals){const div=item($('hospitals'),h.name,[`${h.availability} · ${h.freshness}`,h.status?`Accepting: ${h.status.accepting??'UNKNOWN'} · ICU: ${h.status.icu??'UNKNOWN'} · beds: ${h.status.beds??'UNKNOWN'}`:'Capacity and services UNKNOWN',h.road_access]);div.dataset.facility=h.id;const a=document.createElement('a');a.href=h.source;a.target='_blank';a.rel='noreferrer';a.textContent='OSM source · not field verified';div.append(a);}
   }
   if(listChanged('incidents',s.incidents)){
   $('queue').replaceChildren();const prior=$('incident-choice').value;$('incident-choice').replaceChildren();
@@ -119,7 +119,7 @@ function render(){
   if(listChanged('testEdges',r?.route||[])){
   const previous=$('test-edge').value;$('test-edge').replaceChildren();for(const eid of r?.route||[])$('test-edge').add(new Option(eid,eid));if([...$('test-edge').options].some(o=>o.value===previous))$('test-edge').value=previous;
   }
-  draw();
+  draw();if(typeof renderWorkspace==='function')renderWorkspace();
 }
 async function refresh(){const requestToken=token;try{const next=await api('state');if(requestToken!==token)return;state=next;render();if(role==='operator'||role==='crew')await missionRefresh();}catch(e){if(requestToken===token){if(role==='crew'){token='';clearPrivateState();}say(e.message);}}}
 function clearPrivateState(){if(typeof clearMissionView==='function')clearMissionView();role=null;facility=null;crewSession=null;pendingDirection=null;incidentEdges.clear();$('direction-box').hidden=true;if(state){state={...state,incidents:[],ambulance:null,recommendation:null,history:[]};render();}}

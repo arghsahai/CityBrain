@@ -134,7 +134,7 @@ def make_server(service=None,credentials=None,port=8784):
                     return self.reply(result)
                 if path=='/api/live/geography':
                     return self.reply(service.graph.geography())
-                static={'/':'index.html','/app.js':'app.js','/missions.js':'missions.js','/styles.css':'styles.css'}
+                static={'/citizen':'index.html','/crew':'index.html','/hospital':'index.html','/control':'index.html','/workspaces.js':'workspaces.js','/':'index.html','/app.js':'app.js','/missions.js':'missions.js','/styles.css':'styles.css'}
                 target=assets/static[path] if path in static else None
                 if path.startswith('/vendor/'):
                     target=(cesium/path.removeprefix('/vendor/')).resolve()

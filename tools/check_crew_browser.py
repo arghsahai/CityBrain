@@ -45,7 +45,7 @@ def main():
             op, crew = context.new_page(), context.new_page()
             for page in (op, crew):
                 page.on('pageerror', lambda error: errors.append(str(error)))
-                page.goto(base+'/?fallback=1')
+                page.goto(base+('/control?fallback=1' if page is op else '/crew?fallback=1'))
 
             def login(page, token, role):
                 page.fill('#token', token)
@@ -72,6 +72,9 @@ def main():
             expect(op.locator('#crew-issued-token')).to_have_attribute('type', 'password')
             login(crew, credential, 'CREW · TEST-1')
             expect(crew.locator('#crew-admin')).to_be_hidden()
+            expect(crew.locator('#report')).to_be_hidden()
+            expect(crew.locator('#workspace-title')).to_have_text('Ambulance crew')
+            expect(op.locator('#workspace-title')).to_have_text('CityBrain control center')
             expect(crew.locator('[data-mission="APPROVE"]')).to_be_hidden()
             expect(crew.locator('[data-mission="ASSIGN"]')).to_be_hidden()
             expect(crew.locator('#fleet-id')).to_have_attribute('readonly', '')
@@ -81,7 +84,7 @@ def main():
             assert not service.store.get('fleet', 'TEST-1')['available']
             with crew.expect_response(lambda response: response.url.endswith('/fleet')) as result:
                 crew.click('#fleet-save')
-            assert result.value.status == 200
+            assert result.value.status == 200, result.value.json()
             assert service.store.get('fleet', 'TEST-1')['available']
 
             incident = service.submit(dict(test=True, confirmed=True, type='OTHER_TEST',
@@ -129,7 +132,7 @@ def main():
                 point(crew, end['edge'], end['coordinates'][-1])
                 with crew.expect_response(lambda response: response.url.endswith('/mission-position')) as result:
                     crew.click('#mission-position')
-                assert result.value.status == 200
+                assert result.value.status == 200, result.value.json()
                 crew.check('#crew-confirmed')
 
             depart('EN_ROUTE_TO_INCIDENT')
@@ -160,11 +163,33 @@ def main():
             expect(crew.locator('#role')).to_contain_text('PUBLIC')
             expect(crew.locator('#mission-panel')).to_be_hidden()
             assert crew.evaluate("token==='' && selectedMission===null")
+            citizen=context.new_page();citizen.goto(base+'/citizen?fallback=1')
+            expect(citizen.locator('#workspace-title')).to_have_text('Report a TEST accident')
+            citizen.fill('#longitude',str(location[0]));citizen.fill('#latitude',str(location[1]))
+            citizen.select_option('#incident-type','ROAD_HAZARD');citizen.check('#confirm')
+            citizen.locator('#report-form button[type=submit]').click()
+            expect(citizen.locator('#notice')).to_contain_text('PENDING_VERIFICATION')
+            receipt=citizen.input_value('#citizen-id')
+            response=op.request.post(base+'/api/live/mission-action',data=dict(id=receipt,action='VERIFY'),headers={'Authorization':'Bearer '+operator})
+            assert response.status==200
+            expect(citizen.locator('#citizen-state')).to_contain_text('VERIFIED',timeout=10000)
+            expect(citizen.locator('#citizen-timeline [aria-current=step]')).to_have_text('VERIFIED')
+            hospital_page=context.new_page();hospital_page.goto(base+'/hospital?fallback=1')
+            hospital_page.fill('#token',hospital);hospital_page.locator('#login-form button[type=submit]').click()
+            expect(hospital_page.locator('#hospital-form')).to_be_visible()
+            expect(hospital_page.locator('#report')).to_be_hidden()
+            expect(hospital_page.locator('#facility')).to_contain_text(service.directory[0]['name'])
+            expect(hospital_page.locator('#facility')).to_contain_text('expires')
+            for page in (citizen,hospital_page):
+                page.set_viewport_size(dict(width=390,height=900))
+                assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+                page.screenshot(path=str(args.output/('citizen.png' if page is citizen else 'hospital.png')),full_page=True)
             assert not errors, errors
             assert not external, external
             result = dict(scoped_crew=True, separate_operator_approval=True,
                           fleet_participation=True, completed_both_legs=True,
                           browser_emulated_device_fix=True, explicit_gps_stop=True,
+                          four_workspaces=True,citizen_automatic_status=True,
                           revoked_session_cleared=True, widths=[800, 390],
                           page_errors=errors, external_requests=0, provider_requests=0)
             (args.output/'result.json').write_text(json.dumps(result, indent=2)+'\n')
