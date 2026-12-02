@@ -9,7 +9,7 @@ Build and verify the complete CityBrain V5 emergency-coordination **TEST showcas
 - Work only on the managed **CityBrain-V5-Cloud** computer using its published saved configuration and `/workspace/CityBrain`. Saved configuration selector: `d538ea5a-3390-4357-9f66-77411ac61baa~asenvcfg_9bdaf4a2280881918eeb04239af35dbf`. Do not use the user's Mac, a local checkout or local worktree. If Cloud is unavailable, report the blocker; do not fall back locally.
 - Inspect local state, fetch origin and resolve the latest `feature/citybrain-v5-showcase` before implementation. Preserve edits/commits. Fast-forward only when safe. Never reset, discard work or force-push.
 - Push only with `git push origin HEAD:refs/heads/feature/citybrain-v5-showcase`. Independently verify the remote SHA using `git ls-remote` and fetch. Never modify `main`, merge PRs or enable auto-merge.
-- Maintain existing Draft PR **#14**, https://github.com/arghsahai/CityBrain/pull/14, stacked on `feature/citybrain-v42-here-traffic`. Keep it draft. Update its description to reflect verified scope, tests and limitations; do not create replacement/duplicate PRs or retarget it without user instruction.
+- Maintain existing Draft PR **#14**, https://github.com/arghsahai/CityBrain/pull/14, stacked on `feature/citybrain-v42-here-traffic`. While open, keep it draft and update scope/validation. PR14 was externally merged/closed on 1 December before the 2 December run; report this publication limitation and do not reopen, create a replacement/duplicate or retarget without user instruction. Continue authorized feature-branch development.
 
 ## Autonomous development loop
 

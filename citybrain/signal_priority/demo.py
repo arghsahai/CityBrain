@@ -15,9 +15,10 @@ ROUTE=['W_J1','J1_J2','J2_J3','J3_E']
 
 
 class SimulationIO:
-    def __init__(self,connection,key,inject_failure=False):self.connection=connection;self.key=key;self.inject_failure=inject_failure;self.written=False
+    def __init__(self,connection,key,inject_failure=False,failure_at=None):
+        self.connection=connection;self.key=key;self.inject_failure=inject_failure;self.failure_at=failure_at;self.written=False
     def read(self):
-        if self.inject_failure and self.written:raise ConnectionError('INJECTED_SIMULATION_READBACK_FAILURE')
+        if self.written and (self.inject_failure or self.failure_at is not None and self.connection.simulation.getTime()>=self.failure_at):raise ConnectionError('INJECTED_SIMULATION_READBACK_FAILURE')
         tls=self.connection.trafficlight
         return dict(program=tls.getProgram(self.key),phase=tls.getPhase(self.key),
             state=tls.getRedYellowGreenState(self.key),next_switch=tls.getNextSwitch(self.key))
@@ -72,7 +73,7 @@ def observation(connection,spec,owned=None):
         incoming=movement[0],outgoing=movement[1],distance=distance,stage='APPROACH',signal=state)
 
 
-def run_arm(directory,network,contract,routes,priority=False,seed=17,route_change=False,pace=0,inject_readback_failure=False,remove_vehicle_at=None):
+def run_arm(directory,network,contract,routes,priority=False,seed=17,route_change=False,pace=0,inject_readback_failure=False,remove_vehicle_at=None,route_change_on_grant=False,readback_failure_at=None):
     import traci
     directory=safe_output(directory);directory.mkdir(parents=True,exist_ok=False)
     check(hashlib.sha256(Path(network).read_bytes()).hexdigest()==contract['network_sha256'],'Network changed after validation')
@@ -81,12 +82,12 @@ def run_arm(directory,network,contract,routes,priority=False,seed=17,route_chang
     advisory=SignalAgent().recommend(ROUTE,{'roads':{edge:dict(to=edge.split('_')[-1]) for edge in ROUTE}})
     advised={r.target for r in advisory.recommendations if r.action=='REQUEST_SIGNAL_PRIORITY'}
     metric={key:dict(approach_time=None,passage_time=None,stopped_seconds=0) for key in JUNCTIONS};tracking={}
-    teleports=set();arrived=set();terminal=None
+    teleports=set();arrived=set();terminal=None;route_changed=False
     try:
         traci.start(['sumo','-n',str(network),'-r',str(routes),'--seed',str(seed),'--step-length','1',
             '--no-step-log','true','--duration-log.disable','true','--tripinfo-output',str(directory/'tripinfo.xml')],label=label,doSwitch=False)
         connection=traci.getConnection(label);verify_runtime(connection,contract)
-        if priority:controllers={spec['id']:PriorityController(spec,SimulationIO(connection,spec['id'],inject_failure=inject_readback_failure and spec['id']=='J1')) for spec in contract['junctions']}
+        if priority:controllers={spec['id']:PriorityController(spec,SimulationIO(connection,spec['id'],inject_failure=inject_readback_failure and spec['id']=='J1',failure_at=readback_failure_at if spec['id']=='J1' else None)) for spec in contract['junctions']}
         with (directory/'telemetry.jsonl').open('x') as telemetry:
             for step in range(400):
                 now=connection.simulation.getTime()
@@ -106,6 +107,11 @@ def run_arm(directory,network,contract,routes,priority=False,seed=17,route_chang
                         if not owned and request and (key not in advised or request.get('signal') not in {'r','y'}):request=None
                         controller.tick(now,request)
                         if controller.state=='FAILED_SAFE':failed=True
+                        if route_change_on_grant and not route_changed and key=='J1' and controller.state=='SIMULATED_PRIORITY_ACTIVE':
+                            # Inject immediately after activation, before advancing SUMO into
+                            # the junction. Never ask for an impossible mid-junction turn.
+                            check(connection.vehicle.getRoadID(AMBULANCE)=='W_J1','Active-change injection left reviewed approach')
+                            connection.vehicle.setRoute(AMBULANCE,['W_J1','J1_N1']);route_changed=True
                 frame=dict(schema=1,source='ACTUAL_ISOLATED_SUMO_TRACI',scope='ISOLATED_SUMO_ONLY',arm='priority' if priority else 'normal',
                     network_sha256=contract['network_sha256'],simulation_time=now,
                     junctions=[c.telemetry() for c in controllers.values()] if priority else [dict(junction=k,state='NORMAL',source='ISOLATED_SUMO_CONTROLLER',interventions=0,restoration_verified=False,events=[]) for k in sorted(JUNCTIONS)])
@@ -127,11 +133,11 @@ def run_arm(directory,network,contract,routes,priority=False,seed=17,route_chang
         ambulance_stopped_seconds=sum(r['stopped_seconds'] for r in metric.values()),junction_metrics=metric,
         intervention_count=sum(c.interventions for c in controllers.values()),
         restoration_required=any(c.snapshot is not None for c in controllers.values()),
-        restoration_success=not failed and all(c.interventions==0 or c.state=='RESTORED' and c.restore_verified for c in controllers.values()),
+        restoration_success=not failed and all(c.snapshot is None or c.state=='RESTORED' and c.restore_verified for c in controllers.values()),
         background_expected=90,background_completed=len(background),
         background_mean_time_loss_seconds=sum(float(r['timeLoss']) for r in background)/len(background) if background else None,
         controllers=[c.telemetry() for c in controllers.values()],agent_advisory=asdict(advisory),
-        simulation_aborted_on_failure=failed,route_change_scenario=route_change,injected_readback_failure=inject_readback_failure,removed_vehicle_at=remove_vehicle_at)
+        simulation_aborted_on_failure=failed,route_change_scenario=route_change,injected_readback_failure=inject_readback_failure,removed_vehicle_at=remove_vehicle_at,route_change_on_grant=route_change_on_grant,readback_failure_at=readback_failure_at)
     (directory/'result.json').write_text(json.dumps(result,indent=2,allow_nan=False)+'\n')
     return result
 

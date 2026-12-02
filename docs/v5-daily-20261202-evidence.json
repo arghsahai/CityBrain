@@ -4,11 +4,11 @@
   "fetched_base": "52492500cd304d0d7826103f585a2eaf34261eb0",
   "published_controller": "6ce74553257040dacee14d7b30f0eeda3bc05f4e",
   "published_runner": "5d96bb170c991f43fdaeda82b1b849b8a1d7982b",
-  "recording_panel_revision": "containing Git commit",
+  "recording_panel_revision": "d6a61fe47eba38bbf6422b1ec3a8080e6f68c8dd",
   "full_pytest": {
-    "passed": 572,
+    "passed": 576,
     "failed": 1,
-    "seconds": 74.55,
+    "seconds": 84.89,
     "sole_failure": "tests/test_chennai.py::test_historical_integrity"
   },
   "focused_recording_http_boundaries": {
@@ -110,10 +110,95 @@
       ],
       "page_errors": [],
       "external_requests": [],
-      "provider_requests": 0
+      "provider_requests": 0,
+      "artifact_directory": "/tmp/v5-daily-20261202-signal-browser-restoration"
     }
   },
-  "matched": {
+  "pr14": {
+    "state": "closed",
+    "merged": true,
+    "merged_at": "2026-12-01T16:00:47Z",
+    "merge_commit": "793f7aafcd522c81310ee72d2206093d2c1c104d",
+    "action_this_run": "none"
+  },
+  "published_recording_panel": "d6a61fe47eba38bbf6422b1ec3a8080e6f68c8dd",
+  "additional_matched_seeds": [
+    {
+      "seed": 17,
+      "network_sha256": "8c2cbad231133f7a187edde0330797b4ba237c32028098db3c2e39cc2244875a",
+      "demand_sha256": "3722e84cfd5db572c98dc160e289311dbc74a3195484f0c5c50d9024b6fdf0fd",
+      "valid_comparison": true,
+      "normal": {
+        "ambulance_travel_seconds": 70.0,
+        "ambulance_stopped_seconds": 20,
+        "background_mean_time_loss_seconds": 10.010111111111112,
+        "background_completed": 90,
+        "intervention_count": 0,
+        "restoration_success": true
+      },
+      "priority": {
+        "ambulance_travel_seconds": 51.0,
+        "ambulance_stopped_seconds": 2,
+        "background_mean_time_loss_seconds": 19.380666666666666,
+        "background_completed": 90,
+        "intervention_count": 2,
+        "restoration_success": true
+      }
+    },
+    {
+      "seed": 1,
+      "network_sha256": "21f2a2c5e16ca3bb219b9eff19ab42119e2affad859130ef0a0395541307679c",
+      "demand_sha256": "3722e84cfd5db572c98dc160e289311dbc74a3195484f0c5c50d9024b6fdf0fd",
+      "valid_comparison": true,
+      "normal": {
+        "ambulance_travel_seconds": 70.0,
+        "ambulance_stopped_seconds": 20,
+        "background_mean_time_loss_seconds": 10.995333333333333,
+        "background_completed": 90,
+        "intervention_count": 0,
+        "restoration_success": true
+      },
+      "priority": {
+        "ambulance_travel_seconds": 51.0,
+        "ambulance_stopped_seconds": 2,
+        "background_mean_time_loss_seconds": 19.406555555555556,
+        "background_completed": 90,
+        "intervention_count": 2,
+        "restoration_success": true
+      }
+    },
+    {
+      "seed": 42,
+      "network_sha256": "c1da9959b5f2f0da6fbef8ec68fff00b1bd5b3fbb3dafa0b84bb90e0776fe890",
+      "demand_sha256": "3722e84cfd5db572c98dc160e289311dbc74a3195484f0c5c50d9024b6fdf0fd",
+      "valid_comparison": true,
+      "normal": {
+        "ambulance_travel_seconds": 70.0,
+        "ambulance_stopped_seconds": 20,
+        "background_mean_time_loss_seconds": 10.485555555555557,
+        "background_completed": 90,
+        "intervention_count": 0,
+        "restoration_success": true
+      },
+      "priority": {
+        "ambulance_travel_seconds": 51.0,
+        "ambulance_stopped_seconds": 2,
+        "background_mean_time_loss_seconds": 19.01688888888889,
+        "background_completed": 90,
+        "intervention_count": 2,
+        "restoration_success": true
+      }
+    }
+  ],
+  "robustness_focused": {
+    "passed": 26,
+    "seconds": 17.77,
+    "active_route_change": "grant t14, bounded clearance begins t24, readback RESTORED t28",
+    "active_readback_failure": "t15 failure after grant: owned simulation aborted, no restoration or arrival claim",
+    "initial_failed_test": "fixed fault-injection timing assumption: t15 already internal; now inject immediately after grant while still on approach"
+  },
+  "restoration_timing_fix": "newly restored green/yellow/all-red receives at least its reviewed minimum duration; strict readback includes extended nextSwitch",
+  "prior_panel_metrics": {
     "source": "ACTUAL_ISOLATED_SUMO_TRACI",
     "scope": "ISOLATED_SUMO_ONLY",
     "matched_seed": 17,
@@ -140,11 +225,48 @@
       "restoration_success": true
     }
   },
-  "pr14": {
-    "state": "closed",
-    "merged": true,
-    "merged_at": "2026-12-01T16:00:47Z",
-    "merge_commit": "793f7aafcd522c81310ee72d2206093d2c1c104d",
-    "action_this_run": "none"
-  }
+  "panel_full_pytest": {
+    "passed": 572,
+    "failed": 1,
+    "seconds": 74.55,
+    "sole_failure": "tests/test_chennai.py::test_historical_integrity"
+  },
+  "robustness_revision": "containing Git commit",
+  "matched": {
+    "source": "ACTUAL_ISOLATED_SUMO_TRACI",
+    "scope": "ISOLATED_SUMO_ONLY",
+    "matched_seed": 17,
+    "network_sha256": "0111268f079f9765d9caba3a4d2b62e3ce56a641562626138347d6a0ebdc415b",
+    "demand_sha256": "3722e84cfd5db572c98dc160e289311dbc74a3195484f0c5c50d9024b6fdf0fd",
+    "valid_comparison": true,
+    "travel_difference_seconds": 19.0,
+    "warning": "One synthetic matched pair, not Chennai/field evidence. No universal benefit or zero-stop guarantee.",
+    "normal": {
+      "ambulance_travel_seconds": 70.0,
+      "ambulance_stopped_seconds": 20,
+      "ambulance_arrived": true,
+      "background_completed": 90,
+      "background_mean_time_loss_seconds": 10.010111111111112,
+      "intervention_count": 0,
+      "restoration_success": true
+    },
+    "priority": {
+      "ambulance_travel_seconds": 51.0,
+      "ambulance_stopped_seconds": 2,
+      "ambulance_arrived": true,
+      "background_completed": 90,
+      "background_mean_time_loss_seconds": 19.380666666666666,
+      "intervention_count": 2,
+      "restoration_success": true
+    }
+  },
+  "runtime": {
+    "python": "3.12.14",
+    "sumo": "1.27.1",
+    "git": "2.56.1",
+    "chromium": "156.0.8078.79",
+    "published_config_version_matches_instance": true
+  },
+  "next_checkpoint": "uncovered consent permission-denial/reload/network-loss/accessibility/concurrent-operator browser acceptance; then reviewed wider-graph preparation preserving pilot",
+  "stop_reason": "Reserve remaining session context/execution capacity for independent remote verification and durable handoff after four verified increments; overall showcase remains IN_PROGRESS. No account-credit exhaustion is asserted."
 }

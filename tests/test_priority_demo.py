@@ -1,10 +1,15 @@
+import math
+import pytest
 from citybrain.signal_priority.demo import matched_demo,run_arm,demand
 from citybrain.signal_priority.contract import build,validate
 
 
-def test_matched_actual_sumo_priority_and_restoration(tmp_path):
-    result=matched_demo(tmp_path/'matched')
+@pytest.mark.parametrize('seed',[17,1,42])
+def test_matched_actual_sumo_priority_and_restoration(tmp_path,seed):
+    result=matched_demo(tmp_path/'matched',seed=seed)
     assert result['valid_comparison']
+    assert result['normal']['seed']==result['priority']['seed']==seed
+    assert all(math.isfinite(result[arm]['background_mean_time_loss_seconds']) for arm in ('normal','priority'))
     assert result['normal']['intervention_count']==0
     assert result['priority']['intervention_count']>0
     assert result['priority']['restoration_success'] and result['priority']['ambulance_arrived']
@@ -39,3 +44,28 @@ def test_unobserved_vehicle_is_not_passage_or_success(tmp_path):
     first=next(c for c in result['controllers'] if c['junction']=='J1')
     assert first['reason']=='ROUTE_CHANGED_OR_VEHICLE_UNOBSERVED'
     assert not any(e['reason']=='PASSAGE_OBSERVED_ON_EXPECTED_OUTGOING_LANE' for e in first['events'])
+
+
+def test_actual_route_change_during_active_grant_clears_before_restoration(tmp_path):
+    network=build(tmp_path);contract=validate(network);routes=tmp_path/'demand.rou.xml';demand(routes)
+    result=run_arm(tmp_path/'active-cancel',network,contract,routes,priority=True,route_change_on_grant=True)
+    first=next(c for c in result['controllers'] if c['junction']=='J1')
+    assert result['terminal']=='COMPLETED' and result['ambulance_arrived'] and result['restoration_success']
+    assert first['interventions']==1 and first['restoration_verified']
+    states={e['state']:e for e in first['events']}
+    assert states['SIMULATED_PRIORITY_ACTIVE']['time']==14
+    assert states['RESTORING']['time']==24 and states['RESTORED']['time']==28
+    assert states['RESTORING']['reason']=='ROUTE_CHANGED_OR_VEHICLE_UNOBSERVED'
+    assert first['readback']['program']=='0'
+
+
+def test_actual_active_grant_readback_failure_stops_owned_simulation(tmp_path):
+    network=build(tmp_path);contract=validate(network);routes=tmp_path/'demand.rou.xml';demand(routes)
+    result=run_arm(tmp_path/'active-failure',network,contract,routes,priority=True,readback_failure_at=15)
+    first=next(c for c in result['controllers'] if c['junction']=='J1')
+    assert first['interventions']==1
+    assert result['terminal']=='FAILED_SAFE' and result['simulation_aborted_on_failure']
+    assert not result['restoration_success'] and not result['ambulance_arrived']
+    assert first['state']=='FAILED_SAFE' and not first['restoration_verified']
+    assert any(e['state']=='SIMULATED_PRIORITY_ACTIVE' for e in first['events'])
+    assert not any(e['state']=='RESTORED' for e in first['events'])

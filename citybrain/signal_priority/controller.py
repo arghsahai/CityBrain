@@ -53,6 +53,11 @@ class PriorityController:
         while elapsed>=remaining-1e-8:
             elapsed-=remaining;phase=(phase+1)%len(phases);remaining=phases[phase]['duration']
         remaining-=elapsed
+        # Restoration re-enables this phase now; its earlier counterfactual
+        # elapsed time cannot count as green/clearance actually served.
+        colors=phases[phase]['state']
+        minimum=MIN_GREEN if any(c in 'Gg' for c in colors) else YELLOW if 'y' in colors else ALL_RED
+        remaining=max(remaining,minimum)
         self.io.restore(phase,remaining)
         actual=self.io.read()
         if actual['program']!='0' or actual['phase']!=phase or actual['state']!=phases[phase]['state'] or abs(actual['next_switch']-(now+remaining))>1e-6:

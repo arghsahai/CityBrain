@@ -36,6 +36,9 @@ def test_clearance_bounded_grant_and_verified_restoration(controller,ending):
     final=dict(r,stage='PASSED') if ending=='PASSED' else dict(r,route=['a','other']) if ending=='CHANGED' else None if ending=='MISSING' else r
     for t in range(15,29):tick(c,io,t,final)
     assert c.state=='RESTORED' and c.restore_verified and io.program=='0'
+    # Counterfactual phase 3 has only 6 s left at t28. A newly enabled
+    # green must receive the reviewed 10 s minimum, not that residual.
+    assert io.phase==3 and io.next_switch==38
     assert c.telemetry()['readback']['program']=='0'
     assert any(e['state']=='SIMULATED_PRIORITY_ACTIVE' and e['readback']['state'].count('G')==1 for e in c.events)
     assert [t for t,s in io.commands]==[10,13,14,24,27]
