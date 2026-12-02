@@ -36,3 +36,9 @@ def test_contract_rejects_unreviewed_or_unsafe_network_changes(network,change):
 def test_probe_refuses_changed_network_without_launching_sumo(network):
     contract=validate(network);network.write_text(network.read_text()+'\n')
     with pytest.raises(ContractError,match='changed after'):probe(network,contract)
+
+
+def test_demo_output_cannot_write_inside_repository():
+    from citybrain.signal_priority.contract import FIXTURE
+    with pytest.raises(ContractError,match='outside the repository'):build(FIXTURE/'generated-test-output')
+    assert not (FIXTURE/'generated-test-output').exists()

@@ -36,6 +36,8 @@ def test_clearance_bounded_grant_and_verified_restoration(controller,ending):
     final=dict(r,stage='PASSED') if ending=='PASSED' else dict(r,route=['a','other']) if ending=='CHANGED' else None if ending=='MISSING' else r
     for t in range(15,29):tick(c,io,t,final)
     assert c.state=='RESTORED' and c.restore_verified and io.program=='0'
+    assert c.telemetry()['readback']['program']=='0'
+    assert any(e['state']=='SIMULATED_PRIORITY_ACTIVE' and e['readback']['state'].count('G')==1 for e in c.events)
     assert [t for t,s in io.commands]==[10,13,14,24,27]
     assert any(e['state']=='RESTORING' for e in c.events)
     assert any(e['reason']=='MAXIMUM_PRIORITY_TIMEOUT' for e in c.events)==(ending=='TIMEOUT')
@@ -70,3 +72,9 @@ def test_restore_mismatch_does_not_claim_success(controller):
 def test_nonmonotonic_or_large_steps_abort(controller):
     c,io,r=controller;tick(c,io,0,r);tick(c,io,2,r)
     assert c.state=='FAILED_SAFE' and not io.commands
+
+
+def test_normal_phase_boundary_next_switch_equal_to_now_is_valid(controller):
+    c,io,_=controller
+    for t in range(16):tick(c,io,t,None)
+    assert c.state=='NORMAL' and not io.commands

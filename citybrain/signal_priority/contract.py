@@ -27,8 +27,14 @@ def check(condition,message):
     if not condition:raise ContractError(message)
 
 
+def safe_output(directory):
+    target=Path(directory).resolve()
+    check(not target.is_relative_to(Path(__file__).resolve().parents[2]),'Demo output must be outside the repository and historical evidence')
+    return target
+
+
 def build(directory):
-    directory=Path(directory);directory.mkdir(parents=True,exist_ok=True)
+    directory=safe_output(directory);directory.mkdir(parents=True,exist_ok=True)
     target=directory/'priority-demo.net.xml'
     check(not target.exists(),'Refusing to overwrite a generated network')
     subprocess.run(['netconvert','--node-files',str(FIXTURE/'demo.nod.xml'),'--edge-files',str(FIXTURE/'demo.edg.xml'),

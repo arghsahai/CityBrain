@@ -13,10 +13,10 @@ class PriorityController:
         self.state='NORMAL';self.stage=None;self.started=None;self.last_time=None
         self.request=None;self.reason=None;self.events=[];self.used=set()
         self.expected=None;self.snapshot=None;self.normal_signature=None;self.green_since=None
-        self.restore_verified=False;self.interventions=0
+        self.restore_verified=False;self.interventions=0;self.last_readback=None;self.readback_time=None
 
     def event(self,now,state,reason):
-        self.state=state;self.events.append(dict(time=now,state=state,reason=reason,junction=self.key))
+        self.state=state;self.events.append(dict(time=now,state=state,reason=reason,junction=self.key,readback=self.last_readback,readback_time=self.readback_time))
         self.events=self.events[-128:]
 
     def signature(self,request):
@@ -33,10 +33,11 @@ class PriorityController:
         self.io.write(state)
         actual=self.io.read()
         if actual['state']!=state or actual['program']!='online':raise ContractError('Intervention read-back mismatch')
+        self.last_readback=dict(actual);self.readback_time=now
         self.expected=state;self.stage=stage;self.started=now
 
     def normal(self,now,actual):
-        if not math.isfinite(actual['next_switch']) or actual['next_switch']<=now:raise ContractError('Invalid next-switch time')
+        if not math.isfinite(actual['next_switch']) or actual['next_switch']<now-1e-6:raise ContractError('Invalid next-switch time')
         phase=actual['phase'];phases=self.junction['normal_phases']
         if actual['program']!='0' or not 0<=phase<len(phases) or actual['state']!=phases[phase]['state']:
             raise ContractError('Normal program changed outside controller')
@@ -56,6 +57,7 @@ class PriorityController:
         actual=self.io.read()
         if actual['program']!='0' or actual['phase']!=phase or actual['state']!=phases[phase]['state'] or abs(actual['next_switch']-(now+remaining))>1e-6:
             raise ContractError('Restoration program/phase/state/duration read-back mismatch')
+        self.last_readback=dict(actual);self.readback_time=now
         self.restore_verified=True;self.used.add(self.signature(self.request))
         self.normal_signature=(phase,actual['state']);self.green_since=now
         self.expected=None;self.event(now,'RESTORED',self.reason or 'BOUNDED_PRIORITY_FINISHED')
@@ -66,7 +68,7 @@ class PriorityController:
             if not isinstance(now,(int,float)) or not math.isfinite(now):raise ContractError('Invalid simulation clock')
             if self.last_time is not None and not 0<now-self.last_time<=1.000001:
                 raise ContractError('Controller requires monotonic steps of at most one simulation second')
-            self.last_time=now;actual=self.io.read()
+            self.last_time=now;actual=self.io.read();self.last_readback=dict(actual);self.readback_time=now
             if self.expected is not None and (actual['state']!=self.expected or actual['program']!='online'):
                 raise ContractError('Controlled state changed outside controller')
             if self.state in {'NORMAL','RESTORED','PRIORITY_REQUESTED'}:
@@ -76,6 +78,7 @@ class PriorityController:
                     self.request=request.copy();self.reason=None;self.restore_verified=False
                     self.event(now,'PRIORITY_REQUESTED','MAPPED_TEST_AMBULANCE_APPROACH')
                 if not self.valid(request) or self.signature(request)!=self.signature(self.request):
+                    self.last_readback=dict(actual);self.readback_time=now
                     self.restore_verified=True;self.used.add(self.signature(self.request));self.event(now,'RESTORED','REQUEST_CANCELLED_BEFORE_INTERVENTION');return self.state
                 state=actual['state']
                 if any(c in 'Gg' for c in state) and now-self.green_since<MIN_GREEN:return self.state
@@ -117,5 +120,5 @@ class PriorityController:
 
     def telemetry(self):
         return dict(junction=self.key,state=self.state,stage=self.stage,reason=self.reason,
-            source='ISOLATED_SUMO_CONTROLLER',restoration_verified=self.restore_verified,
+            source='ISOLATED_SUMO_CONTROLLER',readback=self.last_readback,readback_time=self.readback_time,restoration_verified=self.restore_verified,
             interventions=self.interventions,events=list(self.events))

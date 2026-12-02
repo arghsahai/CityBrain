@@ -1,12 +1,25 @@
-"""Build, validate and observe the isolated SUMO contract without interventions."""
+"""Observe a normal contract or explicitly run the isolated simulated-priority demo."""
 import argparse
 import json
 from pathlib import Path
-from .contract import build,validate,probe
+from .contract import build,validate,probe,safe_output
 
 
 def main():
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--output',type=Path,required=True);args=parser.parse_args()
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--output',type=Path,required=True)
+    parser.add_argument('--matched-demo',action='store_true')
+    parser.add_argument('--enable-simulated-priority',action='store_true')
+    parser.add_argument('--seed',type=int,default=17)
+    parser.add_argument('--seconds-per-step',type=float,default=0)
+    args=parser.parse_args()
+    if args.matched_demo!=args.enable_simulated_priority:parser.error('Matched demo requires explicit --matched-demo and --enable-simulated-priority together')
+    if args.matched_demo:
+        from .demo import matched_demo
+        result=matched_demo(args.output,args.seed,args.seconds_per_step)
+        print(json.dumps({k:result[k] for k in ('valid_comparison','travel_difference_seconds','warning')},indent=2))
+        if not result['valid_comparison']:raise SystemExit(1)
+        return
+    args.output=safe_output(args.output)
     args.output.mkdir(parents=True,exist_ok=False)
     network=build(args.output);contract=validate(network);observed=probe(network,contract)
     result=dict(contract=contract,probe=observed)
