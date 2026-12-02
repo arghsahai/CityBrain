@@ -93,7 +93,7 @@ function draw(){
 }
 function item(parent,title,lines){const div=document.createElement('div');div.className='item';const b=document.createElement('b');b.textContent=title;div.append(b);for(const line of lines){const p=document.createElement('p');p.textContent=line;div.append(p);}parent.append(div);return div;}
 function render(){
-  const s=state; $('role').textContent=role?role.toUpperCase()+(facility?' · '+facility:'')+(crewSession?' · '+crewSession.ambulance_id:''):'PUBLIC · no operator permissions';
+  const s=state;renderSignalDemo(s.signal_demo); $('role').textContent=role?role.toUpperCase()+(facility?' · '+facility:'')+(crewSession?' · '+crewSession.ambulance_id:''):'PUBLIC · no operator permissions';
   $('operator-panel').hidden=role!=='operator';$('hospital-form').hidden=role!=='hospital';$('traffic-test-panel').hidden=role!=='operator'||!s.traffic.offline_test_enabled;
   $('facility').textContent=facility||'';
   $('traffic-source').textContent=s.traffic.source;
@@ -123,7 +123,7 @@ function render(){
   draw();if(typeof renderWorkspace==='function')renderWorkspace();
 }
 async function refresh(){const requestToken=token,requestNumber=++stateRequest;try{const next=await api('state');if(requestNumber!==stateRequest||requestToken!==token)return;state=next;render();if(role==='operator'||role==='crew')await missionRefresh();if(role==='hospital')await refreshTransportInbox();}catch(e){if(requestNumber===stateRequest&&requestToken===token){if(role==='crew'||role==='hospital'){token='';clearPrivateState();}say(e.message);}}}
-function clearPrivateState(){stateRequest++;if(typeof clearTransportInbox==='function')clearTransportInbox();if(typeof clearMissionView==='function')clearMissionView();role=null;facility=null;crewSession=null;pendingDirection=null;incidentEdges.clear();$('direction-box').hidden=true;if(state){state={...state,incidents:[],ambulance:null,recommendation:null,history:[]};render();}}
+function clearPrivateState(){stateRequest++;if(typeof clearTransportInbox==='function')clearTransportInbox();if(typeof clearMissionView==='function')clearMissionView();role=null;facility=null;crewSession=null;pendingDirection=null;incidentEdges.clear();$('direction-box').hidden=true;if(state){state={...state,signal_demo:null,incidents:[],ambulance:null,recommendation:null,history:[]};render();}}
 async function act(action){try{await action();await refresh();}catch(e){say(e.message);}}
 $('report-form').onsubmit=e=>{e.preventDefault();act(async()=>{const r=await api('incidents',{test:true,confirmed:$('confirm').checked,coordinates:pointInput(),type:$('incident-type').value,description:$('description').value});if(r.mission_id)$('citizen-id').value=r.mission_id;say('TEST report '+r.id+' submitted: '+r.status+'. No emergency service contacted.');$('confirm').checked=false;$('description').value='';});};
 $('login-form').onsubmit=e=>{e.preventDefault();act(async()=>{const nextToken=$('token').value;$('token').value='';token='';clearPrivateState();token=nextToken;try{const s=await api('session');role=s.role;facility=s.facility;crewSession=s.crew;say('Authenticated '+role+'.');}catch(err){token='';clearPrivateState();throw err;}});};
@@ -153,3 +153,18 @@ $('tiles').onclick=()=>{
   draw();say(tilesEnabled?'Optional OSM tiles enabled. Basemap roads outside the pilot are not routable.':'Online basemap disabled; local pilot geometry remains.');
 };
 (async()=>{try{geo=await api('geography');initializeMap();await refresh();setInterval(refresh,5000);}catch(e){say('Map unavailable: '+e.message);}})();
+
+function renderSignalDemo(record){
+ $('signal-demo-panel').hidden=role!=='operator'||!record;
+ $('signal-demo-source').textContent='';$('signal-demo-metrics').textContent='';$('signal-demo-junctions').replaceChildren();$('signal-demo-events').replaceChildren();
+ if(!record)return;
+ $('signal-demo-source').textContent=record.available?record.source+' · seed '+record.matched_seed+' · '+record.warning:'Local simulation recording unavailable or invalid. No controller is connected.';
+ $('signal-demo-junctions').replaceChildren();$('signal-demo-events').replaceChildren();$('signal-demo-metrics').textContent='';
+ if(!record.available)return;
+ const normal=record.metrics.normal,priority=record.metrics.priority;
+ $('signal-demo-metrics').textContent='Comparison '+(record.valid_comparison?'complete':'INCOMPLETE')+' · ambulance travel '+normal.ambulance_travel_seconds+' → '+priority.ambulance_travel_seconds+' s; near-junction stopped '+normal.ambulance_stopped_seconds+' → '+priority.ambulance_stopped_seconds+' s; background mean time loss '+normal.background_mean_time_loss_seconds?.toFixed(2)+' → '+priority.background_mean_time_loss_seconds?.toFixed(2)+' s. One synthetic pair; no universal benefit or zero-stop guarantee.';
+ for(const junction of record.junctions){
+  item($('signal-demo-junctions'),junction.junction+' · '+junction.state,['SIMULATED / saved recording · '+junction.interventions+' intervention(s)',junction.interventions?'Restoration read-back verified: '+junction.restoration_verified:'No priority grant applied',junction.readback?'Last observed program '+junction.readback.program+' · phase '+junction.readback.phase+' · '+junction.readback.state:'No read-back available']);
+  for(const event of junction.events){const row=document.createElement('li');row.textContent=junction.junction+' · '+event.time+' simulation s · '+event.state+(event.readback?' · '+event.readback.state:'');$('signal-demo-events').append(row);}
+ }
+}

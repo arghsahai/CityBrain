@@ -16,6 +16,7 @@ def main():
     parser.add_argument('--mode',choices=['simulation','live'],required=True)
     parser.add_argument('--port',type=int)
     parser.add_argument('--database',default=str(Path.home()/'.local/share/citybrain/v4/state.sqlite'))
+    parser.add_argument('--signal-demo-recording',help='Read-only local isolated SUMO comparison.json; never starts a simulator/controller')
     parser.add_argument('--traffic-recording',help='Local normalized recording; never a provider request')
     parser.add_argument('--here',action='store_true',help='Select bounded HERE ingestion; requests remain disabled without all gates')
     parser.add_argument('--here-fixture',help='Local declared HERE-format fixture; always REPLAY')
@@ -29,8 +30,8 @@ def main():
     parser.add_argument('--here-session-seconds',type=float,default=900)
     args,remaining=parser.parse_known_args()
     if args.mode=='simulation':
-        if args.here or args.here_fixture or args.authorize_here_requests or args.here_license_confirmed or args.here_area or args.here_max_requests is not None:
-            parser.error('HERE live recommendation options cannot be used in simulation mode')
+        if args.signal_demo_recording or args.here or args.here_fixture or args.authorize_here_requests or args.here_license_confirmed or args.here_area or args.here_max_requests is not None:
+            parser.error('Live recommendation/recording options cannot be used in simulation mode')
         return subprocess.call([str(ROOT/'tools/run_chennai.sh'),'--mode','simulation',*(['--port',str(args.port)] if args.port else []),*remaining])
     if remaining:
         parser.error('Unrecognized live-mode arguments')
@@ -38,6 +39,9 @@ def main():
         credentials=Credentials(os.environ.get('CITYBRAIN_OPERATOR_TOKEN'),os.environ.get('CITYBRAIN_HOSPITAL_TOKEN'),os.environ.get('CITYBRAIN_HOSPITAL_ID'))
         store=Store(args.database)
         service=LiveService(store=store)
+        if args.signal_demo_recording:
+            from .signal_demo import SignalDemoRecording
+            service.signal_demo=SignalDemoRecording(args.signal_demo_recording)
         if args.here or args.here_fixture:
             if args.traffic_recording:
                 parser.error('Choose HERE ingestion or normalized offline recording')

@@ -1,4 +1,33 @@
-# V5 isolated SUMO signal-priority contract — engineering increment 1
+# V5 isolated SUMO signal-priority contract
+
+Updated: 2 December 2026. **ISOLATED_CONTROLLER_AND_MATCHED_DEMO_IMPLEMENTED**. The explicit matched-demo runner can intervene only in its own newly spawned synthetic SUMO process. Default CLI remains the original read-only normal-program probe. Live application mode has no controller connection or signal actuation API; its optional operator panel reads a saved local recording.
+
+## Bounded controller and owned simulation
+
+`PriorityController` uses injected I/O and the reviewed three-junction contract below. It checks the observed normal phase/program, minimum green (10 s), outgoing yellow (3 s), all-red (1 s), mapped incoming/outgoing lane and approach distance before a single protected movement grant. The grant lasts exactly 10 s; passage, cancellation, route change and missing observations latch reasons without unsafe immediate phase changes. Yellow/all-red precede restoration to the counterfactual normal program phase and remaining duration. Program, phase, color and next-switch read-back must match before RESTORED. A repeated request cannot reserve a junction again. Clock jumps, out-of-contract states, write/read/restore errors enter FAILED_SAFE, stop future writes and cause the owning runner to abort its disposable simulation. No safe physical fallback is claimed.
+
+The runner validates exact generated-network hash, runtime controlled-link mapping and complete normal program; it accepts no arbitrary TraCI host or external network. Existing SignalAgent outputs remain advisory; only reviewed lane/route/next-TLS mapping in this isolated runner can become a request. Actual passage requires observed expected outgoing lane, never ETA, disappearance or teleport. Demand is one TEST ambulance plus 90 background vehicles. Generated outputs must be outside the repository, in a fresh directory. Original Chennai, research, agents and execution behavior remain unchanged.
+
+```sh
+cd /workspace/CityBrain
+export PATH="/workspace/CityBrain/venv/bin:$PATH"
+# Both explicit flags are required; this starts disposable local SUMO only.
+venv/bin/python -m citybrain.signal_priority --matched-demo --enable-simulated-priority --output /tmp/UNUSED-v5-matched
+# Optional read-only operator panel; use existing private credential setup.
+venv/bin/python -m citybrain.live --mode live --database /tmp/UNUSED-v5.sqlite --signal-demo-recording /tmp/UNUSED-v5-matched/comparison.json
+```
+
+The saved comparison/telemetry contains actual TraCI transitions/read-back and trip metrics. The operator-only projection is deliberately labelled **DECLARED_LOCAL_SIMULATION_REPLAY**, provenance unverified: a local JSON file is not independently authenticated. It validates bounds/structure/consistency and strips unknown fields; it cannot prove arbitrary file authenticity. No simulator is started by live mode, and no simulation recording is exposed to citizen, crew or hospital roles. Logout clears the panel. Genuine providers stay disabled.
+
+## Observed acceptance and limits
+
+Seed 17 matched pair: normal ambulance travel 70 s / near-junction stopped 20 s; priority travel 51 s / stopped 2 s, two grants and both restoration read-backs verified. All 90 background vehicles completed in both arms. Background mean time loss increased 10.0101 → 18.1766 s. This is one synthetic comparison, with a background-traffic cost; it does not establish universal improvement, zero stops, Chennai benefit or field adequacy.
+
+Regression coverage includes real SUMO route change during clearance, missing vehicle without arrival, injected read-back failure/owned-process abort, bounded grants, clock faults and restoration mismatch. The actual normal phase boundary can report nextSwitch==now; that is accepted without weakening clearance. See V5_DAILY_20261202.md for exact full/browser results and preserved historical-integrity failure. Wider seeds and more real-SUMO active-stage cancellation/fault coverage remain useful next increments. Physical signal control remains prohibited; Chennai intervention needs its own topology/conflict/clearance/restoration review.
+
+## Historical increment 1 — original read-only probe
+
+The following records the earlier probe acceptance and its then-unfinished controller work. Those statements apply to that increment, not the now-explicit matched-demo runner.
 
 **Status: CONTRACT_VALIDATED_NORMAL_READBACK; INTERVENTIONS_DISABLED.** This is a reproducible three-junction simulation fixture, a fail-closed contract validator and an actual TraCI observation probe. It is not an emergency-priority controller, a green-corridor performance result, physical signal permission or a restoration test. Original Chennai/research networks, agents and execution are unchanged.
 

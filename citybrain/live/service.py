@@ -38,6 +38,7 @@ class LiveService:
         self.last_change=None
         self.transport_context=None
         self.route_request=None
+        self.signal_demo=None
         raw=json.loads((PILOT/'network/metadata.json').read_text())['hospitals']
         self.directory=[dict(id=h['id'],name=h['name'],coordinates=[h['longitude'],h['latitude']],
             address=None,facility_type='OSM hospital tag',services='UNVERIFIED',source=h['location_source'],
@@ -350,7 +351,7 @@ class LiveService:
             if self.route_request:
                 self.reassess('FRESHNESS_REASSESSMENT')
             traffic=self._traffic()
-            return dict(mode='LIVE DATA',traffic=traffic,provider_access=traffic.get('provider_access','DISABLED — NO AUTHORIZED API REQUESTS'),
+            return dict(mode='LIVE DATA',signal_demo=self.signal_demo.snapshot() if operator and self.signal_demo else None,traffic=traffic,provider_access=traffic.get('provider_access','DISABLED — NO AUTHORIZED API REQUESTS'),
                 hospitals=self.hospitals(),incidents=self.store.rows('incidents') if operator else [],
                 ambulance=self.ambulance if operator else None,recommendation=self.current if operator else None,
                 history=self.history if operator else [],signal='ADVISORY_ONLY',

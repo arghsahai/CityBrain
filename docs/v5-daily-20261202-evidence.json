@@ -1,0 +1,150 @@
+{
+  "date": "2026-12-02",
+  "branch": "feature/citybrain-v5-showcase",
+  "fetched_base": "52492500cd304d0d7826103f585a2eaf34261eb0",
+  "published_controller": "6ce74553257040dacee14d7b30f0eeda3bc05f4e",
+  "published_runner": "5d96bb170c991f43fdaeda82b1b849b8a1d7982b",
+  "recording_panel_revision": "containing Git commit",
+  "full_pytest": {
+    "passed": 572,
+    "failed": 1,
+    "seconds": 74.55,
+    "sole_failure": "tests/test_chennai.py::test_historical_integrity"
+  },
+  "focused_recording_http_boundaries": {
+    "passed": 26,
+    "seconds": 10.08
+  },
+  "legacy_scripts_passed": 10,
+  "historical": {
+    "expected": 2172,
+    "actual": 24,
+    "missing": 2148,
+    "extra": [],
+    "hash_mismatches": [],
+    "size_mismatches": [],
+    "manifest_sha256": "1bf2510c2b84d2f0373f2add1745d606905daa97239f990fbd87dba6ebe8459e",
+    "archive_sha256": "1651c211117c5fc3a4c2cfa3ad7df47affe43dc9922ab7ccd9b604181d85d96e"
+  },
+  "browser": {
+    "roles": {
+      "scoped_crew": true,
+      "separate_operator_approval": true,
+      "fleet_participation": true,
+      "completed_both_legs": true,
+      "browser_emulated_device_fix": true,
+      "explicit_gps_stop": true,
+      "four_workspaces": true,
+      "citizen_automatic_status": true,
+      "facility_mission_acceptance": true,
+      "stale_state_response_rejected": true,
+      "revoked_session_cleared": true,
+      "widths": [
+        800,
+        390
+      ],
+      "page_errors": [],
+      "external_requests": 0,
+      "provider_requests": 0
+    },
+    "here": {
+      "source": "REPLAY",
+      "provider_requests": 0,
+      "closure_overlays": [
+        1,
+        0,
+        1
+      ],
+      "alternative_edges": 73,
+      "decision": "KEEP",
+      "comparison": {
+        "current_cost_seconds": 411.65879730410916,
+        "alternative_cost_seconds": 411.6587973041092,
+        "improvement_seconds": -5.684341886080802e-14,
+        "current_route_invalid": false,
+        "cooldown_seconds": 60,
+        "minimum_improvement_seconds": 30,
+        "minimum_improvement_fraction": 0.1
+      },
+      "page_errors": [],
+      "external_requests": [],
+      "accounting": {
+        "mode": "REPLAY",
+        "attempted": {
+          "flow": 4,
+          "incidents": 4
+        },
+        "real_requests": {
+          "flow": 0,
+          "incidents": 0
+        },
+        "total_limit": 20,
+        "endpoint_limits": {
+          "flow": 20,
+          "incidents": 20
+        },
+        "remaining": 12,
+        "endpoint_status": {
+          "flow": "FETCHED",
+          "incidents": "FETCHED"
+        },
+        "stop_reason": null,
+        "area": [
+          80.132,
+          12.823,
+          80.174,
+          12.863
+        ],
+        "poll_seconds": 60,
+        "session_seconds": 900
+      }
+    },
+    "recording": {
+      "source": "REAL_SUMO_RECORDING_DISPLAYED_AS_DECLARED_LOCAL_REPLAY",
+      "restoration_readback_displayed": true,
+      "no_browser_actuation": true,
+      "logout_clears_recording": true,
+      "widths": [
+        800,
+        390
+      ],
+      "page_errors": [],
+      "external_requests": [],
+      "provider_requests": 0
+    }
+  },
+  "matched": {
+    "source": "ACTUAL_ISOLATED_SUMO_TRACI",
+    "scope": "ISOLATED_SUMO_ONLY",
+    "matched_seed": 17,
+    "network_sha256": "901941f0c1ad034bf6d7a3750aa8f66973087c56972597da7daa9f3b7797a622",
+    "valid_comparison": true,
+    "travel_difference_seconds": 19.0,
+    "warning": "One synthetic matched pair, not Chennai/field evidence. No universal benefit or zero-stop guarantee.",
+    "normal": {
+      "ambulance_travel_seconds": 70.0,
+      "ambulance_stopped_seconds": 20,
+      "ambulance_arrived": true,
+      "background_completed": 90,
+      "background_mean_time_loss_seconds": 10.010111111111112,
+      "intervention_count": 0,
+      "restoration_success": true
+    },
+    "priority": {
+      "ambulance_travel_seconds": 51.0,
+      "ambulance_stopped_seconds": 2,
+      "ambulance_arrived": true,
+      "background_completed": 90,
+      "background_mean_time_loss_seconds": 18.176555555555556,
+      "intervention_count": 2,
+      "restoration_success": true
+    }
+  },
+  "pr14": {
+    "state": "closed",
+    "merged": true,
+    "merged_at": "2026-12-01T16:00:47Z",
+    "merge_commit": "793f7aafcd522c81310ee72d2206093d2c1c104d",
+    "action_this_run": "none"
+  }
+}
