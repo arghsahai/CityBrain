@@ -57,5 +57,147 @@
     "state": "closed",
     "draft": false,
     "action": "none"
+  },
+  "published_gps": "394eedd10474fa4e8d0321223571eea68e47bffb",
+  "connection_full": {
+    "passed": 577,
+    "failed": 1,
+    "seconds": 92.45
+  },
+  "legacy_scripts_passed": 10,
+  "connection_browser": {
+    "disconnected_views_cleared": true,
+    "tab_memory_reauthentication": true,
+    "writes_blocked_until_current_state": true,
+    "timeout_seconds": 8,
+    "uncertain_committed_write_not_replayed": true,
+    "direct_map_failure_clears_views": true,
+    "startup_geography_retry": true,
+    "reconnect_does_not_restart_location": true,
+    "revoked_credential_cleared": true,
+    "width": 390,
+    "page_errors": [],
+    "external_requests": 0,
+    "provider_requests": 0
+  },
+  "gps_browser_after_connection": {
+    "actual_browser_permission_denial": true,
+    "explicit_consent_required": true,
+    "denial_stops_watch_and_session": true,
+    "emulated_old_callbacks_ignored": true,
+    "pending_start_cancelled_and_compensated": true,
+    "reload_clears_credentials": true,
+    "pagehide_keepalive_stop_observed": true,
+    "widths": [
+      390,
+      800
+    ],
+    "page_errors": [],
+    "external_requests": 0,
+    "provider_requests": 0
+  },
+  "roles_browser_after_connection": {
+    "scoped_crew": true,
+    "separate_operator_approval": true,
+    "fleet_participation": true,
+    "completed_both_legs": true,
+    "browser_emulated_device_fix": true,
+    "explicit_gps_stop": true,
+    "four_workspaces": true,
+    "citizen_automatic_status": true,
+    "facility_mission_acceptance": true,
+    "stale_state_response_rejected": true,
+    "revoked_session_cleared": true,
+    "widths": [
+      800,
+      390
+    ],
+    "page_errors": [],
+    "external_requests": 0,
+    "provider_requests": 0
+  },
+  "here_browser": {
+    "source": "REPLAY",
+    "provider_requests": 0,
+    "closure_overlays": [
+      1,
+      0,
+      1
+    ],
+    "alternative_edges": 73,
+    "decision": "KEEP",
+    "comparison": {
+      "current_cost_seconds": 411.65879730410916,
+      "alternative_cost_seconds": 411.6587973041092,
+      "improvement_seconds": -5.684341886080802e-14,
+      "current_route_invalid": false,
+      "cooldown_seconds": 60,
+      "minimum_improvement_seconds": 30,
+      "minimum_improvement_fraction": 0.1
+    },
+    "page_errors": [],
+    "external_requests": [],
+    "accounting": {
+      "mode": "REPLAY",
+      "attempted": {
+        "flow": 4,
+        "incidents": 4
+      },
+      "real_requests": {
+        "flow": 0,
+        "incidents": 0
+      },
+      "total_limit": 20,
+      "endpoint_limits": {
+        "flow": 20,
+        "incidents": 20
+      },
+      "remaining": 12,
+      "endpoint_status": {
+        "flow": "FETCHED",
+        "incidents": "FETCHED"
+      },
+      "stop_reason": null,
+      "area": [
+        80.132,
+        12.823,
+        80.174,
+        12.863
+      ],
+      "poll_seconds": 60,
+      "session_seconds": 900
+    }
+  },
+  "live_browser": {
+    "source": "SYNTHETIC_TEST",
+    "provider_requests": 0,
+    "first_slice": {
+      "status": "PENDING_OPERATOR_REVIEW",
+      "edges": 70,
+      "estimated_edges": 70,
+      "observed_edges": 0
+    },
+    "closure_overlays": [
+      1,
+      0,
+      1
+    ],
+    "future_quarantine_and_recovery": true,
+    "layouts": {
+      "800": "NO_HORIZONTAL_OVERFLOW",
+      "390": "NO_HORIZONTAL_OVERFLOW"
+    },
+    "logout_private_state_cleared": true,
+    "hospital_portal": "FACILITY_SCOPED_STAFF_REPORTED",
+    "cesium_initialized": true,
+    "cesium_road_alignment": "PASS",
+    "cesium_route_alignment": "PASS",
+    "window_errors": {
+      "scene": [],
+      "fallback": []
+    },
+    "http_errors": [],
+    "page_errors": [],
+    "blocked_external_requests": []
   }
 }
