@@ -9,9 +9,12 @@ class DeviceGPS:
     def __init__(self,missions):
         self.m=missions
 
-    def consent(self,key,crew_id,enabled,confirmed=False):
+    def consent(self,key,crew_id,enabled,confirmed=False,session=None):
         with self.m.transaction():
             mission=self.m.get(key);self.m.crew.authorize(crew_id,mission)
+            current=self.m.store.get('gps',crew_id)
+            if not enabled and session is not None and (not current or current['session']!=session):
+                return dict(active=False,session=None,stopped=False)
             if enabled and confirmed is not True:raise LiveError('GPS_CONSENT_REQUIRED')
             row=dict(id=crew_id,mission_id=key,active=enabled,session=secrets.token_hex(16),
                      expires_at=self.m.service.now()+3600,last=None)

@@ -51,7 +51,7 @@ document.getElementById('mission-rank').onclick=()=>missionWrite(async()=>{const
 document.getElementById('citizen-check').onclick=()=>missionWrite(async()=>{const id=document.getElementById('citizen-id').value;const r=await fetch('/api/live/mission-timeline?id='+encodeURIComponent(id));const result=await r.json();if(!r.ok)throw new Error(result.error);document.getElementById('citizen-state').textContent='TEST '+result.state+' · updated '+result.updated_at;renderCitizenTimeline(result);});
 
 
-function clearMissionView(){missionRequest++;clearGPSWatch();if(window.speechSynthesis)window.speechSynthesis.cancel();document.getElementById("driver-steps").replaceChildren();document.getElementById("hospital-candidates").replaceChildren();document.getElementById('transport-status').textContent='';missionRows=[];selectedMission=null;document.getElementById("mission-panel").hidden=true;document.getElementById("crew-admin").hidden=true;clearIssuedCredential();document.getElementById("crew-list").textContent="";document.getElementById("mission-detail").textContent="";document.getElementById("fleet-ranking").textContent="";}
+function clearMissionView(){missionRequest++;void stopGPS();if(window.speechSynthesis)window.speechSynthesis.cancel();document.getElementById("driver-steps").replaceChildren();document.getElementById("hospital-candidates").replaceChildren();document.getElementById('transport-status').textContent='';missionRows=[];selectedMission=null;document.getElementById("mission-panel").hidden=true;document.getElementById("crew-admin").hidden=true;clearIssuedCredential();document.getElementById("crew-list").textContent="";document.getElementById("mission-detail").textContent="";document.getElementById("fleet-ranking").textContent="";}
 
 document.getElementById('hospital-rank').onclick=()=>missionWrite(async()=>{
  const requestToken=token,key=selectedMission?.id;
@@ -88,29 +88,42 @@ function renderDriverGuidance(){
 document.getElementById('driver-reassess').onclick=()=>missionWrite(async()=>{await api('mission-reassess',{id:selectedMission?.id});await missionRefresh();});
 document.getElementById('driver-speak').onclick=()=>{const text=selectedMission?.guidance?.steps?.[0]?.instruction;if(text&&window.speechSynthesis){window.speechSynthesis.cancel();window.speechSynthesis.speak(new SpeechSynthesisUtterance('TEST guidance. '+text));}};
 
-let gpsWatch=null,gpsSession=null,gpsSequence=0,gpsBusy=false,gpsLastSent=0;
-function clearGPSWatch(){if(gpsWatch!==null)navigator.geolocation.clearWatch(gpsWatch);gpsWatch=null;gpsSession=null;document.getElementById('gps-consent').checked=false;document.getElementById('gps-status').textContent='Device sharing stopped.';}
-async function stopGPS(){const active=gpsSession;clearGPSWatch();if(active&&token)try{await api('gps-stop',{id:active.mission});}catch(e){say('Sharing stopped in browser: '+e.message);}}
+let gpsWatch=null,gpsSession=null,gpsGeneration=0;
+function clearGPSWatch(){gpsGeneration++;if(gpsWatch!==null)navigator.geolocation.clearWatch(gpsWatch);gpsWatch=null;gpsSession=null;document.getElementById('gps-consent').checked=false;document.getElementById('gps-status').textContent='Device sharing stopped.';}
+async function endGPSSession(session){
+ try{await api('gps-stop',{id:session.mission,session:session.session},{token:session.token,keepalive:true});}
+ catch(e){if(!gpsSession&&token===session.token&&gpsGeneration===session.generation+1)document.getElementById('gps-status').textContent='Sharing stopped in this browser. Server confirmation unavailable; last fix still expires after 30 seconds.';}
+}
+function stopGPS(){const active=gpsSession;clearGPSWatch();return active?endGPSSession(active):Promise.resolve();}
+function currentGPS(session){return gpsSession===session&&token===session.token&&role==='crew'&&selectedMission?.id===session.mission;}
 document.getElementById('gps-start').onclick=()=>missionWrite(async()=>{
  if(role!=='crew'||!selectedMission)return say('A scoped crew assignment is required.');
  if(!document.getElementById('gps-consent').checked)return say('Explicit TEST device sharing consent required.');
  if(!window.isSecureContext||!navigator.geolocation)return say('Device location requires a supported secure browser context.');
- await stopGPS();
- const requestToken=token,key=selectedMission.id,result=await api('gps-start',{id:key,confirmed:true});
- if(token!==requestToken||selectedMission?.id!==key)return;
- gpsSession={mission:key,session:result.session,expires:result.expires_at};gpsSequence=0;gpsLastSent=0;
- document.getElementById('gps-consent').checked=true;
- gpsWatch=navigator.geolocation.watchPosition(async fix=>{
-  if(!gpsSession||gpsBusy||Date.now()-gpsLastSent<5000)return;
-  if(Date.now()/1000>gpsSession.expires){stopGPS();return;}
-  gpsLastSent=Date.now();gpsBusy=true;const session=gpsSession;
-  try{await api('gps-position',{id:session.mission,session:session.session,sequence:++gpsSequence,timestamp:new Date(fix.timestamp).toISOString(),accuracy_m:fix.coords.accuracy,coordinates:[fix.coords.longitude,fix.coords.latitude],edge:document.getElementById('mission-edge').value||undefined});if(gpsSession===session){document.getElementById('gps-status').textContent='DEVICE_GPS_TEST · accuracy ±'+Math.round(fix.coords.accuracy)+' m · '+new Date(fix.timestamp).toLocaleTimeString();await missionRefresh();}}
-  catch(e){if(gpsSession===session)document.getElementById('gps-status').textContent='Fix rejected: '+e.message+'. Manual position remains available.';}
-  finally{gpsBusy=false;}
- },()=>{document.getElementById('gps-status').textContent='Location signal unavailable or permission denied. Last fix expires after 30 seconds; use a manual TEST update.';},{enableHighAccuracy:true,maximumAge:0,timeout:10000});
+ const requestToken=token,key=selectedMission.id,stopped=stopGPS(),generation=gpsGeneration;
+ await stopped;
+ if(generation!==gpsGeneration||token!==requestToken||selectedMission?.id!==key)return;
+ const result=await api('gps-start',{id:key,confirmed:true},{token:requestToken});
+ const session={mission:key,session:result.session,expires:result.expires_at,token:requestToken,generation,sequence:0,busy:false,lastSent:0};
+ if(generation!==gpsGeneration||token!==requestToken||role!=='crew'||selectedMission?.id!==key){void endGPSSession(session);return;}
+ gpsSession=session;document.getElementById('gps-consent').checked=true;
+ const watch=navigator.geolocation.watchPosition(async fix=>{
+  if(!currentGPS(session)||session.busy||Date.now()-session.lastSent<5000)return;
+  if(Date.now()/1000>session.expires){void stopGPS();return;}
+  session.lastSent=Date.now();session.busy=true;
+  try{await api('gps-position',{id:session.mission,session:session.session,sequence:++session.sequence,timestamp:new Date(fix.timestamp).toISOString(),accuracy_m:fix.coords.accuracy,coordinates:[fix.coords.longitude,fix.coords.latitude],edge:document.getElementById('mission-edge').value||undefined},{token:session.token});if(currentGPS(session)){document.getElementById('gps-status').textContent='DEVICE_GPS_TEST · accuracy ±'+Math.round(fix.coords.accuracy)+' m · '+new Date(fix.timestamp).toLocaleTimeString();await missionRefresh();}}
+  catch(e){if(currentGPS(session))document.getElementById('gps-status').textContent='Fix rejected: '+e.message+'. Manual position remains available.';}
+  finally{session.busy=false;}
+ },error=>{
+  if(!currentGPS(session))return;
+  if(error.code===1){void stopGPS();document.getElementById('gps-status').textContent='Location permission denied. Sharing stopped; allow location in browser settings and explicitly start again, or use manual TEST position.';}
+  else document.getElementById('gps-status').textContent='Location signal unavailable. Last fix expires after 30 seconds; use a manual TEST update.';
+ },{enableHighAccuracy:true,maximumAge:0,timeout:10000});
+ if(currentGPS(session))gpsWatch=watch;else navigator.geolocation.clearWatch(watch);
 });
-document.getElementById('gps-stop').onclick=()=>missionWrite(stopGPS);
-document.getElementById('gps-consent').onchange=()=>{if(!document.getElementById('gps-consent').checked)stopGPS();};
+document.getElementById('gps-stop').onclick=()=>{void stopGPS();};
+document.getElementById('gps-consent').onchange=()=>{if(!document.getElementById('gps-consent').checked)void stopGPS();};
+window.addEventListener('pagehide',()=>{void stopGPS();});
 
 async function missionWrite(action){
  if(missionBusy)return;

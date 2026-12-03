@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-03",
+  "fetched_base": "8c508b05f67d4e29d813ce85b45246f2bf5dadd0",
+  "baseline_full": {
+    "passed": 576,
+    "failed": 1,
+    "seconds": 79.89
+  },
+  "gps_full": {
+    "passed": 577,
+    "failed": 1,
+    "seconds": 81.43
+  },
+  "sole_full_failure": "tests/test_chennai.py::test_historical_integrity",
+  "gps_focused": {
+    "passed": 22,
+    "seconds": 13.18
+  },
+  "gps_browser": {
+    "actual_browser_permission_denial": true,
+    "explicit_consent_required": true,
+    "denial_stops_watch_and_session": true,
+    "emulated_old_callbacks_ignored": true,
+    "pending_start_cancelled_and_compensated": true,
+    "reload_clears_credentials": true,
+    "pagehide_keepalive_stop_observed": true,
+    "widths": [
+      390,
+      800
+    ],
+    "page_errors": [],
+    "external_requests": 0,
+    "provider_requests": 0
+  },
+  "roles_browser": {
+    "scoped_crew": true,
+    "separate_operator_approval": true,
+    "fleet_participation": true,
+    "completed_both_legs": true,
+    "browser_emulated_device_fix": true,
+    "explicit_gps_stop": true,
+    "four_workspaces": true,
+    "citizen_automatic_status": true,
+    "facility_mission_acceptance": true,
+    "stale_state_response_rejected": true,
+    "revoked_session_cleared": true,
+    "widths": [
+      800,
+      390
+    ],
+    "page_errors": [],
+    "external_requests": 0,
+    "provider_requests": 0
+  },
+  "pr14": {
+    "merged": true,
+    "state": "closed",
+    "draft": false,
+    "action": "none"
+  }
+}

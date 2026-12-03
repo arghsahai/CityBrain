@@ -195,7 +195,7 @@ def make_server(service=None,credentials=None,port=8784):
                     crew_id=self.crew['id']
                     if path in {'/api/live/gps-start','/api/live/gps-stop'}:
                         from .gps import DeviceGPS
-                        return self.reply(DeviceGPS(missions).consent(body.get('id'),crew_id,path.endswith('gps-start'),body.get('confirmed')))
+                        return self.reply(DeviceGPS(missions).consent(body.get('id'),crew_id,path.endswith('gps-start'),body.get('confirmed'),body.get('session')))
                     if path=='/api/live/gps-position':return self.reply(missions.crew.mission_view(missions.position(body.get('id'),body,crew_id=crew_id,device=True)))
                     if path=='/api/live/mission-reassess':return self.reply(missions.crew.mission_view(missions.refresh(body.get('id'),crew_id=crew_id,force=True)))
                     if path=='/api/live/mission-hospitals':return self.reply(missions.hospitals(body.get('id'),crew_id=crew_id))

@@ -5,8 +5,9 @@ const incidentEdges=new Map(),renderedLists={};
 let stateRequest=0;
 function listChanged(key,value){const signature=JSON.stringify(value);if(renderedLists[key]===signature)return false;renderedLists[key]=signature;return true;}
 const say=text=>{$('notice').textContent=text;};
-async function api(path,body){
-  const response=await fetch('/api/live/'+path,{method:body?'POST':'GET',headers:{...(body?{'Content-Type':'application/json'}:{}),...(token?{Authorization:'Bearer '+token}:{})},body:body?JSON.stringify(body):undefined});
+async function api(path,body,options={}){
+  const credential=options.token===undefined?token:options.token;
+  const response=await fetch('/api/live/'+path,{method:body?'POST':'GET',headers:{...(body?{'Content-Type':'application/json'}:{}),...(credential?{Authorization:'Bearer '+credential}:{})},body:body?JSON.stringify(body):undefined,keepalive:options.keepalive===true});
   const data=await response.json();
   if(!response.ok){const e=new Error(data.error||'Request failed');e.detail=data.detail;throw e;}
   return data;
@@ -127,7 +128,7 @@ function clearPrivateState(){stateRequest++;if(typeof clearTransportInbox==='fun
 async function act(action){try{await action();await refresh();}catch(e){say(e.message);}}
 $('report-form').onsubmit=e=>{e.preventDefault();act(async()=>{const r=await api('incidents',{test:true,confirmed:$('confirm').checked,coordinates:pointInput(),type:$('incident-type').value,description:$('description').value});if(r.mission_id)$('citizen-id').value=r.mission_id;say('TEST report '+r.id+' submitted: '+r.status+'. No emergency service contacted.');$('confirm').checked=false;$('description').value='';});};
 $('login-form').onsubmit=e=>{e.preventDefault();act(async()=>{const nextToken=$('token').value;$('token').value='';token='';clearPrivateState();token=nextToken;try{const s=await api('session');role=s.role;facility=s.facility;crewSession=s.crew;say('Authenticated '+role+'.');}catch(err){token='';clearPrivateState();throw err;}});};
-$('logout').onclick=async()=>{if(typeof stopGPS==='function')await stopGPS();token='';clearPrivateState();refresh();say('Signed out. Token cleared from tab memory.');};
+$('logout').onclick=()=>{if(typeof stopGPS==='function')void stopGPS();token='';clearPrivateState();refresh();say('Signed out. Token cleared from tab memory.');};
 $('report-pin').onclick=()=>{pinMode='report';say('Click the map to select a test incident location.');$('report').scrollIntoView({block:'nearest'});};
 $('ambulance-pin').onclick=()=>{pinMode='ambulance';say('Click a pilot road for the USER_SELECTED test ambulance. Operator sign-in required.');};
 $('position-from-pin').onclick=()=>directed(edge=>place(pointInput(),edge));

@@ -72,3 +72,22 @@ def test_device_session_replacement_and_restart_preserve_scope_and_order(crew_ap
         DeviceGPS(restored).consent(key,'TEST-CREW-1',False)
         assert call('gps-position',dict(body,sequence=3,timestamp=clock[0].isoformat()),token)[1]['error']=='ACTIVE_GPS_CONSENT_REQUIRED'
     finally:fresh.close()
+
+
+def test_delayed_stop_cannot_revoke_a_replacement_device_session(crew_api):
+    call,s,m,keys,path,clock=crew_api;token=enroll(call);key=keys[0]
+    first=call('gps-start',dict(id=key,confirmed=True),token)[1]
+    latest=call('gps-start',dict(id=key,confirmed=True),token)[1]
+    before=s.store.get('gps','TEST-CREW-1')
+    code,result=call('gps-stop',dict(id=key,session=first['session']),token)
+    assert code==200 and result['stopped'] is False
+    assert s.store.get('gps','TEST-CREW-1')==before
+    body=dict(id=key,session=latest['session'],sequence=1,timestamp=clock[0].isoformat(),accuracy_m=5,
+              edge=path[0],coordinates=s.graph.point_at(path[0],.5))
+    assert call('gps-position',body,token)[0]==200
+    assert call('gps-stop',dict(id=key,session=latest['session']),token)[0]==200
+    assert call('gps-position',dict(body,sequence=2),token)[1]['error']=='ACTIVE_GPS_CONSENT_REQUIRED'
+    # Compatibility: an explicit scoped stop without a session still stops sharing.
+    call('gps-start',dict(id=key,confirmed=True),token)
+    assert call('gps-stop',dict(id=key),token)[0]==200
+    assert not s.store.get('gps','TEST-CREW-1')['active']
