@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id);
 let token='',role=null,facility=null,crewSession=null,geo=null,state=null,viewer=null,useFallback=false,pin=null,pinMode='report',pendingDirection=null,dynamic=[],viewBounds=null,tilesEnabled=false;
 const incidentEdges=new Map(),renderedLists={};
-let stateRequest=0,refreshing=0,connectionUnavailable=false,reconnectPending=false,uncertainWrite=false;
+let authGeneration=0,stateRequest=0,refreshing=0,connectionUnavailable=false,reconnectPending=false,uncertainWrite=false;
 function listChanged(key,value){const signature=JSON.stringify(value);if(renderedLists[key]===signature)return false;renderedLists[key]=signature;return true;}
 const say=text=>{$('notice').textContent=text;};
 async function api(path,body,options={}){
@@ -155,7 +155,7 @@ async function refresh(){
  try{
   const geography=!geo?await api('geography'):null;
   if(requestNumber!==stateRequest||requestToken!==token)return;
-  if(geography){geo=geography;initializeMap();}
+  if(geography){geo=geography;initializeMap();for(const id of ['pilot','city','tiles','flat','report-pin','ambulance-pin'])$(id).disabled=false;}
   const session=reconnectPending&&requestToken?await api('session'):null;
   const next=await api('state');if(requestNumber!==stateRequest||requestToken!==token)return;
   const recovered=connectionUnavailable;
@@ -169,7 +169,7 @@ async function refresh(){
  finally{refreshing--;}
 }
 
-function clearPrivateState(){stateRequest++;if(typeof clearTransportInbox==='function')clearTransportInbox();if(typeof clearMissionView==='function')clearMissionView();role=null;facility=null;crewSession=null;pendingDirection=null;incidentEdges.clear();$('direction-box').hidden=true;if(state){state={...state,signal_demo:null,hospitals:state.hospitals.map(h=>({...h,status:null,availability:'UNKNOWN',freshness:'UNKNOWN'})),incidents:[],ambulance:null,recommendation:null,history:[]};render();}}
+function clearPrivateState(){authGeneration++;stateRequest++;if(typeof clearTransportInbox==='function')clearTransportInbox();if(typeof clearMissionView==='function')clearMissionView();role=null;facility=null;crewSession=null;pendingDirection=null;incidentEdges.clear();$('direction-box').hidden=true;if(state){state={...state,signal_demo:null,hospitals:state.hospitals.map(h=>({...h,status:null,availability:'UNKNOWN',freshness:'UNKNOWN'})),incidents:[],ambulance:null,recommendation:null,history:[]};render();}}
 const conflictErrors=new Set(['AMBULANCE_UNAVAILABLE_OR_UNREACHABLE','INVALID_MISSION_TRANSITION','INVALID_RECOMMENDATION_TRANSITION','RECOMMENDATION_CHANGED_REVIEW_AGAIN','MISSION_TERMINAL','TRANSPORT_REQUEST_NOT_PENDING','ACCEPTED_FACILITY_NO_LONGER_SUITABLE','FRESH_CAPACITY_AND_CAPABILITIES_REQUIRED','MISSION_HOSPITAL_ACCEPTANCE_REQUIRED']);
 async function act(action){
  try{await action();await refresh();}
@@ -185,8 +185,30 @@ async function act(action){
  }
 }
 $('report-form').onsubmit=e=>{e.preventDefault();act(async()=>{const r=await api('incidents',{test:true,confirmed:$('confirm').checked,coordinates:pointInput(),type:$('incident-type').value,description:$('description').value});if(r.mission_id)$('citizen-id').value=r.mission_id;say('TEST report '+r.id+' submitted: '+r.status+'. No emergency service contacted.');$('confirm').checked=false;$('description').value='';});};
-$('login-form').onsubmit=e=>{e.preventDefault();act(async()=>{const nextToken=$('token').value;$('token').value='';token='';clearPrivateState();token=nextToken;try{const s=await api('session');role=s.role;facility=s.facility;crewSession=s.crew;say('Authenticated '+role+'.');}catch(err){token='';clearPrivateState();throw err;}});};
-$('logout').onclick=()=>{if(typeof stopGPS==='function')void stopGPS();token='';reconnectPending=false;clearPrivateState();refresh();say('Signed out. Token cleared from tab memory.');};
+$('login-form').onsubmit=async event=>{
+ event.preventDefault();const credential=$('token').value;$('token').value='';
+ token='';reconnectPending=false;uncertainWrite=false;clearPrivateState();
+ const generation=authGeneration;token=credential;
+ try{
+  const session=await api('session',undefined,{token:credential});
+  if(generation!==authGeneration||token!==credential)return;
+  role=session.role;facility=session.facility;crewSession=session.crew;
+  say('Authenticated '+role+'.');await refresh();
+  if(generation===authGeneration&&token===credential&&role)$('role').focus();
+ }catch(error){
+  if(generation!==authGeneration||token!==credential)return;
+  connectionFailed(error);
+  if(!error.unavailable&&error.status!==401){token='';reconnectPending=false;clearPrivateState();}
+  say(error.status===401?'Sign-in failed. Credential invalid, expired or revoked.':error.message);
+  if(!error.unavailable)$('token').focus();
+ }
+};
+$('logout').onclick=()=>{
+ if(typeof stopGPS==='function')void stopGPS();token='';reconnectPending=false;uncertainWrite=false;clearPrivateState();
+ showConnection(connectionUnavailable?'Signed out. Connection unavailable; no credential retained. Retry the public connection.':'',connectionUnavailable);
+ void refresh();say('Signed out. Token cleared from tab memory.');$('token').focus();
+};
+
 $('report-pin').onclick=()=>{pinMode='report';say('Click the map to select a test incident location.');$('report').scrollIntoView({block:'nearest'});};
 $('ambulance-pin').onclick=()=>{pinMode='ambulance';say('Click a pilot road for the USER_SELECTED test ambulance. Operator sign-in required.');};
 $('position-from-pin').onclick=()=>directed(edge=>place(pointInput(),edge));

@@ -16,6 +16,8 @@ The separate `feature/citybrain-v5-showcase` branch adds [persistent two-leg TES
 
 The separate [isolated SUMO priority demo](docs/V5_SIGNAL_PRIORITY_CONTRACT.md) supports an explicitly enabled synthetic matched comparison and read-only control-center recording panel. [2 December development evidence](docs/V5_DAILY_20261202.md) records current tests, background-traffic tradeoffs and limits; Chennai/live signals remain advisory-only.
 
+[3 December recovery verification](docs/V5_DAILY_20261203.md) covers consent/session cleanup, connection retry and uncertain actions, atomic operator decisions, sign-in races and basic keyboard access. Historical integrity remains the disclosed failing baseline.
+
 ## V4 extension — separate local live-data prototype
 
 V3 below is preserved. The additive [V4 implementation PR #11 (merged)](https://github.com/arghsahai/CityBrain/pull/11) provides public **test** incident reporting, authenticated local operator review, USER_SELECTED ambulance pins, bounded directed routing, offline traffic reassessment and facility-scoped staff-report testing. It runs without SUMO, has no authorized provider connection, and recommends routes without executing them. This is not an emergency service.

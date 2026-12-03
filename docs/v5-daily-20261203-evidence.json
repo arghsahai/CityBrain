@@ -303,5 +303,221 @@
     "sumo": "Eclipse SUMO sumo 1.27.1",
     "git": "git version 2.56.1",
     "chromium": "Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)"
-  }
+  },
+  "published_atomic_decisions": "ca279dfddf65cc27820b8fbafc4c88051b680f6a",
+  "final_full": {
+    "passed": 586,
+    "failed": 1,
+    "seconds": 86.66
+  },
+  "final_focused": {
+    "passed": 33,
+    "seconds": 17.38
+  },
+  "final_browsers": {
+    "auth_keyboard": {
+      "late_success_after_logout_ignored": true,
+      "replaced_role_not_overwritten": true,
+      "late_failure_does_not_clear_new_login": true,
+      "same_credential_relogin_ignores_old_response": true,
+      "keyboard_form_submission": true,
+      "invalid_login_focus_and_clear": true,
+      "skip_map_to_actions_keyboard": true,
+      "startup_map_guard_and_keyboard_retry": true,
+      "width": 390,
+      "page_errors": [],
+      "external_requests": 0,
+      "provider_requests": 0
+    },
+    "roles": {
+      "scoped_crew": true,
+      "separate_operator_approval": true,
+      "fleet_participation": true,
+      "completed_both_legs": true,
+      "browser_emulated_device_fix": true,
+      "explicit_gps_stop": true,
+      "four_workspaces": true,
+      "citizen_automatic_status": true,
+      "facility_mission_acceptance": true,
+      "stale_state_response_rejected": true,
+      "revoked_session_cleared": true,
+      "widths": [
+        800,
+        390
+      ],
+      "page_errors": [],
+      "external_requests": 0,
+      "provider_requests": 0
+    },
+    "connection": {
+      "disconnected_views_cleared": true,
+      "tab_memory_reauthentication": true,
+      "writes_blocked_until_current_state": true,
+      "timeout_seconds": 8,
+      "uncertain_committed_write_not_replayed": true,
+      "direct_map_failure_clears_views": true,
+      "startup_geography_retry": true,
+      "reconnect_does_not_restart_location": true,
+      "revoked_credential_cleared": true,
+      "width": 390,
+      "page_errors": [],
+      "external_requests": 0,
+      "provider_requests": 0
+    },
+    "gps": {
+      "actual_browser_permission_denial": true,
+      "explicit_consent_required": true,
+      "denial_stops_watch_and_session": true,
+      "emulated_old_callbacks_ignored": true,
+      "pending_start_cancelled_and_compensated": true,
+      "reload_clears_credentials": true,
+      "pagehide_keepalive_stop_observed": true,
+      "widths": [
+        390,
+        800
+      ],
+      "page_errors": [],
+      "external_requests": 0,
+      "provider_requests": 0
+    },
+    "operator": {
+      "separate_operator_tabs": true,
+      "polling_paused_to_hold_stale_view": true,
+      "unavailable_assignment_refreshed": true,
+      "explicit_alternate_assignment": true,
+      "changed_route_requires_new_review": true,
+      "duplicate_approval_not_applied": true,
+      "action_not_replayed": true,
+      "widths": [
+        800,
+        390
+      ],
+      "page_errors": [],
+      "external_requests": 0,
+      "provider_requests": 0
+    },
+    "here": {
+      "source": "REPLAY",
+      "provider_requests": 0,
+      "closure_overlays": [
+        1,
+        0,
+        1
+      ],
+      "alternative_edges": 73,
+      "decision": "KEEP",
+      "comparison": {
+        "current_cost_seconds": 411.65879730410916,
+        "alternative_cost_seconds": 411.6587973041092,
+        "improvement_seconds": -5.684341886080802e-14,
+        "current_route_invalid": false,
+        "cooldown_seconds": 60,
+        "minimum_improvement_seconds": 30,
+        "minimum_improvement_fraction": 0.1
+      },
+      "page_errors": [],
+      "external_requests": [],
+      "accounting": {
+        "mode": "REPLAY",
+        "attempted": {
+          "flow": 4,
+          "incidents": 4
+        },
+        "real_requests": {
+          "flow": 0,
+          "incidents": 0
+        },
+        "total_limit": 20,
+        "endpoint_limits": {
+          "flow": 20,
+          "incidents": 20
+        },
+        "remaining": 12,
+        "endpoint_status": {
+          "flow": "FETCHED",
+          "incidents": "FETCHED"
+        },
+        "stop_reason": null,
+        "area": [
+          80.132,
+          12.823,
+          80.174,
+          12.863
+        ],
+        "poll_seconds": 60,
+        "session_seconds": 900
+      }
+    },
+    "live": {
+      "source": "SYNTHETIC_TEST",
+      "provider_requests": 0,
+      "first_slice": {
+        "status": "PENDING_OPERATOR_REVIEW",
+        "edges": 70,
+        "estimated_edges": 70,
+        "observed_edges": 0
+      },
+      "closure_overlays": [
+        1,
+        0,
+        1
+      ],
+      "future_quarantine_and_recovery": true,
+      "layouts": {
+        "800": "NO_HORIZONTAL_OVERFLOW",
+        "390": "NO_HORIZONTAL_OVERFLOW"
+      },
+      "logout_private_state_cleared": true,
+      "hospital_portal": "FACILITY_SCOPED_STAFF_REPORTED",
+      "cesium_initialized": true,
+      "cesium_road_alignment": "PASS",
+      "cesium_route_alignment": "PASS",
+      "window_errors": {
+        "scene": [],
+        "fallback": []
+      },
+      "http_errors": [],
+      "page_errors": [],
+      "blocked_external_requests": []
+    },
+    "mission": {
+      "states": [
+        "REPORTED",
+        "VERIFIED",
+        "ASSIGNED",
+        "ASSIGNED",
+        "EN_ROUTE_TO_INCIDENT",
+        "AT_INCIDENT",
+        "ASSESSED",
+        "ASSESSED",
+        "HOSPITAL_CONFIRMED",
+        "HOSPITAL_CONFIRMED",
+        "EN_ROUTE_TO_HOSPITAL",
+        "EN_ROUTE_TO_HOSPITAL",
+        "COMPLETED"
+      ],
+      "second_leg_diversion": true,
+      "confirmed_hospital_preserved": true,
+      "source": "SYNTHETIC_TEST",
+      "page_errors": [],
+      "provider_requests": 0
+    },
+    "signal_recording": {
+      "source": "REAL_SUMO_RECORDING_DISPLAYED_AS_DECLARED_LOCAL_REPLAY",
+      "restoration_readback_displayed": true,
+      "no_browser_actuation": true,
+      "logout_clears_recording": true,
+      "widths": [
+        800,
+        390
+      ],
+      "page_errors": [],
+      "external_requests": [],
+      "provider_requests": 0
+    }
+  },
+  "auth_reproduction": "Before generation guard, delayed successful session restored OPERATOR label after logout; server still denied unauthenticated privileged data.",
+  "final_revision": "containing Git commit; remote verification after push",
+  "next_checkpoint": "bounded public receipt read/retry/late-selection protection; consented one-shot location lifecycle; broader cross-role keyboard/form/retention acceptance; retained-input wider graph preparation",
+  "stop_reason": "Reserve remaining session context/execution capacity for final review, independent publication and durable report after four verified increments; no account-credit exhaustion claim; showcase IN_PROGRESS."
 }
