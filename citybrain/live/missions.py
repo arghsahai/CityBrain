@@ -27,7 +27,7 @@ class Missions:
             try:
                 yield
                 self.store.db.commit()
-            except Exception:
+            except BaseException:
                 self.store.db.rollback();raise
 
     def save(self,kind,row):

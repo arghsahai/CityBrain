@@ -170,7 +170,20 @@ async function refresh(){
 }
 
 function clearPrivateState(){stateRequest++;if(typeof clearTransportInbox==='function')clearTransportInbox();if(typeof clearMissionView==='function')clearMissionView();role=null;facility=null;crewSession=null;pendingDirection=null;incidentEdges.clear();$('direction-box').hidden=true;if(state){state={...state,signal_demo:null,hospitals:state.hospitals.map(h=>({...h,status:null,availability:'UNKNOWN',freshness:'UNKNOWN'})),incidents:[],ambulance:null,recommendation:null,history:[]};render();}}
-async function act(action){try{await action();await refresh();}catch(e){connectionFailed(e);say(e.message);}}
+const conflictErrors=new Set(['AMBULANCE_UNAVAILABLE_OR_UNREACHABLE','INVALID_MISSION_TRANSITION','INVALID_RECOMMENDATION_TRANSITION','RECOMMENDATION_CHANGED_REVIEW_AGAIN','MISSION_TERMINAL','TRANSPORT_REQUEST_NOT_PENDING','ACCEPTED_FACILITY_NO_LONGER_SUITABLE','FRESH_CAPACITY_AND_CAPABILITIES_REQUIRED','MISSION_HOSPITAL_ACCEPTANCE_REQUIRED']);
+async function act(action){
+ try{await action();await refresh();}
+ catch(error){
+  if(error.requestToken!==undefined&&error.requestToken!==token)return;
+  connectionFailed(error);
+  if(conflictErrors.has(error.message)&&token&&!connectionUnavailable){
+   const requestToken=token;await refresh();
+   if(requestToken!==token||connectionUnavailable)return;
+   if(error.message==='AMBULANCE_UNAVAILABLE_OR_UNREACHABLE')$('fleet-ranking').textContent='Previous ranking cleared. Rank ambulances again and explicitly choose an available TEST resource.';
+   say('Action not applied. Current state refreshed; review it before choosing another action. '+error.message);
+  }else say(error.message);
+ }
+}
 $('report-form').onsubmit=e=>{e.preventDefault();act(async()=>{const r=await api('incidents',{test:true,confirmed:$('confirm').checked,coordinates:pointInput(),type:$('incident-type').value,description:$('description').value});if(r.mission_id)$('citizen-id').value=r.mission_id;say('TEST report '+r.id+' submitted: '+r.status+'. No emergency service contacted.');$('confirm').checked=false;$('description').value='';});};
 $('login-form').onsubmit=e=>{e.preventDefault();act(async()=>{const nextToken=$('token').value;$('token').value='';token='';clearPrivateState();token=nextToken;try{const s=await api('session');role=s.role;facility=s.facility;crewSession=s.crew;say('Authenticated '+role+'.');}catch(err){token='';clearPrivateState();throw err;}});};
 $('logout').onclick=()=>{if(typeof stopGPS==='function')void stopGPS();token='';reconnectPending=false;clearPrivateState();refresh();say('Signed out. Token cleared from tab memory.');};

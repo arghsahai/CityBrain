@@ -199,5 +199,109 @@
     "http_errors": [],
     "page_errors": [],
     "blocked_external_requests": []
+  },
+  "published_connection": "872753b151971cb34301b3b1afef85b339df34c3",
+  "conflicts_full": {
+    "passed": 586,
+    "failed": 1,
+    "seconds": 86.15
+  },
+  "conflicts_focused": {
+    "passed": 23,
+    "seconds": 3.12
+  },
+  "reproduced_failures_fixed": {
+    "nested_store_early_commit": 3,
+    "interrupt_open_transaction": 1
+  },
+  "operator_browser": {
+    "separate_operator_tabs": true,
+    "polling_paused_to_hold_stale_view": true,
+    "unavailable_assignment_refreshed": true,
+    "explicit_alternate_assignment": true,
+    "changed_route_requires_new_review": true,
+    "duplicate_approval_not_applied": true,
+    "action_not_replayed": true,
+    "widths": [
+      800,
+      390
+    ],
+    "page_errors": [],
+    "external_requests": 0,
+    "provider_requests": 0
+  },
+  "roles_browser_after_transactions": {
+    "scoped_crew": true,
+    "separate_operator_approval": true,
+    "fleet_participation": true,
+    "completed_both_legs": true,
+    "browser_emulated_device_fix": true,
+    "explicit_gps_stop": true,
+    "four_workspaces": true,
+    "citizen_automatic_status": true,
+    "facility_mission_acceptance": true,
+    "stale_state_response_rejected": true,
+    "revoked_session_cleared": true,
+    "widths": [
+      800,
+      390
+    ],
+    "page_errors": [],
+    "external_requests": 0,
+    "provider_requests": 0
+  },
+  "mission_browser": {
+    "states": [
+      "REPORTED",
+      "VERIFIED",
+      "ASSIGNED",
+      "ASSIGNED",
+      "EN_ROUTE_TO_INCIDENT",
+      "AT_INCIDENT",
+      "ASSESSED",
+      "ASSESSED",
+      "HOSPITAL_CONFIRMED",
+      "HOSPITAL_CONFIRMED",
+      "EN_ROUTE_TO_HOSPITAL",
+      "EN_ROUTE_TO_HOSPITAL",
+      "COMPLETED"
+    ],
+    "second_leg_diversion": true,
+    "confirmed_hospital_preserved": true,
+    "source": "SYNTHETIC_TEST",
+    "page_errors": [],
+    "provider_requests": 0
+  },
+  "connection_browser_after_transactions": {
+    "disconnected_views_cleared": true,
+    "tab_memory_reauthentication": true,
+    "writes_blocked_until_current_state": true,
+    "timeout_seconds": 8,
+    "uncertain_committed_write_not_replayed": true,
+    "direct_map_failure_clears_views": true,
+    "startup_geography_retry": true,
+    "reconnect_does_not_restart_location": true,
+    "revoked_credential_cleared": true,
+    "width": 390,
+    "page_errors": [],
+    "external_requests": 0,
+    "provider_requests": 0
+  },
+  "historical": {
+    "expected": 2172,
+    "actual": 24,
+    "missing": 2148,
+    "extra": [],
+    "hash_mismatches": [],
+    "size_mismatches": [],
+    "manifest_sha256": "1bf2510c2b84d2f0373f2add1745d606905daa97239f990fbd87dba6ebe8459e",
+    "archive_sha256": "1651c211117c5fc3a4c2cfa3ad7df47affe43dc9922ab7ccd9b604181d85d96e"
+  },
+  "runtime": {
+    "python": "3.12.14",
+    "traci_import": true,
+    "sumo": "Eclipse SUMO sumo 1.27.1",
+    "git": "git version 2.56.1",
+    "chromium": "Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)"
   }
 }
