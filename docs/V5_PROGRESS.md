@@ -43,3 +43,18 @@ PR [#14](https://github.com/arghsahai/CityBrain/pull/14) remains externally merg
 Provider licensing/budget, institutional fleet/identity/facility feeds, entrances/field ETA, wider routing and Chennai-signal contracts remain external gates. Physical actuation prohibited; ETA never proves arrival. Main, original Core/agents/planner/executor/networks/research, frozen manifest/validator and automation unchanged; no paid requests or credential publication.
 
 Prior history: [4 December archive](V5_PROGRESS_ARCHIVE_20261204.md), [3 December report](V5_DAILY_20261203.md), [3 December archive](V5_PROGRESS_ARCHIVE_20261203.md), [2 December report](V5_DAILY_20261202.md). Archived partial entries are superseded by verified successors.
+
+
+## Extended product session — in progress, 4 December 2026
+
+Starting revision: 12ba63958ab89c2504cd80148621d2fb0fb89079, clean and fetched. User explicitly authorized retaining existing Cloud authentication if switching is unavailable. Connected krishnaverma2025-byte has repository write permission, but Cloud gh uses subhashinitunes0110 and has no saved Krishna CLI login; inherited author remains Krishna Verma <krishnaverma8839@gmail.com>. No successful account migration or published authentication change is claimed. Both automations remain unchanged per user instruction.
+
+First target: reproduce and fix uncertain-write acknowledgment, authentication-generation ABA races, receipt navigation privacy and immediate cross-controller FAILED_SAFE abort. Affected app.js/workspaces.js/demo.py and regression tools/tests. Then devote the main implementation effort to map-first role interfaces, beginning with crew navigation, actual responsive screenshots and practical launcher/access. New product acceptance is mandatory; backend passing alone is insufficient. Current work is unverified until the following checkpoint records actual checks.
+
+### Verified increment A — session and simulation safety
+
+Central API write gate and capture-phase action guard now retain uncertainty across reconnect/sign-in/sign-out until full state/role views refresh and the user acknowledges the presented result. Cleanup GPS stop/logout and read refresh remain available. API successes and failures carry authentication generation as well as credential; obsolete results cannot run caller side effects or clear a replacement same-token session. Receipt pagehide and persisted pageshow clear field/display and abort old reads; explicit private recovery remains supported. First terminal SUMO controller failure breaks the controller loop immediately, before later controllers or simulation advancement, without a restoration claim.
+
+Executed: focused actual-SUMO tests **9 passed** (17.19 s); updated connection and authentication browser regressions passed with zero page errors/external/provider calls. Actual same-token delayed HTTP success and 401 failure were discarded after logout/re-login. Full pytest **595 passed, 1 failed** (95.40 s), only tests/test_chennai.py::test_historical_integrity, known missing-evidence baseline. No evidence extraction, regeneration, manifest/validator changes or external requests. Diff and JS syntax reviewed. Baseline visual capture produced 56 sanitized screenshots in /tmp/v5-visual-before-3; visual harness is uncommitted preparation for the next increment, not redesign completion.
+
+Next: implement the original map-first design system and flagship crew navigation, then citizen/hospital/control contextual workspaces and resource cards. Inspect actual after screenshots at all required widths/themes, resolve regressions, and checkpoint independently. Account migration remains incomplete with user-authorized existing Cloud identity fallback; automations unchanged.

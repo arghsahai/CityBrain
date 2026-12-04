@@ -69,3 +69,24 @@ def test_actual_active_grant_readback_failure_stops_owned_simulation(tmp_path):
     assert first['state']=='FAILED_SAFE' and not first['restoration_verified']
     assert any(e['state']=='SIMULATED_PRIORITY_ACTIVE' for e in first['events'])
     assert not any(e['state']=='RESTORED' for e in first['events'])
+
+
+def test_failed_controller_stops_later_controllers_in_same_step(tmp_path,monkeypatch):
+    from citybrain.signal_priority.controller import PriorityController
+    original=PriorityController.tick
+    calls=[];failed=[]
+    def tracked(self,now,request):
+        assert not failed, 'Controller tick after terminal failure'
+        calls.append(now)
+        result=original(self,now,request)
+        if self.state=='FAILED_SAFE':failed.append(now)
+        return result
+    monkeypatch.setattr(PriorityController,'tick',tracked)
+    network=build(tmp_path);contract=validate(network);routes=tmp_path/'demand.rou.xml';demand(routes)
+    result=run_arm(tmp_path/'cross-controller-failure',network,contract,routes,priority=True,readback_failure_at=15)
+    assert failed==[15] and max(calls)==15
+    assert result['terminal']=='FAILED_SAFE' and result['simulation_aborted_on_failure']
+    assert not result['restoration_success']
+    import json
+    frames=[json.loads(line) for line in (tmp_path/'cross-controller-failure/telemetry.jsonl').read_text().splitlines()]
+    assert frames[-1]['simulation_time']==15

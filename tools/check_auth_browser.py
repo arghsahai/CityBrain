@@ -49,6 +49,28 @@ def main():
             hold_first(page);submit(page,operator);page.wait_for_function('()=>window.authHeld===true');page.locator('#logout').press('Enter')
             submit(page,operator);expect(page.locator('#role')).to_contain_text('OPERATOR');page.wait_for_function('()=>refreshing===0')
             before=len(reads);release(page);assert len(reads)==before
+            # Hold the actual authenticated HTTP response (success AND failure),
+            # then replace with the same credential: token equality is insufficient.
+            for failure in (False,True):
+                page=page_for();submit(page,operator);expect(page.locator('#role')).to_contain_text('OPERATOR')
+                page.evaluate("""failure=>{const real=fetch;let first=true;
+                  fetch=async(...args)=>{if(first&&String(args[0]).endsWith('/missions')){first=false;
+                    const response=await real(...args);window.responseHeld=true;await new Promise(resolve=>window.releaseResponse=resolve);
+                    return failure?new Response(JSON.stringify({error:'OLD_SESSION_REJECTED'}),{status:401}):response;}return real(...args);};
+                  window.oldFinished=false;window.oldRead=act(async()=>{await api('missions');window.oldApplied=true;}).finally(()=>window.oldFinished=true);
+                }""",failure)
+                page.wait_for_function('()=>window.responseHeld===true');page.click('#logout');submit(page,operator)
+                expect(page.locator('#role')).to_contain_text('OPERATOR');page.evaluate('()=>releaseResponse()')
+                page.wait_for_function('()=>window.oldFinished===true')
+                assert page.evaluate("role==='operator'&&token!==''&&!window.oldApplied")
+                expect(page.locator('#notice')).not_to_contain_text('OLD_SESSION')
+            # Receipt field and timeline must not survive page lifecycle restoration.
+            page=page_for('citizen');page.fill('#citizen-id','PRIVATE-TEST-RECEIPT')
+            page.evaluate("()=>{document.getElementById('citizen-state').textContent='PRIVATE';dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true}));}")
+            expect(page.locator('#citizen-id')).to_have_value('');expect(page.locator('#citizen-state')).to_be_empty()
+            page.fill('#citizen-id','RESTORED-PRIVATE-TEST')
+            page.evaluate("()=>dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}))")
+            expect(page.locator('#citizen-id')).to_have_value('')
             # Keyboard entry/exit and current invalid-credential feedback.
             page=page_for();submit(page,'INVALID-TEST-CREDENTIAL-'*2)
             expect(page.locator('#notice')).to_contain_text('Sign-in failed');expect(page.locator('#token')).to_be_focused()
@@ -68,7 +90,7 @@ def main():
             page.locator('.skip-link').focus();page.screenshot(path=str(args.output/'keyboard-skip-390.png'))
             assert not errors,errors;assert not external,external
             result=dict(late_success_after_logout_ignored=True,replaced_role_not_overwritten=True,late_failure_does_not_clear_new_login=True,
-                same_credential_relogin_ignores_old_response=True,keyboard_form_submission=True,invalid_login_focus_and_clear=True,
+                same_credential_relogin_ignores_old_response=True,all_api_same_token_aba_success_and_failure_discarded=True,receipt_bfcache_fields_cleared=True,keyboard_form_submission=True,invalid_login_focus_and_clear=True,
                 skip_map_to_actions_keyboard=True,startup_map_guard_and_keyboard_retry=True,width=390,page_errors=errors,external_requests=0,provider_requests=0)
             (args.output/'result.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps(result,indent=2));browser.close()
     finally:server.shutdown();server.server_close();thread.join();service.store.close()

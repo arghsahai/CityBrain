@@ -106,7 +106,10 @@ def run_arm(directory,network,contract,routes,priority=False,seed=17,route_chang
                         request=observation(connection,spec,owned)
                         if not owned and request and (key not in advised or request.get('signal') not in {'r','y'}):request=None
                         controller.tick(now,request)
-                        if controller.state=='FAILED_SAFE':failed=True
+                        if controller.state=='FAILED_SAFE':
+                            # A terminal failure aborts this owned process immediately:
+                            # no later controller may write and no simulation step follows.
+                            failed=True;break
                         if route_change_on_grant and not route_changed and key=='J1' and controller.state=='SIMULATED_PRIORITY_ACTIVE':
                             # Inject immediately after activation, before advancing SUMO into
                             # the junction. Never ask for an impossible mid-junction turn.

@@ -58,7 +58,8 @@ $('citizen-check').onclick=()=>{void refreshReceipt(true);};
 $('citizen-clear').onclick=()=>{resetReceipt(true);$('citizen-id').focus();};
 $('citizen-id').addEventListener('input',()=>resetReceipt());
 $('citizen-id').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();void refreshReceipt(true);}});
-window.addEventListener('pagehide',()=>resetReceipt());
+window.addEventListener('pagehide',()=>resetReceipt(true));
+window.addEventListener('pageshow',event=>{if(event.persisted)resetReceipt(true);});
 setInterval(()=>{if(workspace==='citizen'&&!receiptRequest)void refreshReceipt();},5000);
 
 renderWorkspace();

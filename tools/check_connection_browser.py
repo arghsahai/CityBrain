@@ -71,7 +71,13 @@ def main():
             op.select_option('#mission-choice',report);op.click('#mission-refresh');expect(op.locator('#mission-state')).to_have_text('VERIFIED')
             assert len(dropped)==1
             expect(op.locator('#connection-message')).to_contain_text('Review the uncertain action')
+            # Refreshed state alone is insufficient: both wrapper and actual control block.
+            writes=[];op.on('request',lambda r:writes.append(r.url) if r.method=='POST' else None)
+            assert op.evaluate("""async()=>{try{await api('mission-action',{id:selectedMission.id,action:'ASSIGN',ambulance_id:'TEST-RECOVERY'});return false;}catch(e){return e.message.includes('explicitly acknowledge');}}""")
+            op.locator('[data-mission=ASSIGN]').click()
+            assert not writes and missions.get(report)['state']=='VERIFIED'
             op.click('#connection-reviewed');expect(op.locator('#connection-status')).to_be_hidden();assert len(dropped)==1
+            assert op.evaluate('!uncertainWrite')
             # Direct map actions use the same unavailable/write-uncertainty guard.
             context.set_offline(True);op.evaluate("point=>directed(()=>api('position',{source:'USER_SELECTED',coordinates:point}))",point)
             expect(op.locator('#connection-message')).to_contain_text('Action outcome unknown')
@@ -87,7 +93,7 @@ def main():
             expect(crew.locator('#role')).to_contain_text('PUBLIC');assert crew.evaluate("token===''&&selectedMission===null")
             assert not errors,errors;assert not external,external
             result=dict(disconnected_views_cleared=True,tab_memory_reauthentication=True,writes_blocked_until_current_state=True,
-                timeout_seconds=8,uncertain_committed_write_not_replayed=True,direct_map_failure_clears_views=True,startup_geography_retry=True,
+                timeout_seconds=8,uncertain_committed_write_not_replayed=True,second_mutation_blocked_until_acknowledgment=True,direct_map_failure_clears_views=True,startup_geography_retry=True,
                 reconnect_does_not_restart_location=True,revoked_credential_cleared=True,width=390,
                 page_errors=errors,external_requests=0,provider_requests=0)
             (args.output/'result.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps(result,indent=2));browser.close()
