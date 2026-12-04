@@ -156,7 +156,7 @@ class Missions:
             if not a['available'] or a.get('mission_id'):continue
             try:r=self.service.graph.route(a['position'],end,costs)
             except LiveError:continue
-            rows.append(dict(id=a['id'],eta_seconds=r['eta_seconds'],eta_label=r['eta_label'],eta_provenance=r['eta_provenance'],reason='AVAILABLE_REACHABLE_TRAFFIC_AWARE_ESTIMATE'))
+            rows.append(dict(id=a['id'],eta_seconds=r['eta_seconds'],eta_label=r['eta_label'],eta_provenance=r['eta_provenance'],distance_m=sum(c['distance_m'] for c in r['components']),coordinates=a['position']['coordinates'],source=a['source'],reason='AVAILABLE_REACHABLE_TRAFFIC_AWARE_ESTIMATE'))
         return sorted(rows,key=lambda r:(r['eta_seconds'],r['id']))
 
     def position(self,key,body,crew_id=None,device=False):

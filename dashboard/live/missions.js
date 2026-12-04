@@ -9,7 +9,7 @@ async function missionRefresh(){
  document.getElementById('fleet-id').readOnly=role==='crew';
  if(role==='crew')document.getElementById('fleet-id').value=data.crew.ambulance_id;
  const choice=document.getElementById('mission-choice'),previous=choice.value;choice.replaceChildren();
- for(const m of missionRows)choice.add(new Option(m.id+' · '+m.state,m.id));
+ for(const m of missionRows)choice.add(new Option(m.id.slice(0,8)+' · '+m.state,m.id));
  if(missionRows.some(m=>m.id===previous))choice.value=previous;
  selectedMission=missionRows.find(m=>m.id===choice.value);
  document.getElementById('mission-state').textContent=selectedMission?selectedMission.state:'No active TEST mission';

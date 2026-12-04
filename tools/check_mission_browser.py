@@ -33,7 +33,7 @@ def main():
    point(path[0],s.graph.point_at(path[0],.5))
    for key in ('TEST-1','TEST-2'):
     page.fill('#fleet-id',key);page.click('#fleet-save');expect(page.locator('#notice')).to_contain_text('MANUAL_TEST')
-   page.fill('#fleet-id','TEST-1');page.click('#mission-rank');expect(page.locator('#fleet-ranking')).to_contain_text('TRAFFIC_AWARE')
+   page.fill('#fleet-id','TEST-1');page.click('#mission-rank');expect(page.locator('#fleet-ranking')).to_contain_text('available, unassigned and legally reachable')
    action('ASSIGN','ASSIGNED');page.click('#mission-route');page.wait_for_function('() => selectedMission?.recommendation!=null');action('APPROVE','ASSIGNED');action('START','EN_ROUTE_TO_INCIDENT')
    def move_to_end():
     m=s.store.rows('missions')[0];end=m['recommendation']['geometry'][-1];point(end['edge'],end['coordinates'][-1]);page.click('#mission-position');return m

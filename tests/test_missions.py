@@ -172,3 +172,18 @@ def test_public_timeline_reports_only_recorded_states_and_no_private_data(setup)
     old=m.get(key);old['history']=[dict(action='REPORTED',at=old['updated_at'])]
     with m.transaction():m.save('missions',old)
     assert m.public_timeline(key)['partial'] and m.public_timeline(key)['events']==[]
+
+
+def test_resource_cards_use_actual_position_distance_and_provenance(setup):
+    s,m,key,path,_=setup
+    act(m,key,'VERIFY')
+    rows=m.rank(key,path[10])
+    assert {r['id'] for r in rows}=={'TEST-1','TEST-2'}
+    for row in rows:
+        fleet=s.store.get('fleet',row['id'])
+        route=s.graph.route(fleet['position'],s.graph.snap(s.store.get('incidents',m.get(key)['incident_id'])['coordinates'],path[10]),{})
+        assert row['coordinates']==fleet['position']['coordinates']
+        assert row['source']==fleet['source']=='MANUAL_TEST'
+        assert row['distance_m']==pytest.approx(sum(c['distance_m'] for c in route['components']))
+        assert row['eta_provenance']['field_validated'] is False
+    assert m.get(key)['state']=='VERIFIED'  # Ranking is not assignment.

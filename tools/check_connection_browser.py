@@ -56,26 +56,26 @@ def main():
               finally{fetch=original;}
             }""")
             crew.click('#connection-retry');expect(crew.locator('#mission-state')).to_have_text('ASSIGNED')
-            # Server commits VERIFY, then browser loses the response. No automatic retry.
-            report=incident('ROAD_HAZARD');op=page_for('control',operator);op.select_option('#mission-choice',report)
-            op.click('#mission-refresh');expect(op.locator('#mission-state')).to_have_text('REPORTED')
+            # Server commits ASSIGN, then browser loses the response. No automatic retry.
+            report=incident('ROAD_HAZARD');missions.action(report,dict(action='VERIFY'));missions.fleet(dict(id='TEST-UNCERTAIN',available=True,edge=path[0],coordinates=point));op=page_for('control',operator);op.select_option('#mission-choice',report);op.fill('#fleet-id','TEST-UNCERTAIN');op.fill('#mission-incident-edge',path[10])
+            op.click('#mission-refresh');expect(op.locator('#mission-state')).to_have_text('VERIFIED')
             dropped=[]
             def drop_response(route):
                 response=route.fetch();assert response.status==200;dropped.append(1);route.abort()
             op.route('**/api/live/mission-action',drop_response)
-            op.locator('[data-mission=VERIFY]').click()
+            op.locator('[data-mission=ASSIGN]').click()
             expect(op.locator('#connection-message')).to_contain_text('Action outcome unknown')
-            assert missions.get(report)['state']=='VERIFIED' and len(dropped)==1
+            assert missions.get(report)['state']=='ASSIGNED' and len(dropped)==1
             op.unroute('**/api/live/mission-action',drop_response);op.click('#connection-retry')
             expect(op.locator('#role')).to_contain_text('OPERATOR')
-            op.select_option('#mission-choice',report);op.click('#mission-refresh');expect(op.locator('#mission-state')).to_have_text('VERIFIED')
+            op.select_option('#mission-choice',report);op.click('#mission-refresh');expect(op.locator('#mission-state')).to_have_text('ASSIGNED')
             assert len(dropped)==1
             expect(op.locator('#connection-message')).to_contain_text('Review the uncertain action')
             # Refreshed state alone is insufficient: both wrapper and actual control block.
             writes=[];op.on('request',lambda r:writes.append(r.url) if r.method=='POST' else None)
-            assert op.evaluate("""async()=>{try{await api('mission-action',{id:selectedMission.id,action:'ASSIGN',ambulance_id:'TEST-RECOVERY'});return false;}catch(e){return e.message.includes('explicitly acknowledge');}}""")
-            op.locator('[data-mission=ASSIGN]').click()
-            assert not writes and missions.get(report)['state']=='VERIFIED'
+            assert op.evaluate("""async()=>{try{await api('mission-action',{id:selectedMission.id,action:'CANCEL'});return false;}catch(e){return e.message.includes('explicitly acknowledge');}}""")
+            op.locator('[data-mission=CANCEL]').click()
+            assert not writes and missions.get(report)['state']=='ASSIGNED'
             op.click('#connection-reviewed');expect(op.locator('#connection-status')).to_be_hidden();assert len(dropped)==1
             assert op.evaluate('!uncertainWrite')
             # Direct map actions use the same unavailable/write-uncertainty guard.

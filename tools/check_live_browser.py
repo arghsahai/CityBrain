@@ -71,7 +71,7 @@ def main():
             page.goto(base+'/?fallback=1')
             expect(page.locator('#fallback')).to_be_visible()
             expect(page.locator('#traffic-source')).to_have_text('UNAVAILABLE')
-            page.click('#report-pin')
+            page.locator('.map-options > summary').click();page.click('#report-pin')
             destination = service.graph.point_at(end, .5)
             pick(page, destination)
             # Native pointer coordinates are pixel-quantized, unlike injected exact pins.
@@ -137,7 +137,7 @@ def main():
             for width in (800,390):
                 page.set_viewport_size({'width':width,'height':900})
                 assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'), width
-                expect(page.locator('#report-pin')).to_be_visible()
+                expect(page.locator('.map-options')).to_be_visible()
                 page.screenshot(path=str(args.output/f'layout-{width}.png'),full_page=True)
                 report['layouts'][str(width)]='NO_HORIZONTAL_OVERFLOW'
             page.click('#logout')
