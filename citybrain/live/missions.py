@@ -53,6 +53,56 @@ class Missions:
         if not row:raise LiveError('MISSION_NOT_FOUND')
         return row
 
+    def reference_error(self,m):
+        if m['state'] in TERMINAL:return None
+        if m.get('recovery'):return m['recovery']['reason']
+        if not self.store.get('incidents',m['incident_id']):return 'INCIDENT_RETAINED_DATA_UNAVAILABLE'
+        if m['ambulance_id']:
+            a=self.store.get('fleet',m['ambulance_id'])
+            if not a:return 'AMBULANCE_RETAINED_DATA_UNAVAILABLE'
+            if a.get('mission_id')!=m['id']:return 'ASSIGNMENT_RETAINED_DATA_MISMATCH'
+        return None
+
+    def require_references(self,m):
+        error=self.reference_error(m)
+        if error:raise LiveError(error)
+
+    def mark_reference_unavailable(self,m):
+        error=self.reference_error(m)
+        if not error:return False
+        if not m.get('recovery'):
+            m['recovery']=dict(reason=error,at=self.service.iso(),manual_recovery_required=True)
+            m['recommendation']=dict(id=secrets.token_hex(12),status='UNAVAILABLE',reason=error,geometry=[],route=[],components=[])
+            for consent in self.store.rows('gps'):
+                if consent['mission_id']==m['id']:
+                    consent['active']=False;self.save('gps',consent)
+            self.record(m,'RETAINED_DATA_RECOVERY_REQUIRED');m['history'][-1]['actor']='system';self.save('missions',m)
+        return True
+
+    def repair_orphan_assignments(self,ambulance_id=None):
+        # Caller holds the decision transaction. Never infer fresh availability.
+        from .transport import Transport
+        for a in self.store.rows('fleet'):
+            if ambulance_id is not None and a['id']!=ambulance_id:continue
+            key=a.get('mission_id')
+            if not key:continue
+            m=self.store.get('missions',key)
+            if m and m['state'] not in TERMINAL:continue
+            a.update(mission_id=None,available=False,recovery=dict(reason='ASSIGNMENT_RETAINED_DATA_UNAVAILABLE',at=self.service.iso(),manual_recovery_required=True))
+            self.save('fleet',a)  # Keep the old position timestamp/source truthful.
+            for consent in self.store.rows('gps'):
+                if consent['mission_id']==key:
+                    consent['active']=False;self.save('gps',consent)
+            if m and m['state']=='COMPLETED':Transport(self).complete(m)
+            else:Transport(self).cancel(dict(id=key),'system','RETAINED_ASSIGNMENT_UNAVAILABLE')
+
+    def operator_view(self):
+        with self.transaction():
+            self.repair_orphan_assignments();rows=[]
+            for m in self.store.rows('missions'):
+                self.reassess(m);rows.append(self.describe(m))
+            return dict(missions=rows,fleet=self.store.rows('fleet'),crew=[self.crew.public(r) for r in self.store.rows('crew')])
+
     def public(self,key):
         m=self.get(key)
         return dict(id=m['id'],state=m['state'],test=True,updated_at=m['updated_at'])
@@ -114,6 +164,7 @@ class Missions:
         with self.transaction():
             m=self.get(key)
             if crew_id is not None:self.crew.authorize(crew_id,m)
+            self.require_references(m)
             if m['state'] in TERMINAL or not m['ambulance_id']:raise LiveError('ACTIVE_ASSIGNMENT_REQUIRED')
             metadata=None
             if device:
@@ -138,6 +189,7 @@ class Missions:
         with self.transaction():
             m=self.get(key)
             if crew_id is not None:self.crew.authorize(crew_id,m)
+            self.require_references(m)
             if m['state'] not in {'ASSIGNED','HOSPITAL_CONFIRMED'}:raise LiveError('ROUTE_INITIATION_STATE_REQUIRED')
             second=m['state']=='HOSPITAL_CONFIRMED'
             if second:
@@ -158,6 +210,7 @@ class Missions:
         with self.transaction():
             m=self.get(key)
             if crew_id is not None:self.crew.authorize(crew_id,m)
+            if self.mark_reference_unavailable(m):return self.describe(m)
             if force and m['request'] and m['state'] not in TERMINAL:
                 e=self.engine(m);e.reassess('EXPLICIT_TEST_REASSESSMENT',force=True);self.collect(m,e);self.save('missions',m)
             self.reassess(m)
@@ -173,6 +226,7 @@ class Missions:
         with self.transaction():
             m=self.get(key)
             if crew_id is not None:self.crew.authorize(crew_id,m)
+            self.require_references(m)
             if m['state']!='ASSESSED':raise LiveError('ASSESSED_MISSION_REQUIRED')
             return self.hospital_candidates(m)
 
@@ -199,6 +253,7 @@ class Missions:
         return sorted(rows,key=lambda row:(row['eta_seconds'],row['id']))
 
     def reassess(self,m):
+        if self.mark_reference_unavailable(m):return
         if m['request'] and m['state'] not in TERMINAL:
             if m.get('hospital_id'):
                 from .transport import Transport
@@ -217,6 +272,7 @@ class Missions:
                 if action not in {'START','ARRIVE','ASSESS','CONFIRM_HOSPITAL','COMPLETE_NO_TRANSPORT','REQUEST_TRANSPORT','CANCEL_TRANSPORT','RESELECT_HOSPITAL'}:
                     raise LiveError('CREW_ACTION_FORBIDDEN')
             if state in TERMINAL:raise LiveError('MISSION_TERMINAL')
+            if action!='CANCEL':self.require_references(m)
             if action in {'START','ARRIVE'} and m['ambulance_id']:
                 a=self.store.get('fleet',m['ambulance_id'])
                 if a.get('source')=='DEVICE_GPS_TEST' and self.service.now()-a['device']['measured_epoch']>30:
@@ -291,7 +347,9 @@ class Missions:
                     if consent['mission_id']==key:
                         consent['active']=False;self.save('gps',consent)
             if m['state'] in TERMINAL and m['ambulance_id']:
-                a=self.store.get('fleet',m['ambulance_id']);a.update(mission_id=None,available=True);self.save('fleet',a)
+                a=self.store.get('fleet',m['ambulance_id'])
+                if a and a.get('mission_id')==key:
+                    a.update(mission_id=None,available=True);self.save('fleet',a)
             self.record(m,action)
             if crew_id is not None:m['history'][-1]['actor']=crew_id
             self.save('missions',m);return m

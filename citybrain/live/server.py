@@ -119,7 +119,7 @@ def make_server(service=None,credentials=None,port=8784):
                 if path=='/api/live/missions':
                     if role=='crew':return self.reply(missions.crew.view(self.crew['id']))
                     if role!='operator':return self.reply(dict(error='OPERATOR_AUTHORIZATION_REQUIRED'),403)
-                    return self.reply(dict(missions=[missions.refresh(m['id']) for m in service.store.rows('missions')],fleet=service.store.rows('fleet'),crew=[missions.crew.public(r) for r in service.store.rows('crew')]))
+                    return self.reply(missions.operator_view())
                 if path=='/api/live/transport-requests':
                     if role!='hospital':return self.reply(dict(error='FACILITY_AUTHORIZATION_REQUIRED'),403)
                     from .transport import Transport

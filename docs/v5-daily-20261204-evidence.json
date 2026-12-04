@@ -141,5 +141,54 @@
     "page_errors": [],
     "external_requests": 0,
     "provider_requests": 0
-  }
+  },
+  "published_location": "3b0d891f073d268f5618f132f45e13e7b2bf6a64",
+  "retained_full": {
+    "passed": 594,
+    "failed": 1,
+    "seconds": 90.32
+  },
+  "retained_focused": {
+    "passed": 36,
+    "seconds": 11.55
+  },
+  "retained_reproductions_before_fix": 5,
+  "retained_browser": {
+    "missing_incident_blocks_navigation": true,
+    "sharing_stopped": true,
+    "healthy_queue_remains_usable": true,
+    "explicit_operator_cancellation": true,
+    "orphan_resource_stays_unavailable": true,
+    "old_position_timestamp_preserved": true,
+    "fresh_manual_update_required": true,
+    "arrival_not_inferred": true,
+    "widths": [
+      800,
+      390
+    ],
+    "page_errors": [],
+    "external_requests": 0,
+    "provider_requests": 0
+  },
+  "roles_after_retained": {
+    "scoped_crew": true,
+    "separate_operator_approval": true,
+    "fleet_participation": true,
+    "completed_both_legs": true,
+    "browser_emulated_device_fix": true,
+    "explicit_gps_stop": true,
+    "four_workspaces": true,
+    "citizen_automatic_status": true,
+    "facility_mission_acceptance": true,
+    "stale_state_response_rejected": true,
+    "revoked_session_cleared": true,
+    "widths": [
+      800,
+      390
+    ],
+    "page_errors": [],
+    "external_requests": 0,
+    "provider_requests": 0
+  },
+  "legacy_scripts_passed": 10
 }

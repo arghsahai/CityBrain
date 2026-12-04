@@ -80,14 +80,20 @@ class CrewAccess:
     def view(self, key):
         with self.missions.transaction():
             row = self.active(key)
+            self.missions.repair_orphan_assignments(row['ambulance_id'])
             ambulance = self.store.get('fleet', row['ambulance_id'])
+            if not ambulance:
+                consent=self.store.get('gps',key)
+                if consent and consent.get('active'):
+                    consent['active']=False;self.missions.save('gps',consent)
             missions = []
             if ambulance and ambulance.get('mission_id'):
                 mission = self.missions.get(ambulance['mission_id'])
                 self.authorize(key, mission)
                 self.missions.reassess(mission)
                 missions.append(self.mission_view(self.missions.describe(mission)))
-            return dict(missions=missions, fleet=[ambulance] if ambulance else [], crew=self.public(row))
+            return dict(missions=missions, fleet=[ambulance] if ambulance else [], crew=self.public(row),
+                        recovery=ambulance.get('recovery') if ambulance else dict(reason='AMBULANCE_RETAINED_DATA_UNAVAILABLE'))
 
     @staticmethod
     def mission_view(mission):
