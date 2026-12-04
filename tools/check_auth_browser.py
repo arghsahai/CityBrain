@@ -57,13 +57,13 @@ def main():
                   fetch=async(...args)=>{if(first&&String(args[0]).endsWith('/missions')){first=false;
                     const response=await real(...args);window.responseHeld=true;await new Promise(resolve=>window.releaseResponse=resolve);
                     return failure?new Response(JSON.stringify({error:'OLD_SESSION_REJECTED'}),{status:401}):response;}return real(...args);};
-                  window.oldFinished=false;window.oldRead=act(async()=>{await api('missions');window.oldApplied=true;}).finally(()=>window.oldFinished=true);
+                  window.oldFinished=false;window.oldRead=missionWrite(async()=>{await api('missions');window.oldApplied=true;}).finally(()=>window.oldFinished=true);
                 }""",failure)
                 page.wait_for_function('()=>window.responseHeld===true');page.click('#logout');submit(page,operator)
-                expect(page.locator('#role')).to_contain_text('OPERATOR');page.evaluate('()=>releaseResponse()')
+                expect(page.locator('#role')).to_contain_text('OPERATOR');assert page.evaluate('!missionBusy');page.evaluate('()=>{window.replacementAction=missionWrite(()=>new Promise(resolve=>window.releaseReplacement=resolve));}');assert page.evaluate('missionBusy');page.evaluate('()=>releaseResponse()')
                 page.wait_for_function('()=>window.oldFinished===true')
-                assert page.evaluate("role==='operator'&&token!==''&&!window.oldApplied")
-                expect(page.locator('#notice')).not_to_contain_text('OLD_SESSION')
+                assert page.evaluate("role==='operator'&&token!==''&&!window.oldApplied&&missionBusy")
+                expect(page.locator('#notice')).not_to_contain_text('OLD_SESSION');page.evaluate('()=>releaseReplacement()');page.wait_for_function('()=>!missionBusy')
             # Receipt field and timeline must not survive page lifecycle restoration.
             page=page_for('citizen');page.fill('#citizen-id','PRIVATE-TEST-RECEIPT')
             page.evaluate("()=>{document.getElementById('citizen-state').textContent='PRIVATE';dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true}));}")
@@ -90,7 +90,7 @@ def main():
             page.locator('.skip-link').focus();page.screenshot(path=str(args.output/'keyboard-skip-390.png'))
             assert not errors,errors;assert not external,external
             result=dict(late_success_after_logout_ignored=True,replaced_role_not_overwritten=True,late_failure_does_not_clear_new_login=True,
-                same_credential_relogin_ignores_old_response=True,all_api_same_token_aba_success_and_failure_discarded=True,receipt_bfcache_fields_cleared=True,keyboard_form_submission=True,invalid_login_focus_and_clear=True,
+                same_credential_relogin_ignores_old_response=True,all_api_same_token_aba_success_and_failure_discarded=True,replacement_action_lock_not_changed_by_old_completion=True,receipt_bfcache_fields_cleared=True,keyboard_form_submission=True,invalid_login_focus_and_clear=True,
                 skip_map_to_actions_keyboard=True,startup_map_guard_and_keyboard_retry=True,width=390,page_errors=errors,external_requests=0,provider_requests=0)
             (args.output/'result.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps(result,indent=2));browser.close()
     finally:server.shutdown();server.server_close();thread.join();service.store.close()

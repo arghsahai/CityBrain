@@ -1,5 +1,5 @@
 'use strict';
-let missionRows=[], selectedMission=null,missionBusy=false,missionRequest=0;
+let missionRows=[], selectedMission=null,missionBusy=false,missionRequest=0,missionOperation=0;
 async function missionRefresh(){
  if(!['operator','crew'].includes(role))return;
  const requestToken=token,requestNumber=++missionRequest;const data=await api('missions');if(requestNumber!==missionRequest||token!==requestToken||!['operator','crew'].includes(role))return;missionRows=data.missions;
@@ -51,7 +51,7 @@ document.getElementById('mission-route').onclick=()=>missionWrite(async()=>{awai
 document.getElementById('mission-rank').onclick=()=>missionWrite(async()=>{const rows=await api('mission-rank',{id:selectedMission?.id,incident_edge:document.getElementById('mission-incident-edge').value||undefined});document.getElementById('fleet-ranking').textContent=JSON.stringify(rows,null,2);});
 
 
-function clearMissionView(){missionRequest++;void stopGPS();if(window.speechSynthesis)window.speechSynthesis.cancel();document.getElementById("driver-steps").replaceChildren();document.getElementById("hospital-candidates").replaceChildren();document.getElementById('transport-status').textContent='';document.getElementById('mission-recovery').textContent='';missionRows=[];selectedMission=null;document.getElementById("mission-panel").hidden=true;document.getElementById("crew-admin").hidden=true;clearIssuedCredential();document.getElementById("crew-list").textContent="";document.getElementById("mission-detail").textContent="";document.getElementById("fleet-ranking").textContent="";}
+function clearMissionView(){missionRequest++;missionOperation++;missionBusy=false;void stopGPS();if(window.speechSynthesis)window.speechSynthesis.cancel();document.getElementById("driver-steps").replaceChildren();document.getElementById("hospital-candidates").replaceChildren();document.getElementById('transport-status').textContent='';document.getElementById('mission-recovery').textContent='';missionRows=[];selectedMission=null;document.getElementById("mission-panel").hidden=true;document.getElementById("crew-admin").hidden=true;clearIssuedCredential();document.getElementById("crew-list").textContent="";document.getElementById("mission-detail").textContent="";document.getElementById("fleet-ranking").textContent="";}
 
 document.getElementById('hospital-rank').onclick=()=>missionWrite(async()=>{
  const requestToken=token,key=selectedMission?.id;
@@ -129,6 +129,6 @@ window.addEventListener('pagehide',()=>{void stopGPS();});
 
 async function missionWrite(action){
  if(missionBusy)return;
- missionBusy=true;renderDriverGuidance();
- try{await act(action);}finally{missionBusy=false;renderDriverGuidance();}
+ const operation=++missionOperation,generation=authGeneration;missionBusy=true;renderDriverGuidance();
+ try{await act(action);}finally{if(generation===authGeneration&&operation===missionOperation){missionBusy=false;renderDriverGuidance();}}
 }

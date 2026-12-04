@@ -171,7 +171,7 @@ function render(){
   draw();if(typeof renderWorkspace==='function')renderWorkspace();
 }
 async function refresh(){
- const requestToken=token,requestNumber=++stateRequest;refreshing++;
+ const requestToken=token,requestNumber=++stateRequest,generation=authGeneration;refreshing++;
  try{
   const geography=!geo?await api('geography'):null;
   if(requestNumber!==stateRequest||requestToken!==token)return;
@@ -187,10 +187,10 @@ async function refresh(){
   if(uncertainWrite)uncertainRefreshed=true;
   showConnection(uncertainWrite?'Connection restored. Current state refreshed. Review the uncertain action before repeating it.':recovered?'Connection restored. Current state refreshed; location sharing remains off until explicitly started.':'',false);
  }catch(error){if(requestNumber===stateRequest&&requestToken===token){connectionFailed(error);say(error.message);}}
- finally{refreshing--;}
+ finally{if(generation===authGeneration)refreshing--;}
 }
 
-function clearPrivateState(){authGeneration++;stateRequest++;cancelLocationSelection();if(typeof resetReceipt==='function')resetReceipt();if(typeof clearTransportInbox==='function')clearTransportInbox();if(typeof clearMissionView==='function')clearMissionView();role=null;facility=null;crewSession=null;pendingDirection=null;incidentEdges.clear();$('direction-box').hidden=true;if(state){state={...state,signal_demo:null,hospitals:state.hospitals.map(h=>({...h,status:null,availability:'UNKNOWN',freshness:'UNKNOWN'})),incidents:[],ambulance:null,recommendation:null,history:[]};render();}}
+function clearPrivateState(){authGeneration++;stateRequest++;refreshing=0;cancelLocationSelection();if(typeof resetReceipt==='function')resetReceipt();if(typeof clearTransportInbox==='function')clearTransportInbox();if(typeof clearMissionView==='function')clearMissionView();role=null;facility=null;crewSession=null;pendingDirection=null;incidentEdges.clear();$('direction-box').hidden=true;if(state){state={...state,signal_demo:null,hospitals:state.hospitals.map(h=>({...h,status:null,availability:'UNKNOWN',freshness:'UNKNOWN'})),incidents:[],ambulance:null,recommendation:null,history:[]};render();}}
 const conflictErrors=new Set(['INCIDENT_RETAINED_DATA_UNAVAILABLE','AMBULANCE_RETAINED_DATA_UNAVAILABLE','ASSIGNMENT_RETAINED_DATA_MISMATCH','AMBULANCE_UNAVAILABLE_OR_UNREACHABLE','INVALID_MISSION_TRANSITION','INVALID_RECOMMENDATION_TRANSITION','RECOMMENDATION_CHANGED_REVIEW_AGAIN','MISSION_TERMINAL','TRANSPORT_REQUEST_NOT_PENDING','ACCEPTED_FACILITY_NO_LONGER_SUITABLE','FRESH_CAPACITY_AND_CAPABILITIES_REQUIRED','MISSION_HOSPITAL_ACCEPTANCE_REQUIRED']);
 async function act(action){
  const generation=authGeneration;
