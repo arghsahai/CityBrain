@@ -104,3 +104,6 @@ function renderTransportSummary(rows){
 }
 
 window.addEventListener('resize',()=>{if(geo)draw();});
+
+// Offline cache contains only the explicitly public disconnected shell.
+if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('/sw.js').catch(()=>say('Offline shell unavailable. Keep this TEST tab online; no reports will be queued.'));
