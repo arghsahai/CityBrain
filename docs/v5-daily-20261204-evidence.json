@@ -77,5 +77,69 @@
     "sumo": "Eclipse SUMO sumo 1.27.1",
     "git": "git version 2.56.1",
     "chromium": "Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)"
+  },
+  "published_receipt": "bc9854c7c79873111ad868bb3a4638b0c9cfdeff",
+  "location_full": {
+    "passed": 586,
+    "failed": 1,
+    "seconds": 89.2
+  },
+  "location_browser": {
+    "actual_permission_denial": true,
+    "manual_pin_and_edits_cancel_old_callbacks": true,
+    "replacement_ignores_old_fix": true,
+    "invalid_stale_and_outside_fixes_rejected": true,
+    "selection_deadline_seconds": 12,
+    "late_timeout_and_logout_results_ignored": true,
+    "coordinate_edits_clear_confirmation": true,
+    "keyboard_cancel": true,
+    "reload_never_requests_location": true,
+    "fixes_are_emulated": true,
+    "report_post_requests": 0,
+    "widths": [
+      390,
+      800
+    ],
+    "page_errors": [],
+    "external_requests": 0,
+    "provider_requests": 0
+  },
+  "roles_after_location": {
+    "scoped_crew": true,
+    "separate_operator_approval": true,
+    "fleet_participation": true,
+    "completed_both_legs": true,
+    "browser_emulated_device_fix": true,
+    "explicit_gps_stop": true,
+    "four_workspaces": true,
+    "citizen_automatic_status": true,
+    "facility_mission_acceptance": true,
+    "stale_state_response_rejected": true,
+    "revoked_session_cleared": true,
+    "widths": [
+      800,
+      390
+    ],
+    "page_errors": [],
+    "external_requests": 0,
+    "provider_requests": 0
+  },
+  "receipt_after_location": {
+    "late_success_and_aba_ignored": true,
+    "late_failure_ignored": true,
+    "forget_cancels_pending_read": true,
+    "timeout_seconds": 8,
+    "retry_after_timeout_and_outage": true,
+    "public_reads_omit_authorization": true,
+    "logout_forgets_receipt": true,
+    "keyboard_receipt_check": true,
+    "report_post_requests": 0,
+    "widths": [
+      390,
+      800
+    ],
+    "page_errors": [],
+    "external_requests": 0,
+    "provider_requests": 0
   }
 }

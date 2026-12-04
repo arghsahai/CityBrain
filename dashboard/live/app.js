@@ -41,7 +41,7 @@ $('connection-retry').onclick=()=>{void refresh();};
 $('connection-reviewed').onclick=()=>{uncertainWrite=false;showConnection('',false);};
 
 function pointInput(){return [Number($('longitude').value),Number($('latitude').value)];}
-function setPin(point){pin=point;$('longitude').value=point[0].toFixed(7);$('latitude').value=point[1].toFixed(7);$('confirm').checked=false;draw();}
+function setPin(point){cancelLocationSelection();pin=point;$('longitude').value=point[0].toFixed(7);$('latitude').value=point[1].toFixed(7);$('confirm').checked=false;draw();}
 async function directed(action){
   try{await action();pendingDirection=null;$('direction-box').hidden=true;await refresh();}
   catch(e){if(e.message==='AMBIGUOUS_DIRECTION_SELECT_EDGE'){
@@ -156,7 +156,7 @@ async function refresh(){
  try{
   const geography=!geo?await api('geography'):null;
   if(requestNumber!==stateRequest||requestToken!==token)return;
-  if(geography){geo=geography;initializeMap();for(const id of ['pilot','city','tiles','flat','report-pin','ambulance-pin'])$(id).disabled=false;}
+  if(geography){geo=geography;initializeMap();for(const id of ['pilot','city','tiles','flat','report-pin','ambulance-pin','location'])$(id).disabled=false;}
   const session=reconnectPending&&requestToken?await api('session'):null;
   const next=await api('state');if(requestNumber!==stateRequest||requestToken!==token)return;
   const recovered=connectionUnavailable;
@@ -170,7 +170,7 @@ async function refresh(){
  finally{refreshing--;}
 }
 
-function clearPrivateState(){authGeneration++;stateRequest++;if(typeof resetReceipt==='function')resetReceipt();if(typeof clearTransportInbox==='function')clearTransportInbox();if(typeof clearMissionView==='function')clearMissionView();role=null;facility=null;crewSession=null;pendingDirection=null;incidentEdges.clear();$('direction-box').hidden=true;if(state){state={...state,signal_demo:null,hospitals:state.hospitals.map(h=>({...h,status:null,availability:'UNKNOWN',freshness:'UNKNOWN'})),incidents:[],ambulance:null,recommendation:null,history:[]};render();}}
+function clearPrivateState(){authGeneration++;stateRequest++;cancelLocationSelection();if(typeof resetReceipt==='function')resetReceipt();if(typeof clearTransportInbox==='function')clearTransportInbox();if(typeof clearMissionView==='function')clearMissionView();role=null;facility=null;crewSession=null;pendingDirection=null;incidentEdges.clear();$('direction-box').hidden=true;if(state){state={...state,signal_demo:null,hospitals:state.hospitals.map(h=>({...h,status:null,availability:'UNKNOWN',freshness:'UNKNOWN'})),incidents:[],ambulance:null,recommendation:null,history:[]};render();}}
 const conflictErrors=new Set(['AMBULANCE_UNAVAILABLE_OR_UNREACHABLE','INVALID_MISSION_TRANSITION','INVALID_RECOMMENDATION_TRANSITION','RECOMMENDATION_CHANGED_REVIEW_AGAIN','MISSION_TERMINAL','TRANSPORT_REQUEST_NOT_PENDING','ACCEPTED_FACILITY_NO_LONGER_SUITABLE','FRESH_CAPACITY_AND_CAPABILITIES_REQUIRED','MISSION_HOSPITAL_ACCEPTANCE_REQUIRED']);
 async function act(action){
  try{await action();await refresh();}
@@ -185,7 +185,7 @@ async function act(action){
   }else say(error.message);
  }
 }
-$('report-form').onsubmit=e=>{e.preventDefault();act(async()=>{const r=await api('incidents',{test:true,confirmed:$('confirm').checked,coordinates:pointInput(),type:$('incident-type').value,description:$('description').value});if(r.mission_id)setCitizenReceipt(r.mission_id);say('TEST report '+r.id+' submitted: '+r.status+'. No emergency service contacted.');$('confirm').checked=false;$('description').value='';});};
+$('report-form').onsubmit=e=>{e.preventDefault();act(async()=>{cancelLocationSelection();const r=await api('incidents',{test:true,confirmed:$('confirm').checked,coordinates:pointInput(),type:$('incident-type').value,description:$('description').value});if(r.mission_id)setCitizenReceipt(r.mission_id);say('TEST report '+r.id+' submitted: '+r.status+'. No emergency service contacted.');$('confirm').checked=false;$('description').value='';});};
 $('login-form').onsubmit=async event=>{
  event.preventDefault();const credential=$('token').value;$('token').value='';
  token='';reconnectPending=false;uncertainWrite=false;clearPrivateState();if(typeof resetReceipt==='function')resetReceipt(true);
@@ -210,13 +210,43 @@ $('logout').onclick=()=>{
  void refresh();say('Signed out. Token cleared from tab memory.');$('token').focus();
 };
 
-$('report-pin').onclick=()=>{pinMode='report';say('Click the map to select a test incident location.');$('report').scrollIntoView({block:'nearest'});};
-$('ambulance-pin').onclick=()=>{pinMode='ambulance';say('Click a pilot road for the USER_SELECTED test ambulance. Operator sign-in required.');};
+$('report-pin').onclick=()=>{cancelLocationSelection();pinMode='report';say('Click the map to select a test incident location.');$('report').scrollIntoView({block:'nearest'});};
+$('ambulance-pin').onclick=()=>{cancelLocationSelection();pinMode='ambulance';say('Click a pilot road for the USER_SELECTED test ambulance. Operator sign-in required.');};
 $('position-from-pin').onclick=()=>directed(edge=>place(pointInput(),edge));
 $('direction-confirm').onclick=()=>{if(pendingDirection){const action=pendingDirection,edge=$('direction-choice').value;directed(()=>action(edge));}};
 $('recommend').onclick=()=>{const id=$('incident-choice').value;directed(async edge=>{if(edge)incidentEdges.set(id,edge);const r=await api('recommend',{leg:$('leg').value,incident_id:id,incident_edge:incidentEdges.get(id),incident_arrival_confirmed:$('at-incident').checked,require_icu:$('require-icu').checked,require_trauma:$('require-trauma').checked});say(r.status+' · '+r.eta_label);});};
 for(const b of document.querySelectorAll('[data-state]'))b.onclick=()=>act(()=>api('transition',{status:b.dataset.state,recommendation_id:state?.recommendation?.id}));
-$('location').onclick=()=>{if(!navigator.geolocation)return say('Geolocation unavailable. Place a pin manually.');navigator.geolocation.getCurrentPosition(p=>{pinMode='report';setPin([p.coords.longitude,p.coords.latitude]);say('Device location selected once, accuracy ±'+Math.round(p.coords.accuracy)+' m. Not submitted until you confirm.');},()=>say('Location unavailable or denied. Place a pin manually.'),{enableHighAccuracy:true,timeout:10000,maximumAge:0});};
+let locationSelection=null,locationSelectionGeneration=0;
+function cancelLocationSelection(message=''){
+ locationSelectionGeneration++;if(locationSelection)clearTimeout(locationSelection.timer);locationSelection=null;
+ $('location').disabled=!geo;$('location-cancel').hidden=true;$('location-status').textContent=message;
+}
+function currentLocationSelection(request){
+ return locationSelection===request&&locationSelectionGeneration===request.generation&&authGeneration===request.auth&&pinMode===request.mode&&request.coordinates===JSON.stringify([$('longitude').value,$('latitude').value]);
+}
+$('location').onclick=()=>{
+ cancelLocationSelection();
+ if(!geo||!window.isSecureContext||!navigator.geolocation){cancelLocationSelection('Location selection unavailable. Enter manual TEST coordinates.');return;}
+ pinMode='report';$('confirm').checked=false;
+ const request={generation:locationSelectionGeneration,auth:authGeneration,mode:pinMode,coordinates:JSON.stringify([$('longitude').value,$('latitude').value])};locationSelection=request;
+ $('location').disabled=true;$('location-cancel').hidden=false;$('location-status').textContent='Waiting for permission and one device location. Nothing is submitted.';
+ request.timer=setTimeout(()=>{if(locationSelection===request)cancelLocationSelection(currentLocationSelection(request)?'Location selection timed out. Enter manual TEST coordinates or explicitly try again.':'');},12000);
+ const stale=()=>{if(currentLocationSelection(request))return false;if(locationSelection===request)cancelLocationSelection();return true;};
+ try{navigator.geolocation.getCurrentPosition(position=>{
+  if(stale())return;
+  const c=position?.coords,point=[c?.longitude,c?.latitude],age=Date.now()-position?.timestamp;
+  if(!point.every(Number.isFinite)||!Number.isFinite(c?.accuracy)||c.accuracy<0||!Number.isFinite(age)||age< -5000||age>30000){cancelLocationSelection('Device location invalid or stale. Enter manual TEST coordinates.');return;}
+  if(point[0]<geo.bounds[0]||point[0]>geo.bounds[2]||point[1]<geo.bounds[1]||point[1]>geo.bounds[3]){cancelLocationSelection('Device location outside the routing pilot. Select a manual TEST point inside the dashed boundary.');return;}
+  cancelLocationSelection();setPin(point);
+  const message='Device location selected once, reported accuracy ±'+Math.round(c.accuracy)+' m. Review and confirm before submitting.';
+  $('location-status').textContent=message;say(message);
+ },error=>{if(stale())return;cancelLocationSelection(error?.code===1?'Location permission denied. Enter manual TEST coordinates or change browser permission and explicitly try again.':'Location unavailable. Enter manual TEST coordinates.');},{enableHighAccuracy:true,timeout:10000,maximumAge:0});}
+ catch(error){if(!stale())cancelLocationSelection('Location unavailable. Enter manual TEST coordinates.');}
+};
+$('location-cancel').onclick=()=>{cancelLocationSelection('Location selection cancelled. Late results will be ignored.');$('location').focus();};
+for(const id of ['longitude','latitude'])$(id).addEventListener('input',()=>{cancelLocationSelection();$('confirm').checked=false;});
+window.addEventListener('pagehide',()=>cancelLocationSelection());
+
 $('hospital-form').onsubmit=e=>{e.preventDefault();act(async()=>{const value=id=>$(id).value===''?null:$(id).value==='true';await api('hospital',{hospital_id:facility,accepting:value('accepting'),trauma:value('trauma'),icu:value('icu'),beds:$('beds').value===''?null:Number($('beds').value),notes:$('hospital-notes').value,capabilities:[...($('facility-oxygen').checked?['OXYGEN']:[]),...($('facility-isolation').checked?['ISOLATION']:[])]});if(typeof hospitalFormSaved==='function')hospitalFormSaved();say('Saved STAFF_REPORTED availability; expires after 15 minutes.');});};
 $('traffic-test').onclick=()=>act(async()=>{await api('traffic-test',{edge:$('test-edge').value,condition:$('test-condition').value});say('Applied SYNTHETIC_TEST condition. No provider request.');});
 $('fallback').onclick=e=>{
