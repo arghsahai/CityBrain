@@ -37,16 +37,28 @@ def main():
             expect(page.locator('#signal-demo-junctions')).to_contain_text('RESTORED')
             expect(page.locator('#signal-demo-junctions')).to_contain_text('program 0')
             expect(page.locator('#signal-demo-metrics')).to_contain_text('background mean time loss')
+            expect(page.locator('#signal-playback')).to_be_visible()
+            page.locator('#signal-playback-time').fill('15');expect(page.locator('#signal-playback-status')).to_contain_text('saved t=15')
+            expect(page.locator('#signal-playback-states')).to_contain_text('SIMULATED_PRIORITY_ACTIVE')
+            page.evaluate('()=>refresh()');expect(page.locator('#signal-playback-time')).to_have_value('15')
+            page.select_option('#signal-playback-arm','normal');page.locator('#signal-playback-time').fill('15');expect(page.locator('#signal-playback-states')).not_to_contain_text('SIMULATED_PRIORITY_ACTIVE')
+            page.select_option('#signal-playback-arm','priority');page.locator('#signal-playback-time').fill('15')
+            page.click('#signal-playback-toggle');expect(page.locator('#signal-playback-toggle')).to_contain_text('Pause');page.click('#signal-playback-toggle')
             page.locator('#signal-demo-panel summary').click()
             expect(page.locator('#signal-demo-events')).to_contain_text('SIMULATED_PRIORITY_ACTIVE')
-            for width in (800,390):
+            for width in (390,430,800,1440):
                 page.set_viewport_size(dict(width=width,height=1000));assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
-                page.locator('#signal-demo-panel').screenshot(path=str(args.output/f'signal-demo-{width}.png'))
+                for theme in ('light','dark'):
+                    page.evaluate('(theme)=>document.documentElement.dataset.theme=theme',theme)
+                    page.evaluate("()=>{const section=document.getElementById('signal-playback'),aside=document.querySelector('aside');if(innerWidth>800){scrollTo(0,0);aside.scrollTop+=section.getBoundingClientRect().top-aside.getBoundingClientRect().top;}else scrollTo(0,section.getBoundingClientRect().top+scrollY-12);}")
+                    contrast=page.evaluate("""()=>['theme-toggle','map-zoom-in','signal-playback-toggle'].map(id=>{const style=getComputedStyle(document.getElementById(id)),lum=color=>{const c=color.match(/[\d.]+/g).slice(0,3).map(n=>Number(n)/255).map(n=>n<=.04045?n/12.92:((n+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2];},a=lum(style.color),b=lum(style.backgroundColor);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);})""")
+                    assert min(contrast)>=4.5,(width,theme,contrast)
+                    page.screenshot(path=str(args.output/f'signal-motion-{width}-{theme}.png'),animations='disabled')
             page.click('#logout');expect(page.locator('#signal-demo-panel')).to_be_hidden()
-            expect(page.locator('#signal-demo-events')).to_have_text('')
+            expect(page.locator('#signal-demo-events')).to_have_text('');expect(page.locator('#signal-playback')).to_be_hidden();assert page.evaluate('replayTimer===null&&replayData===null')
             assert not errors,errors;assert not external,external
             result=dict(source='REAL_SUMO_RECORDING_DISPLAYED_AS_DECLARED_LOCAL_REPLAY',restoration_readback_displayed=True,
-                no_browser_actuation=True,logout_clears_recording=True,widths=[800,390],page_errors=errors,external_requests=external,provider_requests=0)
+                actual_position_and_signal_playback=True,normal_priority_selectable=True,poll_keeps_scrubber=True,pause_and_logout_cleanup=True,no_browser_actuation=True,logout_clears_recording=True,widths=[390,430,800,1440],themes=['light','dark'],page_errors=errors,external_requests=external,provider_requests=0)
             (args.output/'result.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps(result,indent=2));browser.close()
     finally:server.shutdown();server.server_close();thread.join();service.store.close()
 

@@ -82,7 +82,7 @@ def run_arm(directory,network,contract,routes,priority=False,seed=17,route_chang
     advisory=SignalAgent().recommend(ROUTE,{'roads':{edge:dict(to=edge.split('_')[-1]) for edge in ROUTE}})
     advised={r.target for r in advisory.recommendations if r.action=='REQUEST_SIGNAL_PRIORITY'}
     metric={key:dict(approach_time=None,passage_time=None,stopped_seconds=0) for key in JUNCTIONS};tracking={}
-    teleports=set();arrived=set();terminal=None;route_changed=False
+    teleports=set();arrived=set();terminal=None;route_changed=False;playback=[]
     try:
         traci.start(['sumo','-n',str(network),'-r',str(routes),'--seed',str(seed),'--step-length','1',
             '--no-step-log','true','--duration-log.disable','true','--tripinfo-output',str(directory/'tripinfo.xml')],label=label,doSwitch=False)
@@ -95,6 +95,8 @@ def run_arm(directory,network,contract,routes,priority=False,seed=17,route_chang
                 if route_change and now==12 and AMBULANCE in connection.vehicle.getIDList():
                     check(connection.vehicle.getRoadID(AMBULANCE)=='W_J1','Route-change scenario moved beyond reviewed approach')
                     connection.vehicle.setRoute(AMBULANCE,['W_J1','J1_N1'])
+                vehicle=connection.vehicle
+                pose=dict(coordinates=list(vehicle.getPosition(AMBULANCE)),speed_mps=vehicle.getSpeed(AMBULANCE)) if AMBULANCE in vehicle.getIDList() else None
                 for spec in contract['junctions']:
                     key=spec['id'];controller=controllers.get(key)
                     sampled=observation(connection,spec,tracking.get(key))
@@ -116,8 +118,9 @@ def run_arm(directory,network,contract,routes,priority=False,seed=17,route_chang
                             check(connection.vehicle.getRoadID(AMBULANCE)=='W_J1','Active-change injection left reviewed approach')
                             connection.vehicle.setRoute(AMBULANCE,['W_J1','J1_N1']);route_changed=True
                 frame=dict(schema=1,source='ACTUAL_ISOLATED_SUMO_TRACI',scope='ISOLATED_SUMO_ONLY',arm='priority' if priority else 'normal',
-                    network_sha256=contract['network_sha256'],simulation_time=now,
-                    junctions=[c.telemetry() for c in controllers.values()] if priority else [dict(junction=k,state='NORMAL',source='ISOLATED_SUMO_CONTROLLER',interventions=0,restoration_verified=False,events=[]) for k in sorted(JUNCTIONS)])
+                    network_sha256=contract['network_sha256'],simulation_time=now,ambulance=pose,
+                    junctions=[c.telemetry() for c in controllers.values()] if priority else [dict(junction=k,state='NORMAL',source='ISOLATED_SUMO_CONTROLLER',interventions=0,restoration_verified=False,events=[],readback=SimulationIO(connection,k).read()) for k in sorted(JUNCTIONS)])
+                playback.append(dict(time=now,ambulance=pose,junctions=[{key:row.get(key) for key in ('junction','state','readback')} for row in frame['junctions']]))
                 telemetry.write(json.dumps(frame,allow_nan=False)+'\n');telemetry.flush()
                 if failed:terminal='FAILED_SAFE';break
                 if step>0 and connection.simulation.getMinExpectedNumber()==0 and all(c.state in {'NORMAL','RESTORED'} for c in controllers.values()):
@@ -139,7 +142,7 @@ def run_arm(directory,network,contract,routes,priority=False,seed=17,route_chang
         restoration_success=not failed and all(c.snapshot is None or c.state=='RESTORED' and c.restore_verified for c in controllers.values()),
         background_expected=90,background_completed=len(background),
         background_mean_time_loss_seconds=sum(float(r['timeLoss']) for r in background)/len(background) if background else None,
-        controllers=[c.telemetry() for c in controllers.values()],agent_advisory=asdict(advisory),
+        frames=playback,controllers=[c.telemetry() for c in controllers.values()],agent_advisory=asdict(advisory),
         simulation_aborted_on_failure=failed,route_change_scenario=route_change,injected_readback_failure=inject_readback_failure,removed_vehicle_at=remove_vehicle_at,route_change_on_grant=route_change_on_grant,readback_failure_at=readback_failure_at)
     (directory/'result.json').write_text(json.dumps(result,indent=2,allow_nan=False)+'\n')
     return result
@@ -151,7 +154,10 @@ def matched_demo(directory,seed=17,pace=0):
     normal=run_arm(directory/'normal',network,contract,routes,seed=seed)
     priority=run_arm(directory/'priority',network,contract,routes,priority=True,seed=seed,pace=pace)
     valid=all(r['terminal']=='COMPLETED' and r['ambulance_arrived'] and not r['teleports'] and r['background_completed']==r['background_expected'] for r in (normal,priority)) and priority['restoration_success']
-    result=dict(schema=1,source='ACTUAL_ISOLATED_SUMO_TRACI',scope='ISOLATED_SUMO_ONLY',
+    import sumolib
+    net=sumolib.net.readNet(str(network))
+    geometry=dict(units='SIMULATION_METRES',bounds=list(net.getBoundary()),roads=[list(map(list,e.getShape())) for e in net.getEdges()],junctions=[dict(id=key,coordinates=list(net.getNode(key).getCoord())) for key in sorted(JUNCTIONS)])
+    result=dict(schema=1,geometry=geometry,source='ACTUAL_ISOLATED_SUMO_TRACI',scope='ISOLATED_SUMO_ONLY',
         network_sha256=contract['network_sha256'],demand_sha256=hashlib.sha256(routes.read_bytes()).hexdigest(),
         matched_seed=seed,valid_comparison=valid,normal=normal,priority=priority,
         travel_difference_seconds=(normal['ambulance_travel_seconds']-priority['ambulance_travel_seconds']) if valid else None,

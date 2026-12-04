@@ -22,8 +22,8 @@ def dependencies():
 
 class DemoSession(AbstractContextManager):
     """Own exactly one new directory, store and loopback server; no reusable secrets."""
-    def __init__(self,port=8784,parent=None):
-        self.port=port;self.parent=parent;self.directory=None;self.service=None;self.server=None
+    def __init__(self,port=8784,parent=None,recording=None):
+        self.port=port;self.parent=parent;self.recording=recording;self.directory=None;self.service=None;self.server=None
 
     def __enter__(self):
         errors=dependencies()
@@ -38,6 +38,10 @@ class DemoSession(AbstractContextManager):
             self.directory=Path(tempfile.mkdtemp(prefix='citybrain-v5-test-',dir=self.parent));self.directory.chmod(0o700)
             self.service=LiveService(store=Store(self.directory/'test.sqlite'))
             self.service.traffic=OfflineTraffic(self.service.graph,self.service.clock)
+            if self.recording is not None:
+                from .signal_demo import SignalDemoRecording
+                self.service.signal_demo=SignalDemoRecording(self.recording)
+                if not self.service.signal_demo.snapshot()['available']:raise ValueError('Signal recording unavailable or invalid')
             missions=Missions(self.service)
             path=next(iter(json.loads((PILOT/'network/metadata.json').read_text())['routes'].values()))
             for number,edge in enumerate((path[0],path[1]),1):
@@ -68,6 +72,7 @@ class DemoSession(AbstractContextManager):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port',type=int,default=8784,help='Loopback port; 0 chooses a free port')
+    parser.add_argument('--signal-demo-recording',type=Path,help='Optional read-only saved isolated SUMO comparison; never starts a simulator')
     parser.add_argument('--check',action='store_true',help='Check required Python dependencies without starting or creating state')
     args=parser.parse_args()
     if not 0<=args.port<=65535:parser.error('Port must be between 0 and 65535')
@@ -77,7 +82,7 @@ def main():
     def stop(_signum,_frame):raise KeyboardInterrupt
     signal.signal(signal.SIGTERM,stop)
     try:
-        with DemoSession(args.port) as demo:
+        with DemoSession(args.port,recording=args.signal_demo_recording) as demo:
             print('CityBrain V5 disposable TEST session. No real dispatch; genuine providers disabled.',flush=True)
             for role in ('control','citizen','crew','hospital'):print(f'{role}: http://127.0.0.1:{demo.server.server_port}/{role}',flush=True)
             print('Private access file (open in a private editor; do not print): '+str(demo.credentials_file),flush=True)
@@ -86,7 +91,7 @@ def main():
             demo.server.serve_forever(poll_interval=.2)
     except KeyboardInterrupt:print('TEST session stopped; disposable state removed.',flush=True)
     except (ValueError,OSError):
-        parser.error('Unable to initialize TEST session. Check dependencies, retained pilot assets, private temporary-directory permissions and whether the loopback port is in use. No provider requests were made.')
+        parser.error('Unable to initialize TEST session. Check dependencies, optional signal recording, retained pilot assets, private temporary-directory permissions and whether the loopback port is in use. No provider requests were made.')
 
 
 if __name__=='__main__':main()

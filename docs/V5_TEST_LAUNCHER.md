@@ -56,3 +56,21 @@ Open the printed `/control`, `/citizen`, `/crew`, `/hospital` loopback URLs in S
 ## PWA/offline behavior
 
 The application now supplies original 192/512 icons, a standalone manifest and a public-only offline shell. Browser installation depends on the platform; native macOS/iOS/Android installation has not been exercised here. Only offline.html, public CSS, manifest and icons enter the service-worker cache. Application HTML, API responses, credentials, private receipt keys and GPS coordinates never enter that cache. Offline navigation shows a dedicated disconnected screen with no report form, no submission success, no queue/retry and a requirement to reconnect/re-authenticate. The Linux Chromium regression actually disconnected the browser, verified the exact cache inventory, rejected a private API read and confirmed zero POST/replay requests and no browser local/session storage.
+
+
+## Optional actual SUMO saved-motion panel
+
+The launcher can load a pre-generated, bounded, read-only isolated recording without starting a simulator:
+
+```sh
+python -m citybrain.live.test_launcher --signal-demo-recording /path/to/comparison.json
+```
+
+To create a new authorized disposable synthetic recording separately, use the reviewed command (choose a new output outside the repository):
+
+```sh
+python -m citybrain.signal_priority --matched-demo --enable-simulated-priority --output /tmp/UNUSED-priority-demo
+python -m citybrain.live.test_launcher --signal-demo-recording /tmp/UNUSED-priority-demo/comparison.json
+```
+
+Only the explicit paired simulation flags authorize this owned synthetic SUMO fixture. Existing historical experiments are never regenerated. In control → SUMO replay, select normal/priority, scrub saved time and play/pause; the schematic uses actual recorded simulation-metres positions and signal states, never authenticated live traffic. The matched 70→51 second ambulance travel example has increased background mean time loss (~10.01→19.38 seconds). Source/metrics/restoration limitations remain visible. Missing or invalid recordings prevent this optional launcher configuration from starting; legacy valid recordings without frames show metrics only.

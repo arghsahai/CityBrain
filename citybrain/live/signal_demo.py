@@ -35,6 +35,58 @@ def readback(value):
     return dict(state=state,program=program,phase=count(value['phase']),next_switch=number(value['next_switch']))
 
 
+
+def coordinate(value):
+    if not isinstance(value,list) or len(value)!=2 or any(type(n) not in (int,float) or abs(n)>10000 or not math.isfinite(n) for n in value):raise ValueError('Invalid isolated position')
+    return value
+
+
+def replay_projection(record):
+    if 'geometry' not in record:
+        if any('frames' in record[name] for name in ('normal','priority')):raise ValueError('Frames require geometry')
+        return None
+    geometry=record['geometry'];bounds=geometry['bounds']
+    if geometry['units']!='SIMULATION_METRES' or not isinstance(bounds,list) or len(bounds)!=4:raise ValueError('Invalid simulation extent')
+    coordinate(bounds[:2]);coordinate(bounds[2:])
+    if not bounds[0]<bounds[2] or not bounds[1]<bounds[3]:raise ValueError('Invalid simulation extent')
+    def point(value):
+        value=coordinate(value)
+        if not bounds[0]<=value[0]<=bounds[2] or not bounds[1]<=value[1]<=bounds[3]:raise ValueError('Position outside synthetic network')
+        return value
+    roads=geometry['roads']
+    if not isinstance(roads,list) or not 1<=len(roads)<=64:raise ValueError('Invalid road limit')
+    roads=[[point(p) for p in road] for road in roads if isinstance(road,list) and 2<=len(road)<=128]
+    if len(roads)!=len(geometry['roads']):raise ValueError('Invalid road shape')
+    junctions=geometry['junctions']
+    if len(junctions)!=3 or {j['id'] for j in junctions}!={'J1','J2','J3'}:raise ValueError('Invalid replay junctions')
+    junctions=[dict(id=j['id'],coordinates=point(j['coordinates'])) for j in junctions]
+    arms={}
+    for name in ('normal','priority'):
+        frames=record[name]['frames']
+        if not isinstance(frames,list) or not 1<=len(frames)<=400:raise ValueError('Replay frame limit')
+        previous=-1;result=[]
+        for frame in frames:
+            at=number(frame['time'])
+            if at<=previous or at>400:raise ValueError('Replay time order')
+            previous=at;pose=frame['ambulance']
+            if pose is not None:
+                speed=number(pose['speed_mps'])
+                if speed>100:raise ValueError('Invalid simulation speed')
+                pose=dict(coordinates=point(pose['coordinates']),speed_mps=speed)
+            states=frame['junctions']
+            if len(states)!=3 or {j['junction'] for j in states}!={'J1','J2','J3'}:raise ValueError('Invalid frame junctions')
+            projected=[]
+            for row in states:
+                state=row['state'];observed=readback(row.get('readback'))
+                if state not in STATES or name=='normal' and state!='NORMAL':raise ValueError('Unreviewed replay state')
+                if state=='SIMULATED_PRIORITY_ACTIVE' and (not observed or observed['program']!='online' or observed['state'].count('G')!=1 or observed['state'].count('r')!=11):raise ValueError('Invalid replay grant')
+                if state=='RESTORED' and (not observed or observed['program']!='0'):raise ValueError('Replay restoration lacks readback')
+                projected.append(dict(junction=row['junction'],state=state,readback=observed))
+            result.append(dict(time=at,ambulance=pose,junctions=projected))
+        arms[name]=result
+    return dict(geometry=dict(units='SIMULATION_METRES',bounds=bounds,roads=roads,junctions=junctions),arms=arms)
+
+
 class SignalDemoRecording:
     def __init__(self,path):self.path=path
 
@@ -81,7 +133,7 @@ class SignalDemoRecording:
             if sum(r['interventions'] for r in controllers)!=arms['priority']['intervention_count']:raise ValueError('Inconsistent interventions')
             if valid and (not arms['priority']['restoration_success'] or any(r['interventions'] and (r['state']!='RESTORED' or not r['restoration_verified']) for r in controllers)):raise ValueError('Unverified restoration')
             return dict(available=True,source='DECLARED_LOCAL_SIMULATION_REPLAY',scope='ISOLATED_SUMO_ONLY',
-                provenance_verified=False,valid_comparison=valid,matched_seed=number(record['matched_seed']),network_sha256=digest,metrics=arms,junctions=controllers,
+                provenance_verified=False,replay=replay_projection(record),valid_comparison=valid,matched_seed=number(record['matched_seed']),network_sha256=digest,metrics=arms,junctions=controllers,
                 warning='Saved local isolated-SUMO recording. Not a live controller, Chennai traffic or field validation.')
-        except (OSError,ValueError,TypeError,KeyError,UnicodeError,RecursionError):
+        except (OSError,ValueError,TypeError,KeyError,UnicodeError,RecursionError,IndexError):
             return dict(available=False,source='DECLARED_LOCAL_SIMULATION_REPLAY',error='SIMULATION_RECORDING_UNAVAILABLE_OR_INVALID')

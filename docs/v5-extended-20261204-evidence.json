@@ -1,0 +1,53 @@
+{
+  "date": "2026-12-04",
+  "base_sha": "12ba63958ab89c2504cd80148621d2fb0fb89079",
+  "full_pytest": {
+    "passed": 617,
+    "failed": 1,
+    "seconds": 94.5,
+    "failure": "tests/test_chennai.py::test_historical_integrity"
+  },
+  "focused_sumo_recording_launcher": 33,
+  "focused_final_recording_launcher": 24,
+  "network_import": 8,
+  "existing_browser_workflows": 13,
+  "delivery_matrix": {
+    "here": 0,
+    "mission": 0,
+    "signal_demo": 0,
+    "live": 0,
+    "auth": 0,
+    "connection": 0,
+    "recovery": 0,
+    "operator": 0,
+    "citizen": 0,
+    "location": 0,
+    "keyboard": 0,
+    "retained": 0
+  },
+  "crew_workflow_passed": true,
+  "additional_visual_screenshots": 64,
+  "motion_screenshots": 8,
+  "pwa_offline_check_passed": true,
+  "legacy_scripts": 10,
+  "page_errors": 0,
+  "external_provider_requests": 0,
+  "historical": {
+    "expected": 2172,
+    "present": 24,
+    "missing": 2148,
+    "extra": 0,
+    "hash_mismatches": 0,
+    "size_mismatches": 0,
+    "cli_exit": 1
+  },
+  "account": "subhashinitunes0110",
+  "author": "Krishna Verma <krishnaverma8839@gmail.com>",
+  "migration_complete": false,
+  "automations_changed": false,
+  "public_server": false,
+  "private_preview_verified": false,
+  "application_routing_edges": 781,
+  "separate_import_edges": 4672,
+  "overall_redesign": "PARTIAL"
+}
