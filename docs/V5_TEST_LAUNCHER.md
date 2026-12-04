@@ -1,0 +1,53 @@
+# Disposable CityBrain V5 TEST launcher
+
+From the repository, with its Python environment activated:
+
+```sh
+python -m citybrain.live.test_launcher --check
+python -m citybrain.live.test_launcher
+```
+
+The second command starts only on **127.0.0.1:8784**, creates a fresh temporary 0700 directory/0600 SQLite database, two available MANUAL_TEST ambulances, a reported accepting facility with four beds, ICU/trauma/oxygen/isolation capabilities and scoped TEST crew. Genuine HERE/provider requests are disabled even if provider keys exist in the environment. SUMO and Chromium are not needed to serve the application; they are required for separate simulation/browser verification. Use `--port 0` to choose a free loopback port, or `--port N` for an explicitly selected port.
+
+The launcher prints all four URLs, with **/control first**, and the path to `PRIVATE-TEST-access.json`. Open that file in a private editor on the machine running the server. It contains temporary operator, ambulance-scoped crew and facility-scoped hospital tokens, the corresponding URLs and suggested TEST incident coordinates/directed edge. Copy only the matching token into the workspace's **Access token → Sign in** field. Citizen reporting needs no login. Credentials remain in tab memory, never browser storage; do not paste them into chat, screenshots, terminals, logs or Git. Crew enrollment expires after 12 hours; all access ends when this disposable server stops. Facility reports expire after 15 minutes and must be refreshed by facility staff during longer rehearsals.
+
+Press **Ctrl-C** for clean shutdown; SIGTERM also removes the session directory/database/access file. Unrelated files and original research data are untouched. Abrupt SIGKILL/machine termination cannot run cleanup: remove only the exact private temporary session directory after confirming the server stopped. Restart creates new data and new credentials, never restores an old TEST assignment automatically.
+
+## Manual four-role rehearsal
+
+Use separate tabs for the four workspaces and keep the private access file outside screenshots.
+
+1. Open `/control` and sign in with the operator token. Open `/crew` and `/hospital` with their respective scoped tokens. The hospital has an initial fresh TEST capacity report.
+2. In `/citizen`, select a retained pilot road on the map or enter the suggested incident coordinates from the private file. Optional one-shot location requires explicit consent and must lie inside the pilot. Confirm location/TEST attestation, enter minimal incident type/details without personal information, and submit. Keep the receipt privately; the receipt field/timeline clear on leaving the page and require explicit re-entry for recovery.
+3. In control **Missions**, refresh/select the report, enter the suggested incident directed edge if ambiguous, **Verify mission**, then **Rank available ambulances**. Select a resource card, inspect its source/estimated travel time/distance, and explicitly **Assign selected ambulance**. Assignment rechecks availability; selecting is not assigning.
+4. In crew, refresh the assignment and **Recommend mission route**. In control, refresh and **Approve exact mission route**. Refresh crew, then **Start approved TEST leg**. Navigation guidance is approximate road geometry, not field-validated instructions. ETA never proves arrival.
+5. For controlled disruption, control **Traffic** → offline test panel: choose an actual edge from the current recommendation, select **Closed**, apply SYNTHETIC test, and reassess the mission. This may yield an alternative or UNAVAILABLE if no legal alternative exists. Review changed geometry and explicitly approve the exact new recommendation before continuing. Use **Reopened** to remove the synthetic closure and reassess/review again. No genuine HERE request occurs.
+6. While parked, crew **Edit manual TEST coordinates** → enter a point on the active route, the corresponding directed edge, then **Update MANUAL_TEST position** in Mission actions. Repeat with the recommendation's actual destination geometry (available in route evidence). Do not invent GPS motion. Optionally use explicitly consented TEST device sharing, with accuracy/freshness displayed, and stop sharing when done.
+7. At the incident destination, check explicit TEST arrival and **Confirm arrival**. Complete the contextual accident-site assessment: patient count, crew-reported urgency, required services/capabilities, transport requirement and qualified TEST attestation. **Save crew assessment**.
+8. **Find suitable TEST hospitals**, select an actual candidate, and **Send TEST transport request**. In hospital, inspect incoming request, reported capacity/capabilities and estimated arrival provenance; check qualified TEST attestation and **Accept TEST transport** (or test decline). This reserves TEST capacity; it is not clinical admission.
+9. Refresh crew, confirm suitability of the accepted destination, recommend the hospital route, obtain separate exact operator approval, and start the hospital leg. Repeat manual progression from the current actual TEST position; do not reset to the initial ambulance location.
+10. At the hospital destination, explicitly attest and confirm arrival. Verify COMPLETED in mission history, ambulance release and closed transport reservation. Private citizen lookup shows only recorded state/time. Repeat only with new disposable TEST reports.
+
+The separate isolated SUMO demo is opt-in, owned simulation only. See V5_SIGNAL_PRIORITY_CONTRACT.md; do not confuse synthetic junctions or saved recording playback with Chennai signals/live telemetry.
+
+## Private Cloud access and Apple Silicon fallback
+
+Verified in this session: the managed Cloud instance advertises **SSH port 22 only**, no HTTP preview entry. No `open_cloud_preview` tool is offered here. Cloud loopback URLs above are **not links reachable from your Mac**. The public `codex` CLI/tcp-tunnel capability has not been verified; do not install a guessed CLI or repeat an unsupported tunnel command.
+
+For native authenticated Cloud preview, the environment owner can add **HTTP Previews → app port** in **Edit Environment**, apply to this chat and recheck the supplied private URL. The current server deliberately accepts loopback only with strict Host/Origin guards; a hosted preview needs a separately reviewed trusted-proxy/host integration, not weakening guards or public binding. On a supported Codex desktop client with the native forwarding tool, forward the running loopback app port and use the exact returned local URL. This tool is absent in this chat, so no forwarding success is claimed. The Cloud desktop is another supported private viewer when available; it does not create a transferable app URL.
+
+Reproducible local alternative for a new user on Apple Silicon macOS (instructions only; **not executed on a Mac in this Cloud-only session**):
+
+```sh
+# Install an Apple Silicon Python 3.12 using your normal trusted Python installer.
+# Use an already authorized GitHub login; do not paste tokens into command arguments.
+git clone --branch feature/citybrain-v5-showcase https://github.com/arghsahai/CityBrain.git
+cd CityBrain
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-chennai.txt
+python -m citybrain.live.test_launcher --check
+python -m citybrain.live.test_launcher
+```
+
+Open the printed `/control`, `/citizen`, `/crew`, `/hospital` loopback URLs in Safari/Chrome. Open the private access JSON in a private editor through Finder; do not `cat` it into terminal logs. Python dependency installation, launcher lifecycle, scoped API access and browser workflow were executed on Linux Cloud; Apple Silicon package installation, macOS browser behavior and native forwarding remain untested. This is optional user-run local testing, not authorization for the development agent to use a local worktree. No paid hosting/multi-device deployment or public exposure is configured.
