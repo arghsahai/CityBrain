@@ -8,7 +8,8 @@ const say=text=>{$('notice').textContent=text;};
 async function api(path,body,options={}){
   const credential=options.token===undefined?token:options.token;
   if(connectionUnavailable&&body&&path!=='gps-stop')throw new Error('Connection unavailable. Retry connection and review current state before making changes.');
-  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000),cancel=()=>controller.abort();
+  if(options.signal){options.signal.addEventListener('abort',cancel,{once:true});if(options.signal.aborted)cancel();}
   try{
     const response=await fetch('/api/live/'+path,{method:body?'POST':'GET',headers:{...(body?{'Content-Type':'application/json'}:{}),...(credential?{Authorization:'Bearer '+credential}:{})},body:body?JSON.stringify(body):undefined,keepalive:options.keepalive===true,signal:controller.signal});
     const data=await response.json();
@@ -21,7 +22,7 @@ async function api(path,body,options={}){
     error.uncertainWrite=error.unavailable&&!!body&&path!=='gps-stop';
     if(error.unavailable)error.message=(controller.signal.aborted?'Connection timed out. ':'Connection unavailable. ')+(error.uncertainWrite?'The action may have reached the server. Refresh current state before trying again.':'Retry to reload current state.');
     throw error;
-  }finally{clearTimeout(timer);}
+  }finally{clearTimeout(timer);options.signal?.removeEventListener('abort',cancel);}
 }
 function showConnection(message,retry=true){
   $('connection-status').hidden=!message;$('connection-message').textContent=message||'';$('connection-retry').hidden=!retry;$('connection-reviewed').hidden=!uncertainWrite||connectionUnavailable;
@@ -169,7 +170,7 @@ async function refresh(){
  finally{refreshing--;}
 }
 
-function clearPrivateState(){authGeneration++;stateRequest++;if(typeof clearTransportInbox==='function')clearTransportInbox();if(typeof clearMissionView==='function')clearMissionView();role=null;facility=null;crewSession=null;pendingDirection=null;incidentEdges.clear();$('direction-box').hidden=true;if(state){state={...state,signal_demo:null,hospitals:state.hospitals.map(h=>({...h,status:null,availability:'UNKNOWN',freshness:'UNKNOWN'})),incidents:[],ambulance:null,recommendation:null,history:[]};render();}}
+function clearPrivateState(){authGeneration++;stateRequest++;if(typeof resetReceipt==='function')resetReceipt();if(typeof clearTransportInbox==='function')clearTransportInbox();if(typeof clearMissionView==='function')clearMissionView();role=null;facility=null;crewSession=null;pendingDirection=null;incidentEdges.clear();$('direction-box').hidden=true;if(state){state={...state,signal_demo:null,hospitals:state.hospitals.map(h=>({...h,status:null,availability:'UNKNOWN',freshness:'UNKNOWN'})),incidents:[],ambulance:null,recommendation:null,history:[]};render();}}
 const conflictErrors=new Set(['AMBULANCE_UNAVAILABLE_OR_UNREACHABLE','INVALID_MISSION_TRANSITION','INVALID_RECOMMENDATION_TRANSITION','RECOMMENDATION_CHANGED_REVIEW_AGAIN','MISSION_TERMINAL','TRANSPORT_REQUEST_NOT_PENDING','ACCEPTED_FACILITY_NO_LONGER_SUITABLE','FRESH_CAPACITY_AND_CAPABILITIES_REQUIRED','MISSION_HOSPITAL_ACCEPTANCE_REQUIRED']);
 async function act(action){
  try{await action();await refresh();}
@@ -184,10 +185,10 @@ async function act(action){
   }else say(error.message);
  }
 }
-$('report-form').onsubmit=e=>{e.preventDefault();act(async()=>{const r=await api('incidents',{test:true,confirmed:$('confirm').checked,coordinates:pointInput(),type:$('incident-type').value,description:$('description').value});if(r.mission_id)$('citizen-id').value=r.mission_id;say('TEST report '+r.id+' submitted: '+r.status+'. No emergency service contacted.');$('confirm').checked=false;$('description').value='';});};
+$('report-form').onsubmit=e=>{e.preventDefault();act(async()=>{const r=await api('incidents',{test:true,confirmed:$('confirm').checked,coordinates:pointInput(),type:$('incident-type').value,description:$('description').value});if(r.mission_id)setCitizenReceipt(r.mission_id);say('TEST report '+r.id+' submitted: '+r.status+'. No emergency service contacted.');$('confirm').checked=false;$('description').value='';});};
 $('login-form').onsubmit=async event=>{
  event.preventDefault();const credential=$('token').value;$('token').value='';
- token='';reconnectPending=false;uncertainWrite=false;clearPrivateState();
+ token='';reconnectPending=false;uncertainWrite=false;clearPrivateState();if(typeof resetReceipt==='function')resetReceipt(true);
  const generation=authGeneration;token=credential;
  try{
   const session=await api('session',undefined,{token:credential});
@@ -204,7 +205,7 @@ $('login-form').onsubmit=async event=>{
  }
 };
 $('logout').onclick=()=>{
- if(typeof stopGPS==='function')void stopGPS();token='';reconnectPending=false;uncertainWrite=false;clearPrivateState();
+ if(typeof stopGPS==='function')void stopGPS();token='';reconnectPending=false;uncertainWrite=false;clearPrivateState();if(typeof resetReceipt==='function')resetReceipt(true);
  showConnection(connectionUnavailable?'Signed out. Connection unavailable; no credential retained. Retry the public connection.':'',connectionUnavailable);
  void refresh();say('Signed out. Token cleared from tab memory.');$('token').focus();
 };

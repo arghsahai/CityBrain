@@ -2,7 +2,7 @@
 const workspace=({'/citizen':'citizen','/crew':'crew','/hospital':'hospital','/control':'control'})[location.pathname]||'overview';
 const workspaceTitles={citizen:['Report a TEST accident','Confirm a map pin, submit a test report and keep your private receipt. No emergency service is contacted.'],crew:['Ambulance crew','Your current TEST assignment, reviewed route and explicit arrival decisions. Use controls only while parked or as a non-driving crew member.'],hospital:['Hospital coordination','Your facility’s reported capacity, freshness and incoming TEST transport requests.'],control:['CityBrain control center','Verify incidents, coordinate TEST resources, review route changes and inspect shared mission history.'],overview:['Connected TEST showcase','Choose a dedicated application above. The shared demonstration remains available here.']};
 const workspaceRole={crew:'crew',hospital:'hospital',control:'operator'};
-let receiptBusy=false,hospitalFormDirty=false,hospitalFormIdentity=null,hospitalFormSignature='';
+let receiptRequest=null,receiptGeneration=0,hospitalFormDirty=false,hospitalFormIdentity=null,hospitalFormSignature='';
 $('hospital-form').addEventListener('input',()=>{hospitalFormDirty=true;});
 $('hospital-form').addEventListener('change',()=>{hospitalFormDirty=true;});
 function hospitalFormSaved(){hospitalFormDirty=false;hospitalFormSignature='';}
@@ -30,12 +30,36 @@ function renderCitizenTimeline(result){
  for(const event of result.events||[]){const item=document.createElement('li');item.textContent=event.state.replaceAll('_',' ')+' · '+new Date(event.at).toLocaleString();item.dataset.progress=event.state===result.state?'current':'passed';if(event.state===result.state)item.setAttribute('aria-current','step');list.append(item);}
  if(result.partial||!result.events?.length){const item=document.createElement('li');item.textContent='Earlier transition times are unavailable; current status is shown above.';list.append(item);}
 }
-async function refreshReceipt(){
- const key=$('citizen-id').value;if(!key||receiptBusy)return;
- receiptBusy=true;
- try{const response=await fetch('/api/live/mission-timeline?id='+encodeURIComponent(key));const result=await response.json();if($('citizen-id').value!==key)return;if(!response.ok)throw new Error(result.error);$('citizen-state').textContent='TEST '+result.state+' · updated '+result.updated_at;renderCitizenTimeline(result);}catch(e){$('citizen-state').textContent=e.message;}finally{receiptBusy=false;}
+function resetReceipt(clearKey=false){
+ receiptGeneration++;receiptRequest?.controller.abort();receiptRequest=null;
+ $('receipt-panel').setAttribute('aria-busy','false');$('citizen-state').textContent='';$('citizen-timeline').replaceChildren();
+ if(clearKey)$('citizen-id').value='';
 }
-setInterval(()=>{if(workspace==='citizen')refreshReceipt();},5000);
+function setCitizenReceipt(key){resetReceipt(true);$('citizen-id').value=key;void refreshReceipt(true);}
+async function refreshReceipt(force=false){
+ const key=$('citizen-id').value.trim();
+ if(!key){resetReceipt();return;}
+ if(receiptRequest?.key===key&&!force)return;
+ resetReceipt();const request={key,generation:receiptGeneration,auth:authGeneration,controller:new AbortController()};receiptRequest=request;
+ const current=()=>receiptRequest===request&&receiptGeneration===request.generation&&authGeneration===request.auth&&$('citizen-id').value.trim()===key;
+ $('receipt-panel').setAttribute('aria-busy','true');$('citizen-state').textContent='Checking TEST receipt status…';
+ try{
+  const result=await api('mission-timeline?id='+encodeURIComponent(key),undefined,{token:'',signal:request.controller.signal});
+  if(!current())return;
+  if(result.id!==key)throw new Error('Receipt response mismatch');
+  $('citizen-state').textContent='TEST '+result.state+' · updated '+result.updated_at;renderCitizenTimeline(result);
+ }catch(error){
+  if(!current())return;
+  $('citizen-timeline').replaceChildren();$('citizen-state').textContent=error.unavailable?'Status unavailable. Retry Check status. No report was resubmitted.':'Receipt unavailable or expired. Check your private receipt and try again.';
+ }finally{if(receiptRequest===request){receiptRequest=null;$('receipt-panel').setAttribute('aria-busy','false');}}
+}
+$('citizen-check').onclick=()=>{void refreshReceipt(true);};
+$('citizen-clear').onclick=()=>{resetReceipt(true);$('citizen-id').focus();};
+$('citizen-id').addEventListener('input',()=>resetReceipt());
+$('citizen-id').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();void refreshReceipt(true);}});
+window.addEventListener('pagehide',()=>resetReceipt());
+setInterval(()=>{if(workspace==='citizen'&&!receiptRequest)void refreshReceipt();},5000);
+
 renderWorkspace();
 
 let transportInboxVersion=0,transportSignature='';
