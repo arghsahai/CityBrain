@@ -20,6 +20,7 @@ function renderWorkspace(){
  if(!editor){editor=document.createElement('section');editor.id='workspace-position';editor.className='panel';const heading=document.createElement('h2');heading.textContent='TEST position';editor.append(heading);document.querySelector('aside').insertBefore(editor,$('mission-panel'));}
  const coordinates=$('longitude').closest('.pair');
  if(['crew','control'].includes(workspace)&&coordinates.parentElement!==editor)editor.append(coordinates);
+ if(['crew','control'].includes(workspace)&&!$('position-return')){const back=document.createElement('a');back.id='position-return';back.href='#driver-guidance';back.textContent='Return to TEST journey guidance';editor.append(back);}
  editor.classList.toggle('workspace-hidden',!authorized||!['crew','control'].includes(workspace));
  if(workspace==='crew'&&authorized){const mission=$('mission-panel');mission.querySelector('h2').textContent='Current TEST mission';if(mission.nextElementSibling!==editor)document.querySelector('aside').insertBefore(mission,editor);}
  if(workspace==='hospital'&&authorized){const current=state?.hospitals.find(h=>h.id===facility);syncHospitalForm(current);$('facility').textContent=current?current.name+' · '+current.id+' · '+current.freshness+(current.status?' · report expires '+new Date((current.status.updated_epoch+900)*1000).toLocaleString():' · no fresh capacity report'):facility;for(const row of $('hospitals').children)row.classList.toggle('workspace-hidden',row.dataset.facility!==facility);}
@@ -64,15 +65,25 @@ renderWorkspace();
 
 let transportInboxVersion=0,transportSignature='';
 function clearTransportInbox(){hospitalFormDirty=false;hospitalFormIdentity=null;hospitalFormSignature='';$('hospital-form').reset();transportInboxVersion++;transportSignature='';$('transport-requests').replaceChildren();$('transport-inbox').hidden=true;$('hospital-qualified').checked=false;}
+function transportCard(key){return [...$('transport-requests').children].find(card=>card.dataset.request===key);}
 async function refreshTransportInbox(){
  if(role!=='hospital')return;const requestToken=token,version=++transportInboxVersion;
  const rows=await api('transport-requests');if(token!==requestToken||version!==transportInboxVersion||role!=='hospital')return;
  $('transport-inbox').hidden=false;const signature=JSON.stringify(rows);if(signature===transportSignature)return;transportSignature=signature;
- const list=$('transport-requests');list.replaceChildren();if(!rows.length)list.textContent='No incoming TEST transports.';
- for(const row of rows){const card=document.createElement('div');card.className='item';card.dataset.request=row.id;
+ const list=$('transport-requests'),focused=document.activeElement,focusedCard=focused?.closest('[data-request]');
+ const focusKey=focusedCard&&list.contains(focusedCard)?focusedCard.dataset.request:null,focusDecision=focused?.dataset.decision,focusHistory=focused?.tagName==='SUMMARY';
+ const openHistory=new Set([...list.children].filter(card=>card.querySelector('details')?.open).map(card=>card.dataset.request));
+ list.replaceChildren();if(!rows.length)list.textContent='No incoming TEST transports.';
+ for(const row of rows){const card=document.createElement('div');card.className='item';card.dataset.request=row.id;card.tabIndex=-1;card.setAttribute('role','group');card.setAttribute('aria-label','TEST transport '+row.state);
  const text=document.createElement('p');text.textContent='TEST '+row.mission_id+' · '+row.state+' · '+row.assessment.patient_count+' patient(s) · '+(row.assessment.urgency||'UNKNOWN')+' · capabilities '+(row.assessment.required_capabilities||[]).join(', ')+' · '+(row.mission_state||'mission unavailable')+(row.closed?' · transport closed (not clinical admission)':' · '+Math.ceil((row.current_eta_seconds??row.eta_seconds)/60)+' min estimated (not field validated)')+' · expires '+new Date(row.expires_at*1000).toLocaleTimeString();card.append(text);
- if(row.state==='REQUESTED')for(const decision of ['ACCEPTED','DECLINED']){const button=document.createElement('button');button.dataset.decision=decision;button.textContent=decision==='ACCEPTED'?'Accept TEST transport':'Decline TEST transport';button.onclick=()=>act(async()=>{button.disabled=true;try{await api('transport-decision',{id:row.id,decision,qualified:$('hospital-qualified').checked});await refreshTransportInbox();}finally{button.disabled=false;}});card.append(button);}
- const history=document.createElement('details'),summary=document.createElement('summary'),events=document.createElement('p');summary.textContent='Acceptance history';events.textContent=row.history.map(e=>e.state+' · '+e.at+' · '+e.reason).join(' / ');history.append(summary,events);card.append(history);list.append(card);}
+ if(row.state==='REQUESTED')for(const decision of ['ACCEPTED','DECLINED']){const button=document.createElement('button');button.dataset.decision=decision;button.textContent=decision==='ACCEPTED'?'Accept TEST transport':'Decline TEST transport';button.onclick=()=>act(async()=>{
+  const requestToken=token,hadFocus=document.activeElement===button;button.disabled=true;
+  try{await api('transport-decision',{id:row.id,decision,qualified:$('hospital-qualified').checked});await refreshTransportInbox();
+   if(hadFocus&&token===requestToken&&role==='hospital'&&(document.activeElement===document.body||document.activeElement===button))transportCard(row.id)?.focus();
+  }finally{button.disabled=false;if(hadFocus&&button.isConnected&&token===requestToken&&role==='hospital'&&document.activeElement===document.body)button.focus();}
+ });card.append(button);}
+ const history=document.createElement('details'),summary=document.createElement('summary'),events=document.createElement('p');summary.textContent='Acceptance history';events.textContent=row.history.map(e=>e.state+' · '+e.at+' · '+e.reason).join(' / ');history.open=openHistory.has(row.id);history.append(summary,events);card.append(history);list.append(card);}
+ if(focusKey){const card=transportCard(focusKey),target=focusDecision?[...card?.querySelectorAll('[data-decision]')||[]].find(button=>button.dataset.decision===focusDecision):focusHistory?card?.querySelector('summary'):null;(target||card||$('transport-inbox')).focus();}
 }
 
 function syncHospitalForm(current){

@@ -18,6 +18,8 @@ The separate [isolated SUMO priority demo](docs/V5_SIGNAL_PRIORITY_CONTRACT.md) 
 
 [3 December recovery verification](docs/V5_DAILY_20261203.md) covers consent/session cleanup, connection retry and uncertain actions, atomic operator decisions, sign-in races and basic keyboard access. Historical integrity remains the disclosed failing baseline.
 
+[Current V5 TEST walkthrough](docs/V5_TEST_WORKSPACES.md) and [4 December verification](docs/V5_DAILY_20261204.md) cover receipt retry/privacy, one-shot location, retained-data recovery and cross-role keyboard focus. The full suite still reports the known historical-integrity failure.
+
 ## V4 extension — separate local live-data prototype
 
 V3 below is preserved. The additive [V4 implementation PR #11 (merged)](https://github.com/arghsahai/CityBrain/pull/11) provides public **test** incident reporting, authenticated local operator review, USER_SELECTED ambulance pins, bounded directed routing, offline traffic reassessment and facility-scoped staff-report testing. It runs without SUMO, has no authorized provider connection, and recommends routes without executing them. This is not an emergency service.

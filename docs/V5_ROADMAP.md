@@ -1,6 +1,6 @@
 # CityBrain V5 showcase roadmap
 
-Updated: 3 December 2026. Authoritative development scope synthesized from this Codex chat and the retained V4/V4.2/V5 documents. This records the available agreed vision; it does not claim access to unrecorded conversations or turn aspirations into implemented features. Status/checkpoints live in [V5_PROGRESS.md](V5_PROGRESS.md); execution rules live in [../AGENTS.md](../AGENTS.md).
+Updated: 4 December 2026. Authoritative development scope synthesized from this Codex chat and the retained V4/V4.2/V5 documents. This records the available agreed vision; it does not claim access to unrecorded conversations or turn aspirations into implemented features. Status/checkpoints live in [V5_PROGRESS.md](V5_PROGRESS.md); execution rules live in [../AGENTS.md](../AGENTS.md).
 
 ## Project vision
 
@@ -99,3 +99,10 @@ Additional seeds 1/17/42 and actual-SUMO active-stage cancellation/read-back fai
 Location permission/pending-start/reload recovery, eight-second API timeout/reconnect/current-state reload, uncertain-write handling without replay, nested transaction/interrupt atomicity and stale operator conflicts are implemented. Delayed sign-in generations and basic keyboard skip/focus/startup guards are verified. [Current progress](V5_PROGRESS.md) gives exact results and prioritized gaps; intermediate checkpoints were retained in its linked archive.
 
 Next unblocked work is bounded public-receipt reads with late-response protection, one-shot location selection lifecycle and broader cross-role keyboard/retention acceptance, then reviewed wider graph preparation. Current basic checks do not constitute complete accessibility, mobile hardware or field validation. Overall showcase remains IN_PROGRESS; original external gates and preservation constraints remain in force. Earlier unfinished-priority statements above are historical and superseded for the implemented slices.
+
+
+## 4 December implementation checkpoint
+
+Bounded public receipt recovery/forget, one-shot location/manual-edit lifecycle, retained-reference unavailable recovery and scoped orphan cleanup are implemented. Keyboard transport focus/history and crew coordinate links are verified. Use [V5_TEST_WORKSPACES.md](V5_TEST_WORKSPACES.md) for the current disposable TEST walkthrough and [V5_PROGRESS.md](V5_PROGRESS.md) for exact current results.
+
+Next priorities: replace operator fleet-ranking JSON with readable selectable resource cards and directed-road recovery, then audit larger retained graph inputs separately from the 781-edge pilot before proposing wider routing. Reconcile remaining M1–M7 acceptance without assuming emulated/browser checks prove complete accessibility, physical-device or field validation. Overall showcase remains IN_PROGRESS. Earlier unfinished-priority statements are historical and superseded only for the implemented slices; all preservation/provider/identity/clinical/physical gates remain unchanged.

@@ -67,6 +67,7 @@ document.getElementById('hospital-rank').onclick=()=>missionWrite(async()=>{
 function renderDriverGuidance(){
  if(gpsSession&&(gpsSession.mission!==selectedMission?.id||selectedMission?.recovery||Date.now()/1000>gpsSession.expires))stopGPS();
  const m=selectedMission,g=m?.guidance,r=m?.recommendation;
+ document.getElementById('driver-edit-position').hidden=!m?.ambulance_id||!!m.recovery||['COMPLETED','CANCELLED'].includes(m.state);
  document.getElementById('transport-status').textContent=(m?.transport_requests||[]).map(t=>t.hospital_id+' · '+t.state+(t.closed?' · closed':'')+' · '+t.updated_at).join(' | ');
  if(m?.state!=='ASSESSED')document.getElementById('hospital-candidates').replaceChildren();
  document.getElementById('gps-start').hidden=role!=='crew';document.getElementById('gps-stop').hidden=role!=='crew';

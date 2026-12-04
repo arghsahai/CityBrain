@@ -22,8 +22,8 @@ def main():
     page.fill('#longitude',str(coords[0]));page.fill('#latitude',str(coords[1]))
     if page.locator('#mission-edge').is_visible():page.fill('#mission-edge',edge)
    point(path[10],s.graph.point_at(path[10],.5));page.check('#confirm');page.locator('#report-form button[type=submit]').click();expect(page.locator('#notice')).to_contain_text('PENDING_VERIFICATION')
-   page.click('#citizen-check');expect(page.locator('#citizen-state')).to_contain_text('REPORTED');states.append('REPORTED')
-   page.fill('#token',op);page.locator('#login-form button[type=submit]').click();expect(page.locator('#role')).to_have_text('OPERATOR');page.click('#mission-refresh');page.fill('#mission-incident-edge',path[10])
+   page.click('#citizen-check');expect(page.locator('#citizen-state')).to_contain_text('REPORTED');states.append('REPORTED');receipt=page.input_value('#citizen-id')
+   page.fill('#token',op);page.locator('#login-form button[type=submit]').click();expect(page.locator('#role')).to_have_text('OPERATOR');expect(page.locator('#citizen-id')).to_have_value('');page.click('#mission-refresh');page.fill('#mission-incident-edge',path[10])
    def action(action,state):
     with page.expect_response(lambda response: response.url.endswith('/mission-action')) as response:
      page.locator('[data-mission="'+action+'"]').click()
@@ -56,9 +56,9 @@ def main():
    action('APPROVE','EN_ROUTE_TO_HOSPITAL');move_to_end();action('ARRIVE','COMPLETED')
    for width in (800,390):
     page.set_viewport_size(dict(width=width,height=900));assert page.evaluate('document.documentElement.scrollWidth<=innerWidth');page.screenshot(path=str(args.output/f'mission-{width}.png'),full_page=True)
-   page.click('#citizen-check');expect(page.locator('#citizen-state')).to_contain_text('COMPLETED')
+   page.fill('#citizen-id',receipt);page.click('#citizen-check');expect(page.locator('#citizen-state')).to_contain_text('COMPLETED')
    assert not errors,errors
-   result=dict(states=states,second_leg_diversion=True,confirmed_hospital_preserved=True,source='SYNTHETIC_TEST',page_errors=errors,provider_requests=0)
+   result=dict(states=states,second_leg_diversion=True,confirmed_hospital_preserved=True,source='SYNTHETIC_TEST',receipt_cleared_on_role_change=True,receipt_explicitly_reentered=True,page_errors=errors,provider_requests=0)
    (args.output/'result.json').write_text(json.dumps(result,indent=2));print(json.dumps(result,indent=2));browser.close()
  finally:
   server.shutdown();server.server_close();thread.join();s.traffic.close();s.store.close()

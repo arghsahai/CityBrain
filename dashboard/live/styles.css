@@ -9,3 +9,5 @@
 #connection-status{padding:12px 24px;background:#342b19;border-bottom:2px solid #e7b668;overflow-wrap:anywhere}#connection-status p{margin:0 0 8px;color:#ffe0a3}[inert]{opacity:.55}#connection-retry:focus-visible{outline:3px solid #37e1cc}
 
 .skip-link{position:absolute;left:12px;top:-100px;z-index:1000;padding:12px;background:#163b48;color:#dcf9f5;border:2px solid #37e1cc}.skip-link:focus{top:8px}#workspace-actions:focus-visible,#role:focus-visible{outline:2px solid #37e1cc;outline-offset:3px}
+
+.driver-card a:focus-visible,#position-return:focus-visible,[data-request]:focus-visible,#driver-guidance:focus-visible{outline:2px solid #37e1cc;outline-offset:3px}

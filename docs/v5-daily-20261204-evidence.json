@@ -190,5 +190,295 @@
     "external_requests": 0,
     "provider_requests": 0
   },
-  "legacy_scripts_passed": 10
+  "legacy_scripts_passed": 10,
+  "published_retained": "9d815f505c88ee2ceafa09cfed2031f1c8307088",
+  "keyboard_reproduction": "Before fix, new incoming request replaced focused Accept control and collapsed its open history.",
+  "final_full": {
+    "passed": 594,
+    "failed": 1,
+    "seconds": 111.41
+  },
+  "final_focused": {
+    "passed": 55,
+    "seconds": 20.91
+  },
+  "final_browsers": {
+    "roles": {
+      "scoped_crew": true,
+      "separate_operator_approval": true,
+      "fleet_participation": true,
+      "completed_both_legs": true,
+      "browser_emulated_device_fix": true,
+      "explicit_gps_stop": true,
+      "four_workspaces": true,
+      "citizen_automatic_status": true,
+      "facility_mission_acceptance": true,
+      "stale_state_response_rejected": true,
+      "revoked_session_cleared": true,
+      "widths": [
+        800,
+        390
+      ],
+      "page_errors": [],
+      "external_requests": 0,
+      "provider_requests": 0
+    },
+    "citizen": {
+      "late_success_and_aba_ignored": true,
+      "late_failure_ignored": true,
+      "forget_cancels_pending_read": true,
+      "timeout_seconds": 8,
+      "retry_after_timeout_and_outage": true,
+      "public_reads_omit_authorization": true,
+      "logout_forgets_receipt": true,
+      "keyboard_receipt_check": true,
+      "report_post_requests": 0,
+      "widths": [
+        390,
+        800
+      ],
+      "page_errors": [],
+      "external_requests": 0,
+      "provider_requests": 0
+    },
+    "location": {
+      "actual_permission_denial": true,
+      "manual_pin_and_edits_cancel_old_callbacks": true,
+      "replacement_ignores_old_fix": true,
+      "invalid_stale_and_outside_fixes_rejected": true,
+      "selection_deadline_seconds": 12,
+      "late_timeout_and_logout_results_ignored": true,
+      "coordinate_edits_clear_confirmation": true,
+      "keyboard_cancel": true,
+      "reload_never_requests_location": true,
+      "fixes_are_emulated": true,
+      "report_post_requests": 0,
+      "widths": [
+        390,
+        800
+      ],
+      "page_errors": [],
+      "external_requests": 0,
+      "provider_requests": 0
+    },
+    "recovery": {
+      "actual_browser_permission_denial": true,
+      "explicit_consent_required": true,
+      "denial_stops_watch_and_session": true,
+      "emulated_old_callbacks_ignored": true,
+      "pending_start_cancelled_and_compensated": true,
+      "reload_clears_credentials": true,
+      "pagehide_keepalive_stop_observed": true,
+      "widths": [
+        390,
+        800
+      ],
+      "page_errors": [],
+      "external_requests": 0,
+      "provider_requests": 0
+    },
+    "here": {
+      "source": "REPLAY",
+      "provider_requests": 0,
+      "closure_overlays": [
+        1,
+        0,
+        1
+      ],
+      "alternative_edges": 73,
+      "decision": "KEEP",
+      "comparison": {
+        "current_cost_seconds": 411.65879730410916,
+        "alternative_cost_seconds": 411.6587973041092,
+        "improvement_seconds": -5.684341886080802e-14,
+        "current_route_invalid": false,
+        "cooldown_seconds": 60,
+        "minimum_improvement_seconds": 30,
+        "minimum_improvement_fraction": 0.1
+      },
+      "page_errors": [],
+      "external_requests": [],
+      "accounting": {
+        "mode": "REPLAY",
+        "attempted": {
+          "flow": 4,
+          "incidents": 4
+        },
+        "real_requests": {
+          "flow": 0,
+          "incidents": 0
+        },
+        "total_limit": 20,
+        "endpoint_limits": {
+          "flow": 20,
+          "incidents": 20
+        },
+        "remaining": 12,
+        "endpoint_status": {
+          "flow": "FETCHED",
+          "incidents": "FETCHED"
+        },
+        "stop_reason": null,
+        "area": [
+          80.132,
+          12.823,
+          80.174,
+          12.863
+        ],
+        "poll_seconds": 60,
+        "session_seconds": 900
+      }
+    },
+    "signal_demo": {
+      "source": "REAL_SUMO_RECORDING_DISPLAYED_AS_DECLARED_LOCAL_REPLAY",
+      "restoration_readback_displayed": true,
+      "no_browser_actuation": true,
+      "logout_clears_recording": true,
+      "widths": [
+        800,
+        390
+      ],
+      "page_errors": [],
+      "external_requests": [],
+      "provider_requests": 0
+    },
+    "auth": {
+      "late_success_after_logout_ignored": true,
+      "replaced_role_not_overwritten": true,
+      "late_failure_does_not_clear_new_login": true,
+      "same_credential_relogin_ignores_old_response": true,
+      "keyboard_form_submission": true,
+      "invalid_login_focus_and_clear": true,
+      "skip_map_to_actions_keyboard": true,
+      "startup_map_guard_and_keyboard_retry": true,
+      "width": 390,
+      "page_errors": [],
+      "external_requests": 0,
+      "provider_requests": 0
+    },
+    "retained": {
+      "missing_incident_blocks_navigation": true,
+      "sharing_stopped": true,
+      "healthy_queue_remains_usable": true,
+      "explicit_operator_cancellation": true,
+      "orphan_resource_stays_unavailable": true,
+      "old_position_timestamp_preserved": true,
+      "fresh_manual_update_required": true,
+      "arrival_not_inferred": true,
+      "widths": [
+        800,
+        390
+      ],
+      "page_errors": [],
+      "external_requests": 0,
+      "provider_requests": 0
+    },
+    "keyboard": {
+      "facility_focus_survives_new_request": true,
+      "open_history_preserved": true,
+      "unsaved_edit_focus_not_stolen": true,
+      "keyboard_staff_report_and_qualified_accept": true,
+      "accepted_and_expired_card_focus": true,
+      "crew_coordinate_roundtrip_keyboard": true,
+      "manual_position_and_operator_cancel_keyboard": true,
+      "widths": [
+        390,
+        800
+      ],
+      "page_errors": [],
+      "external_requests": 0,
+      "provider_requests": 0
+    },
+    "operator": {
+      "separate_operator_tabs": true,
+      "polling_paused_to_hold_stale_view": true,
+      "unavailable_assignment_refreshed": true,
+      "explicit_alternate_assignment": true,
+      "changed_route_requires_new_review": true,
+      "duplicate_approval_not_applied": true,
+      "action_not_replayed": true,
+      "widths": [
+        800,
+        390
+      ],
+      "page_errors": [],
+      "external_requests": 0,
+      "provider_requests": 0
+    },
+    "connection": {
+      "disconnected_views_cleared": true,
+      "tab_memory_reauthentication": true,
+      "writes_blocked_until_current_state": true,
+      "timeout_seconds": 8,
+      "uncertain_committed_write_not_replayed": true,
+      "direct_map_failure_clears_views": true,
+      "startup_geography_retry": true,
+      "reconnect_does_not_restart_location": true,
+      "revoked_credential_cleared": true,
+      "width": 390,
+      "page_errors": [],
+      "external_requests": 0,
+      "provider_requests": 0
+    },
+    "live": {
+      "source": "SYNTHETIC_TEST",
+      "provider_requests": 0,
+      "first_slice": {
+        "status": "PENDING_OPERATOR_REVIEW",
+        "edges": 70,
+        "estimated_edges": 70,
+        "observed_edges": 0
+      },
+      "closure_overlays": [
+        1,
+        0,
+        1
+      ],
+      "future_quarantine_and_recovery": true,
+      "layouts": {
+        "800": "NO_HORIZONTAL_OVERFLOW",
+        "390": "NO_HORIZONTAL_OVERFLOW"
+      },
+      "logout_private_state_cleared": true,
+      "hospital_portal": "FACILITY_SCOPED_STAFF_REPORTED",
+      "cesium_initialized": true,
+      "cesium_road_alignment": "PASS",
+      "cesium_route_alignment": "PASS",
+      "window_errors": {
+        "scene": [],
+        "fallback": []
+      },
+      "http_errors": [],
+      "page_errors": [],
+      "blocked_external_requests": []
+    },
+    "mission": {
+      "states": [
+        "REPORTED",
+        "VERIFIED",
+        "ASSIGNED",
+        "ASSIGNED",
+        "EN_ROUTE_TO_INCIDENT",
+        "AT_INCIDENT",
+        "ASSESSED",
+        "ASSESSED",
+        "HOSPITAL_CONFIRMED",
+        "HOSPITAL_CONFIRMED",
+        "EN_ROUTE_TO_HOSPITAL",
+        "EN_ROUTE_TO_HOSPITAL",
+        "COMPLETED"
+      ],
+      "second_leg_diversion": true,
+      "confirmed_hospital_preserved": true,
+      "source": "SYNTHETIC_TEST",
+      "receipt_cleared_on_role_change": true,
+      "receipt_explicitly_reentered": true,
+      "page_errors": [],
+      "provider_requests": 0
+    }
+  },
+  "matrix_failed_attempt_corrected": "Mission itself completed/diverted; original checker did not re-enter receipt cleared by sign-in. Updated checker explicitly asserts clearing, re-enters private copy and requires COMPLETED; reviewed rerun exit 0.",
+  "final_revision": "containing Git commit; independent remote verification after push",
+  "next_checkpoint": "readable selectable operator resource ranking and directed-road recovery; offline larger retained graph input audit preserving pilot; remaining acceptance reconciliation",
+  "stop_reason": "Reserve remaining session context/execution capacity for independent publication and durable handoff after four verified increments; no account-credit exhaustion claim; showcase IN_PROGRESS."
 }
