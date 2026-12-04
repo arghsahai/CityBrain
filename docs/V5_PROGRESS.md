@@ -12,7 +12,7 @@
 | Original icons, standalone manifest and public-only offline shell | f410931361d5d6f12ef6abe02afb97e618d274bd |
 | Separate conservative wider retained import/index/audit, not activated | 5594df5930d4ded6cab0419a1045f255ac1f5fcb |
 | Replacement action locks/refresh counters fenced against old same-token completion | ac544932c45516e66572a27f686cb4774aa3f7d1 |
-| Actual recorded isolated SUMO position/signal timeline and final checkpoint | Containing motion commit; independently verify ls-remote/fetch after push, actual SHA returned in chat |
+| Actual recorded isolated SUMO position/signal timeline and final checkpoint | 4239593710f54484e615f7dddce591483a4fe89d (ls-remote/fetch and GitHub commit API verified) |
 
 The final increment uses actual owned-SUMO samples, strict bounded minimal projection, simulation-metres geometry, no false restoration when read-back is absent, normal/priority playback, scrubbing/pause and polling-preserved selection, clearing on logout. Legacy records remain metrics-only. Invalid frame time/order/count/position/units/normal grants/restoration and extremely large integer positions fail unavailable; no physical/browser actuation endpoint. The launcher optionally reads an existing recording without starting SUMO. Eight further revised light/dark motion screenshots inspected, enabled control contrast checked >=4.5:1; no foreground/background theme inversion animation. See [visual evidence](V5_VISUAL_REPORT_20261204.md).
 
@@ -42,3 +42,6 @@ Interactive Cloud preview BLOCKED: SSH22 only, no HTTP preview entry/native forw
 Stopping new implementation only to reserve the remaining extended-session execution budget for final review/checkpoint/publication/report after seven verified increments; no claim of automatic credit exhaustion or complete showcase. No partial implementation files should remain after final publication. Preserve all research and external safety gates.
 
 Prior chronological checkpoints/failures: [extended archive](V5_PROGRESS_ARCHIVE_20261204_EXTENDED.md); [earlier daily report](V5_DAILY_20261204.md) and its linked archives remain evidence for their own revisions.
+
+
+Final publication/identity proof: actual GitHub commit object 4239593710f54484e615f7dddce591483a4fe89d confirms author Krishna Verma <krishnaverma8839@gmail.com> is attributed to **KrishnaVerma008**. Cloud CLI authentication independently remains **subhashinitunes0110**, with repository pull/push true. Intended connected **krishnaverma2025-byte** is a different identity; migration remains incomplete and the authorized existing-account fallback is preserved. Current published configuration and both automations remain unchanged. Main independently remains e0aea397cd8e973657e2ee03001743d796223a3b. Checkout was clean after implementation publication; latest fresh loopback session verifies all four routes 200, all three scoped role sign-ins, saved motion available and provider access DISABLED. Credentials remain only in a private 0600 temporary file outside the repository. This final documentation-only checkpoint requires its own normal push/remote verification and introduces no code change.
