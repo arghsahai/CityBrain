@@ -15,6 +15,7 @@ $('mission-panel').insertBefore(routeReview,$('mission-actions'));
 if(workspace==='control'){routeReview.insertBefore(document.querySelector('[data-mission=APPROVE]'),disruption);const advanced=disclosure($('mission-panel'),[$('driver-guidance')],'Advanced journey evidence');$('position-return')?.addEventListener('click',()=>{advanced.open=true;});}
 let reviewContext=null,roadSignature='',fleetMission;
 const fleetTools=workspace==='crew'?disclosure($('mission-actions'),[$('fleet-id').closest('label'),$('fleet-save'),$('fleet-unavailable')],'TEST fleet participation',true):null;
+if(fleetTools)fleetTools.id='crew-fleet-tools';
 const reviewCurrent=scope=>scope.auth===authGeneration&&scope.mission===selectedMission?.id&&role==='operator';
 function renderRouteReview(){
  const m=selectedMission,r=m?.recommendation,g=m?.guidance;

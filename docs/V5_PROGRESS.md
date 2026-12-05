@@ -36,7 +36,7 @@ Release plan and persistent execution rules prepared. Next product increment: au
 | Finding | Component | Acceptance | Status |
 | --- | --- | --- | --- |
 | F-UI-01 | Control mission actions | Show valid next actions and selected-mission tools; keep cancellation/recovery and authorized advanced functions accessible; real screenshots/lifecycle/keyboard checks | Verified in current control increment; stage/context, recovery, keyboard, full journey and inspected responsive evidence in V5_SPRINT_20261205.md |
-| F-UI-02 | Citizen/crew numeric controls | Map/readable primary workflow, numeric/edge recovery in explicit advanced TEST panel, consent/privacy/position recovery preserved | Open; current coordinates/edge inputs are primary |
+| F-UI-02 | Citizen/crew numeric controls | Map/readable primary workflow, numeric/edge recovery in explicit advanced TEST panel, consent/privacy/position recovery preserved | Verified in current citizen/crew increment; map click, hidden numeric recovery, readable maneuvers, receipt/GPS/keyboard regressions and responsive captures; see sprint report |
 | F-UI-03 | Hospital request view | Separate incoming/accepted/history with readable requirements and qualification/reservation/expiry semantics | Open; current mixed list |
 | F-NET-01 | Wider routing | Explicit audited network choice, fail closed on unresolved/restricted inputs, retained pilot regression, reachability/alignment/performance | Pending; inspect importer/graph integration |
 | F-AUTH-01 | Cloud Git identity | Intended auth, verified author/attribution, push, fresh restoration persistence | Partial: connector WRITE verified; Cloud CLI migration unverified |
@@ -51,3 +51,11 @@ Control increment partial files: dashboard/live/simplify.js, static serving/wiri
 
 
 Control increment verified: 32 focused pytest passes; six targeted browsers pass after the documented enrollment regression correction, plus full four-role both-leg rehearsal and new context/fleet/keyboard/logout test. 80+16 sanitized captures inspected; see [sprint report](V5_SPRINT_20261205.md). No historical/backend/controller weakening. Publish this coherent increment with the verified intended Git author; retain explicit authorized CLI fallback for Git transfer. Then continue F-UI-02 citizen/crew recovery simplification immediately; F-UI-03 hospital grouping and F-NET-01 audited graph selection follow. Full final matrix/integrity remains due after those increments.
+
+
+Control increment independently pushed/ls-remote/fetched at **1c8a5ee0a3a03f55daee81bd60364fc2cdbd8cdb**; connected GitHub commit object independently maps author/committer to krishnaverma2025-byte. Checkout clean before next work. F-UI-02 in progress: citizen map-first selected-location card and collapsible numeric/access/receipt recovery; crew manual TEST recovery and journey/location detail disclosures with GPS stop/status directly accessible; readable unknown-road guidance retaining edge IDs in advanced data. Preserve IDs/handlers/approvals/arrivals/privacy/consent and keyboard recovery. Affected simplify/product/workspaces/guidance files and meaningful role/location/browser regressions; no hospital or graph activation yet.
+
+
+F-UI-02 verified in current increment: mission/guidance20 passed; six relevant browsers (location after adapting real account disclosure), full quick and 80-capture actual map-click both-leg rehearsal passed with zero page/external/provider errors. Citizen/crew numeric/technical recovery moved out of primary view; GPS stop/status and consent preserved, private receipt lifecycle unchanged. Publish independently, then inspect/implement F-UI-03 hospital incoming/accepted/history grouping; preserve transaction/expiry/qualification and keyboard focus. Full final/integrity/legacy matrix still due.
+
+Final F-UI-02 follow-up: readable selected-point map caption now replaces raw coordinate text, native invalid coordinates open recovery without POST, focus checked. Citizen privacy/map-click checker and eight further caption captures passed after correcting one harness variable typo. No unverified role files remain after the containing commit.

@@ -6,7 +6,7 @@ import secrets
 import sys
 import threading
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from tools.browser_controls import reveal_test_recovery
+from tools.browser_controls import reveal_test_recovery,reveal_location_settings,reveal_receipt,reveal_role_access,choose_map_point
 from citybrain.chennai.network import PILOT
 from citybrain.live.missions import Missions
 from citybrain.live.server import Credentials,make_server
@@ -40,7 +40,8 @@ def main():
                 page.wait_for_function('()=>refreshing===0&&!missionBusy');page.evaluate('()=>testIntervals.forEach(clearInterval)');return page
             crew=page_for('crew',creds[0]);op=page_for('control',operator)
             expect(crew.locator('[data-mission=START]')).to_be_enabled()
-            crew.fill('#mission-edge',path[0]);crew.check('#gps-consent');crew.click('#gps-start');crew.wait_for_function('()=>gpsSession!==null')
+            reveal_location_settings(crew)
+            reveal_test_recovery(crew);crew.fill('#mission-edge',path[0]);crew.check('#gps-consent');crew.click('#gps-start');crew.wait_for_function('()=>gpsSession!==null')
             crew.evaluate('point=>testWatch({coords:{longitude:point[0],latitude:point[1],accuracy:5},timestamp:Date.now()})',point)
             expect(crew.locator('#gps-status')).to_contain_text('accuracy')
             service.store.delete('incidents',missions.get(keys[0])['incident_id'])
@@ -62,7 +63,7 @@ def main():
             for width in (800,390):
                 second.set_viewport_size(dict(width=width,height=900));assert second.evaluate('document.documentElement.scrollWidth<=innerWidth')
                 second.locator('#mission-recovery').screenshot(path=str(args.output/f'retained-recovery-{width}.png'))
-            second.fill('#longitude',str(point[0]));second.fill('#latitude',str(point[1]));second.fill('#mission-edge',path[0]);second.click('#fleet-save')
+            reveal_test_recovery(second);second.fill('#longitude',str(point[0]));second.fill('#latitude',str(point[1]));second.fill('#mission-edge',path[0]);second.click('#fleet-save')
             expect(second.locator('#notice')).to_contain_text('MANUAL_TEST');expect(second.locator('#mission-recovery')).to_have_text('')
             assert service.store.get('fleet','TEST-2')['available']
             assert not errors and not external

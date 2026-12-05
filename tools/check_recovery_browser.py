@@ -7,6 +7,7 @@ import sys
 import threading
 import time
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from tools.browser_controls import reveal_test_recovery,reveal_location_settings,reveal_receipt,reveal_role_access,choose_map_point
 from citybrain.chennai.network import PILOT
 from citybrain.live.missions import Missions
 from citybrain.live.server import Credentials,make_server
@@ -49,8 +50,10 @@ def main():
             denied=browser.new_context(viewport=dict(width=390,height=900));denied.grant_permissions([],origin=base)
             page=prepare(denied)
             assert page.evaluate("async()=> (await navigator.permissions.query({name:'geolocation'})).state")=='denied'
+            reveal_location_settings(page)
             page.click('#gps-start');expect(page.locator('#notice')).to_contain_text('consent required')
             assert service.store.get('gps','TEST-CREW-RECOVERY') is None
+            reveal_location_settings(page)
             page.check('#gps-consent');page.click('#gps-start')
             expect(page.locator('#gps-status')).to_contain_text('permission denied')
             expect(page.locator('#gps-consent')).not_to_be_checked()
@@ -64,6 +67,7 @@ def main():
             }});""")
             page=prepare(context)
             def start():
+                reveal_location_settings(page)
                 page.check('#gps-consent');page.click('#gps-start');page.wait_for_function('()=>gpsSession!==null')
             start();page.evaluate("point=>testWatches[0].ok({coords:{longitude:point[0],latitude:point[1],accuracy:5},timestamp:Date.now()})",point)
             expect(page.locator('#gps-status')).to_contain_text('accuracy')
@@ -73,6 +77,7 @@ def main():
             assert len(positions)==sent
             page.click('#gps-stop');page.wait_for_function('()=>!missionBusy')
             page.evaluate("""()=>{window.realApi=api;api=async(path,...args)=>{const result=await realApi(path,...args);if(path==='gps-start'){window.startPending=true;await new Promise(resolve=>window.releaseStart=resolve);}return result;};}""")
+            reveal_location_settings(page)
             page.check('#gps-consent');page.click('#gps-start');page.wait_for_function('()=>window.startPending===true')
             page.click('#gps-stop');expect(page.locator('#gps-consent')).not_to_be_checked();page.evaluate('releaseStart()');page.wait_for_function('()=>!missionBusy')
             assert page.evaluate('gpsWatch===null&&gpsSession===null&&testWatches.length===2');wait_inactive()

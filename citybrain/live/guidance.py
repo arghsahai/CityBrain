@@ -27,7 +27,8 @@ def guidance(mission,ambulance,graph,now=None):
             segments=[(a,b) for a,b in zip(points,points[1:]) if a!=b]
             if not segments:continue
             incoming=heading(*segments[0]);outgoing=heading(*segments[-1])
-            label=graph.edges.get(edge['edge'],{}).get('name') or edge['edge']
+            name=graph.edges.get(edge['edge'],{}).get('name')
+            label=name if name and name!=edge['edge'] else 'the mapped TEST road'
             steps.append(dict(edge=edge['edge'],instruction=('Start along' if previous is None else maneuver(previous,incoming))+' '+label))
             previous=outgoing
     hospital=route.get('hospital') or {}

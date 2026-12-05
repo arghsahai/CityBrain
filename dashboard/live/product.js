@@ -54,7 +54,7 @@ function renderProduct(){
   for(const button of document.querySelectorAll('[data-mission]'))if(!button.hasAttribute('data-operator-only'))button.classList.toggle('stage-hidden',button.disabled);
   const atSite=m?.state==='AT_INCIDENT',assessed=m?.state==='ASSESSED';
   assessmentCard.hidden=!atSite;
-  if(atSite){if($('crew-qualified').closest('label').parentElement!==assessmentCard)assessmentCard.insertBefore($('crew-qualified').closest('label'),assessmentCard.querySelector('button'));if(missionSheet.nextElementSibling!==guidance)panel.insertBefore(missionSheet,guidance);missionSheet.open=true;}else{if($('crew-qualified').closest('label').parentElement!==missionSheet)missionSheet.append($('crew-qualified').closest('label'));if(panel.lastElementChild!==missionSheet)panel.append(missionSheet);}
+  if(atSite){if($('crew-qualified').closest('label').parentElement!==assessmentCard)assessmentCard.insertBefore($('crew-qualified').closest('label'),assessmentCard.querySelector('button'));const anchor=$('crew-journey-details')||guidance;if(missionSheet.nextElementSibling!==anchor)panel.insertBefore(missionSheet,anchor);missionSheet.open=true;}else{if($('crew-qualified').closest('label').parentElement!==missionSheet)missionSheet.append($('crew-qualified').closest('label'));if(panel.lastElementChild!==missionSheet)panel.append(missionSheet);}
   if(previousStage!==m?.state&&atSite)gpsSettings.open=false;previousStage=m?.state;
   for(const id of ['patient-count','crew-icu','crew-trauma','crew-urgency','crew-transport','crew-oxygen','crew-isolation','crew-logistics'])$(id).closest('label').classList.toggle('stage-hidden',!atSite);
   $('hospital-rank').classList.toggle('stage-hidden',!assessed);$('mission-hospital').closest('label').classList.toggle('stage-hidden',!assessed);
@@ -62,8 +62,8 @@ function renderProduct(){
   $('crew-confirmed').closest('label').classList.toggle('stage-hidden',!m?.state.startsWith('EN_ROUTE'));
   $('crew-qualified').closest('label').classList.toggle('stage-hidden',!atSite&&!assessed&&!m?.hospital_id);
  }
- if(workspace==='citizen'&&document.querySelector('aside').lastElementChild!==$('access-panel'))document.querySelector('aside').append($('access-panel'));
- if(workspace==='citizen'&&pin)document.querySelector('.map-title p').textContent='Selected: '+pin.map(n=>n.toFixed(5)).join(', ');
+ if(workspace==='citizen'&&!$('citizen-access')&&document.querySelector('aside').lastElementChild!==$('access-panel'))document.querySelector('aside').append($('access-panel'));
+ if(workspace==='citizen'&&pin)document.querySelector('.map-title p').textContent='Selected TEST map point · review before reporting';
  if(workspace==='hospital'&&role==='hospital'){
   if($('transport-inbox').nextElementSibling!==$('hospital-form'))$('hospital-panel').insertBefore($('transport-inbox'),$('hospital-form'));
   const h=state?.hospitals.find(h=>h.id===facility),s=h?.status;facilitySummary.replaceChildren();

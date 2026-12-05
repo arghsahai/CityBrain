@@ -11,7 +11,7 @@ function renderWorkspace(){
  const [title,summary]=workspaceTitles[workspace];$('workspace-title').textContent=title;$('workspace-summary').textContent=summary;
  if(workspace==='overview')return;
  const required=workspaceRole[workspace],authorized=!required||role===required;
- const panels={citizen:['report','receipt-panel','access-panel'],crew:['access-panel','mission-panel'],hospital:['access-panel','hospital-panel'],control:['access-panel','signal-demo-panel','coverage-panel','operator-panel','mission-panel','crew-admin','hospital-panel','traffic-test-panel']}[workspace];
+ const panels={citizen:['report','receipt-panel','access-panel','citizen-access'],crew:['access-panel','mission-panel'],hospital:['access-panel','hospital-panel'],control:['access-panel','signal-demo-panel','coverage-panel','operator-panel','mission-panel','crew-admin','hospital-panel','traffic-test-panel']}[workspace];
  for(const panel of document.querySelectorAll('aside > .panel:not(#workspace-position)'))panel.classList.toggle('workspace-hidden',!panels.includes(panel.id)||(!authorized&&panel.id!=='access-panel'));
  if(workspace!=='hospital')for(const row of $('hospitals').children)row.classList.remove('workspace-hidden');
  $('workspace-summary').textContent=authorized?summary:summary+' Sign in with the '+required+' credential to access this workspace.';
@@ -34,9 +34,9 @@ function renderCitizenTimeline(result){
 function resetReceipt(clearKey=false){
  receiptGeneration++;receiptRequest?.controller.abort();receiptRequest=null;
  $('receipt-panel').setAttribute('aria-busy','false');$('citizen-state').textContent='';$('citizen-timeline').replaceChildren();
- if(clearKey)$('citizen-id').value='';
+ if(clearKey){$('citizen-id').value='';if($('citizen-recovery'))$('citizen-recovery').open=false;}
 }
-function setCitizenReceipt(key){resetReceipt(true);$('citizen-id').value=key;void refreshReceipt(true);}
+function setCitizenReceipt(key){resetReceipt(true);$('citizen-id').value=key;if($('citizen-recovery'))$('citizen-recovery').open=true;void refreshReceipt(true);}
 async function refreshReceipt(force=false){
  const key=$('citizen-id').value.trim();
  if(!key){resetReceipt();return;}
@@ -55,7 +55,7 @@ async function refreshReceipt(force=false){
  }finally{if(receiptRequest===request){receiptRequest=null;$('receipt-panel').setAttribute('aria-busy','false');}}
 }
 $('citizen-check').onclick=()=>{void refreshReceipt(true);};
-$('citizen-clear').onclick=()=>{resetReceipt(true);$('citizen-id').focus();};
+$('citizen-clear').onclick=()=>{resetReceipt(true);($('citizen-recovery')?.querySelector('summary')||$('citizen-id')).focus();};
 $('citizen-id').addEventListener('input',()=>resetReceipt());
 $('citizen-id').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();void refreshReceipt(true);}});
 window.addEventListener('pagehide',()=>resetReceipt(true));

@@ -7,7 +7,7 @@ import sys
 import threading
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from tools.browser_controls import reveal_test_recovery
+from tools.browser_controls import reveal_test_recovery,reveal_location_settings,reveal_receipt,reveal_role_access,choose_map_point
 from citybrain.chennai.network import PILOT
 from citybrain.live.missions import Missions
 from citybrain.live.server import Credentials, make_server
@@ -107,10 +107,11 @@ def main():
             expect(op.locator('#mission-state')).to_have_text('ASSIGNED')
             crew.click('#mission-refresh')
             expect(crew.locator('#mission-state')).to_have_text('ASSIGNED')
-            crew.fill('#mission-incident-edge', path[10])
+            reveal_test_recovery(crew);crew.fill('#mission-incident-edge', path[10])
             context.grant_permissions(['geolocation'], origin=base)
             location=service.graph.point_at(path[0], .5)
             context.set_geolocation(dict(longitude=location[0],latitude=location[1],accuracy=5))
+            reveal_location_settings(crew)
             crew.check('#gps-consent');crew.click('#gps-start')
             crew.wait_for_function("() => selectedMission?.guidance?.position_source==='DEVICE_GPS_TEST'")
             expect(crew.locator('#gps-status')).to_contain_text('accuracy')
@@ -133,6 +134,7 @@ def main():
                 expect(crew.locator('#driver-metrics')).to_contain_text('remaining')
                 expect(crew.locator('#driver-steps li').first).to_contain_text('Start along')
                 expect(crew.locator('[data-mission="START"]')).to_be_disabled()
+                reveal_location_settings(crew)
                 crew.click('#driver-reassess')
                 crew.wait_for_function("()=>selectedMission?.recommendation?.status==='PENDING_OPERATOR_REVIEW'")
                 expect(crew.locator('[data-mission=ARRIVE]')).to_be_disabled()
@@ -183,7 +185,7 @@ def main():
             assert crew.evaluate("token==='' && selectedMission===null")
             citizen=context.new_page();citizen.goto(base+'/citizen?fallback=1')
             expect(citizen.locator('#workspace-title')).to_have_text('Report a TEST accident')
-            citizen.fill('#longitude',str(location[0]));citizen.fill('#latitude',str(location[1]))
+            reveal_test_recovery(citizen);citizen.fill('#longitude',str(location[0]));citizen.fill('#latitude',str(location[1]))
             citizen.select_option('#incident-type','ROAD_HAZARD');citizen.check('#confirm')
             citizen.locator('#report-form button[type=submit]').click()
             expect(citizen.locator('#notice')).to_contain_text('PENDING_VERIFICATION')

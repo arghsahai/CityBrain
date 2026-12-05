@@ -20,3 +20,13 @@ def test_cardinal_maneuvers_wrap_and_safety_label():
         assert guidance(m,None,graph)['steps']==[]
     m['state']='EN_ROUTE_TO_INCIDENT';m['recommendation']['status']='UNAVAILABLE'
     assert guidance(m,None,graph)['eta_seconds'] is None
+
+
+def test_unnamed_road_guidance_is_readable_without_fabricated_street_name():
+    key='-828326397#2';graph=SimpleNamespace(edges={key:dict(name=key)})
+    m=dict(state='EN_ROUTE_TO_INCIDENT',recommendation=dict(id='reviewed',status='APPROVED',
+        geometry=[dict(edge=key,coordinates=[[80,13],[80,13.01]])],components=[],eta_seconds=30))
+    for name in (None,key,''):
+        graph.edges[key]['name']=name;g=guidance(m,None,graph)
+        assert g['steps'][0]['instruction']=='Start along the mapped TEST road'
+        assert g['steps'][0]['edge']==key and not g['field_validated']

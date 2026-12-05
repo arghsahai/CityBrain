@@ -6,6 +6,7 @@ import secrets
 import sys
 import threading
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from tools.browser_controls import reveal_test_recovery,reveal_location_settings,reveal_receipt,reveal_role_access,choose_map_point
 from citybrain.live.server import Credentials,make_server
 from citybrain.live.service import LiveService
 
@@ -28,7 +29,7 @@ def main():
                 page=context.new_page();page.on('pageerror',lambda e:errors.append(str(e)))
                 page.on('request',lambda r:reports.append(1) if r.method=='POST' and r.url.endswith('/api/live/incidents') else None)
                 page.goto(base+'/citizen?fallback=1');page.wait_for_function('()=>state!==null&&refreshing===0')
-                page.fill('#longitude',str(a[0]));page.fill('#latitude',str(a[1]));return page
+                reveal_test_recovery(page);page.fill('#longitude',str(a[0]));page.fill('#latitude',str(a[1]));return page
             denied=browser.new_context(viewport=dict(width=390,height=900));denied.grant_permissions([],origin=base)
             page=prepare(denied);assert page.evaluate("async()=> (await navigator.permissions.query({name:'geolocation'})).state")=='denied'
             page.click('#location');expect(page.locator('#location-status')).to_contain_text('permission denied')
@@ -57,7 +58,7 @@ def main():
                 expect(page.locator('#location-status')).to_contain_text('outside' if kind=='outside' else 'invalid or stale');at(a)
             index=start();expect(page.locator('#location-status')).to_contain_text('timed out',timeout=16000)
             assert page.evaluate('locationSelection===null');fix(index,b);at(a)
-            index=start();page.click('#logout');fix(index,b);at(a);assert page.evaluate('locationSelection===null')
+            index=start();reveal_role_access(page);page.click('#logout');fix(index,b);at(a);assert page.evaluate('locationSelection===null')
             index=start();page.locator('#location-cancel').press('Enter');fix(index,b);at(a)
             for width in (390,800):
                 page.set_viewport_size(dict(width=width,height=900));assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')

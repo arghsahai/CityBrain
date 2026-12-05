@@ -4,8 +4,8 @@ Inspected actual index.html, workspaces.js, missions.js, product.js, route_revie
 
 | Role | Essential / contextual default | Advanced / diagnostic | Current sprint status |
 | --- | --- | --- | --- |
-| Citizen | Map or explicit device consent, selected point/confirmation, minimal report, private response timeline/recovery/forget | Numeric coordinate recovery, separate role sign-in | Next increment; coordinates currently primary |
-| Crew | Map/HUD, destination/remaining ETA/distance, next action, route warning, explicit arrivals, assessment/hospital decisions, GPS consent/stop | Manual position/edge recovery, full steps/history/source | Existing grouping verified; recovery clutter next |
+| Citizen | Map or explicit device consent, selected point/confirmation, minimal report, private response timeline/recovery/forget | Numeric coordinate recovery, separate role sign-in | Verified map-first default and private/native recovery; see sprint evidence |
+| Crew | Map/HUD, destination/remaining ETA/distance, next action, route warning, explicit arrivals, assessment/hospital decisions, GPS consent/stop | Manual position/edge recovery, full steps/history/source | Verified manual recovery/details disclosures and primary GPS cleanup |
 | Hospital | Identity/freshness/capacity, individual qualified incoming decision, accepted/reserved TEST capacity | Detailed request history/source/IDs | Mixed request list needs grouping |
 | Control | Selected mission, next decision, actual resource cards/focus, exact approval, explicit assignment, cancellation/recovery | Manual coordinates/edge/facility IDs, fleet enrollment, legacy one-resource route tools, raw agent/history evidence, simulator diagnostics | Stage simplification under verification |
 
@@ -122,7 +122,7 @@ Inspected actual index.html, workspaces.js, missions.js, product.js, route_revie
 | --- | --- |
 | theme-toggle; map-north/zoom-in/zoom-out/recenter/fit | Essential theme/map controls, actual geometry/position only; polling must not reset camera |
 | Map layers & coverage / pilot/city / optional OSM / map-footer | Advanced display/provenance; city display is not routing coverage; external tiles explicitly opt-in |
-| Journey HUD / maneuver / remaining metrics / destination | Essential crew navigation, approximate geometry only; unreadable internal edge fallback is an open crew simplification finding |
+| Journey HUD / maneuver / remaining metrics / destination | Essential crew navigation, approximate geometry only; unnamed roads now use the mapped TEST road while retaining edge IDs in advanced data |
 | Mission summary / control-next / control-empty / stage actions | Essential/contextual; stage relevant only, original approval/staleness/busy/recovery gates remain |
 | Resource recommendation cards / fleet-ranking | Contextual selection and actual-position focus; never automatic assignment; ETA/distance/availability/source/suitability limitations retained |
 | Fleet cards / fleet-enrolment | Contextual real TEST position focus; advanced scoped enrollment and secret reveal/clear; no hidden credential logs |

@@ -70,3 +70,43 @@ if(workspace==='control'){
  const previousGuidance=renderDriverGuidance;renderDriverGuidance=function(){previousGuidance();renderSimpleControl();};
  renderSimpleControl();
 }
+
+if(workspace==='citizen'){
+ const form=$('report-form'),locationCard=element('section','selected-location');locationCard.append(element('small','','1 · CHOOSE AND CONFIRM LOCATION'));
+ const selected=element('p');selected.id='citizen-location-summary';selected.setAttribute('role','status');locationCard.append(selected);form.prepend(locationCard);
+ const coordinates=disclosure(form,[$('longitude').closest('.pair')],'Advanced coordinate recovery');coordinates.id='citizen-coordinates';
+ const optional=disclosure(form,[$('description').closest('label')],'Optional TEST incident detail');optional.id='citizen-detail';
+ const receipt=disclosure($('receipt-panel'),[$('citizen-id'),$('citizen-check')],'Private receipt and recovery');receipt.id='citizen-recovery';
+ const access=element('details','panel');access.id='citizen-access';access.append(element('summary','','Authorized TEST workspace sign-in'),$('access-panel'));$('workspace-actions').append(access);
+ form.addEventListener('invalid',event=>{if(coordinates.contains(event.target))coordinates.open=true;},true);
+ function selectedLocation(){const valid=[$('longitude'),$('latitude')].every(n=>n.value.trim()!==''&&Number.isFinite(Number(n.value)));selected.textContent=valid?'Location selected. Confirm the map point before reporting. Road matching is checked on submission; no address is inferred.':'Tap a road on the map or choose your current location. Nothing is reported until you confirm and submit.';}
+ for(const id of ['longitude','latitude'])$(id).addEventListener('input',selectedLocation);
+ const previousPin=setPin;setPin=function(point){previousPin(point);selectedLocation();renderProduct();};
+ selectedLocation();
+}
+
+if(workspace==='crew'){
+ const panel=$('mission-panel'),header=$('mission-summary'),recovery=disclosure(missionSheet,[],'Manual TEST position and resource recovery');recovery.id='crew-test-recovery';
+ recovery.append(element('p','','While parked, select a map point or enter coordinates, confirm the directed road if needed, then explicitly update the TEST position. This never confirms arrival.'));
+ recovery.append($('workspace-position'),$('mission-incident-edge').closest('label'),$('mission-edge').closest('label'),$('mission-position'));
+ if(fleetTools)recovery.append(fleetTools);
+ for(const node of [...missionSheet.children])if(node.tagName==='P'&&node.textContent.startsWith('Use the longitude'))node.remove();
+ const journey=disclosure(panel,[$('driver-guidance')],'Journey details and TEST location sharing');journey.id='crew-journey-details';
+ header.append($('driver-edit-position'),$('gps-stop'),$('gps-status'));
+ const fix=element('p','location-summary');fix.id='crew-location-summary';header.append(fix);
+ const share=element('button','','TEST location settings');share.id='crew-location-settings';share.type='button';share.onclick=()=>{journey.open=true;gpsSettings.open=true;$('gps-consent').focus();};header.append(share);
+ $('driver-edit-position').textContent='Manual TEST position';$('driver-edit-position').addEventListener('click',()=>{recovery.open=true;missionSheet.open=true;});
+ $('position-return').addEventListener('click',()=>{journey.open=true;});
+ const previousPoint=selectPoint;selectPoint=function(point){previousPoint(point);if(role==='crew'){recovery.open=true;missionSheet.open=true;say('Map point selected for manual TEST recovery. Review direction, then explicitly update position. Arrival is a separate confirmation.');}};
+ let identity='';
+ function renderSimpleCrew(){
+  if(role!=='crew'){recovery.open=false;journey.open=false;fix.textContent='';identity='';return;}
+  if(identity!==selectedMission?.id){recovery.open=false;journey.open=false;identity=selectedMission?.id;}
+  const g=selectedMission?.guidance;
+  fix.textContent=g?.position_source==='DEVICE_GPS_TEST'?(g.position_stale?'Device fix stale':'Device TEST fix')+(typeof g.device?.accuracy_m==='number'?' · accuracy ±'+Math.round(g.device.accuracy_m)+' m':'')+' · '+(g.position_updated_at?new Date(g.position_updated_at).toLocaleTimeString():'time unknown'):'Manual TEST position · no device tracking';
+  share.hidden=!selectedMission||!!selectedMission.recovery;
+ }
+ const previousWorkspace=renderWorkspace;renderWorkspace=function(){previousWorkspace();renderSimpleCrew();};
+ const previousGuidance=renderDriverGuidance;renderDriverGuidance=function(){previousGuidance();renderSimpleCrew();};
+ renderSimpleCrew();
+}

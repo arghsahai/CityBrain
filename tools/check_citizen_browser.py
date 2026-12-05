@@ -6,6 +6,7 @@ import secrets
 import sys
 import threading
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from tools.browser_controls import reveal_test_recovery,reveal_location_settings,reveal_receipt,reveal_role_access,choose_map_point
 from citybrain.live.missions import Missions
 from citybrain.live.server import Credentials,make_server
 from citybrain.live.service import LiveService
@@ -44,7 +45,15 @@ def main():
                   if(held){window.receiptHeld=true;await new Promise(resolve=>window.releaseReceipt=resolve);window.receiptDelivered=true;if(fail)throw new Error('Injected obsolete failure');}
                   return result;
                 };}""",fail)
-            def check(page,key):page.fill('#citizen-id',key);page.locator('#citizen-id').press('Enter')
+            def check(page,key):reveal_receipt(page);page.fill('#citizen-id',key);page.locator('#citizen-id').press('Enter')
+            empty=page_for();empty.check('#confirm');empty.locator('#report-form button[type=submit]').click();expect(empty.locator('#longitude')).to_be_visible();expect(empty.locator('#longitude')).to_be_focused();assert not reports
+            choose_map_point(empty,point);expect(empty.locator('.map-title p')).to_have_text('Selected TEST map point · review before reporting');empty.locator('#citizen-coordinates > summary').click()
+            for width in (390,430,800,1440):
+                for theme in ('light','dark'):
+                    empty.set_viewport_size(dict(width=width,height=1000));empty.evaluate('t=>document.documentElement.dataset.theme=t',theme)
+                    empty.evaluate("()=>{const n=document.getElementById('report'),aside=document.querySelector('aside');if(innerWidth>800){scrollTo(0,0);aside.scrollTop+=n.getBoundingClientRect().top-aside.getBoundingClientRect().top;}else scrollTo(0,n.getBoundingClientRect().top+scrollY-12);}")
+                    assert empty.evaluate('document.documentElement.scrollWidth<=innerWidth');empty.screenshot(path=str(args.output/f'citizen-simple-{width}-{theme}.png'),animations='disabled')
+            empty.close()
             page=page_for();hold(page);check(page,keys[0]);page.wait_for_function('()=>window.receiptHeld===true')
             missions.action(keys[0],dict(action='VERIFY'))
             check(page,keys[1]);expect(page.locator('#citizen-state')).to_contain_text('VERIFIED')
@@ -60,8 +69,8 @@ def main():
             expect(page.locator('#citizen-id')).to_have_value('');expect(page.locator('#citizen-state')).to_have_text('')
             expect(page.locator('#citizen-timeline')).to_have_text('');expect(page.locator('#receipt-panel')).to_have_attribute('aria-busy','false')
             # Timeout/retry uses the actual shared eight-second deadline.
-            page=page_for();page.fill('#token',operator);page.locator('#token').press('Enter');expect(page.locator('#role')).to_contain_text('OPERATOR')
-            page.fill('#citizen-id',keys[0])
+            page=page_for();reveal_role_access(page);page.fill('#token',operator);page.locator('#token').press('Enter');expect(page.locator('#role')).to_contain_text('OPERATOR')
+            reveal_receipt(page);page.fill('#citizen-id',keys[0])
             assert page.evaluate("""async()=>{const original=fetch;fetch=(url,options)=>String(url).includes('mission-timeline?')?new Promise((resolve,reject)=>options.signal.addEventListener('abort',()=>reject(new DOMException('Timeout','AbortError')))):original(url,options);
               try{await refreshReceipt(true);return document.getElementById('citizen-state').textContent.includes('Status unavailable')&&receiptRequest===null;}
               finally{fetch=original;}}

@@ -2,7 +2,7 @@
 import argparse,json,secrets,sys,threading
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from tools.browser_controls import reveal_test_recovery
+from tools.browser_controls import reveal_test_recovery,reveal_location_settings,reveal_receipt,reveal_role_access,choose_map_point
 from citybrain.chennai.network import PILOT
 from citybrain.live.missions import Missions
 from citybrain.live.server import Credentials,make_server
@@ -48,9 +48,9 @@ def main():
                 if target:page.locator(target).scroll_into_view_if_needed()
                 else:page.evaluate("()=>{scrollTo(0,0);document.querySelector('aside').scrollTop=0;}")
                 assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),(name,width,theme)
-                filename=f'{name}-{width}-{theme}.png';page.screenshot(path=str(a.output/filename),animations='disabled',mask_color='#64748b',mask=[page.locator('#citizen-id:visible'),page.locator('#crew-issued-token:visible'),page.locator('#mission-choice:visible'),page.locator('#mission-detail:visible')])
+                filename=f'{name}-{width}-{theme}.png';page.screenshot(path=str(a.output/filename),animations='disabled',style='#citizen-id,#mission-choice,#mission-detail,#crew-issued-token{color:transparent!important;-webkit-text-fill-color:transparent!important;background:#64748b!important}')
                 captures.append(filename)
-        citizen=pages['citizen'];location=service.graph.point_at(path[10],.5);citizen.fill('#longitude',str(location[0]));citizen.fill('#latitude',str(location[1]));capture(citizen,'citizen-report')
+        citizen=pages['citizen'];location=service.graph.point_at(path[10],.5);choose_map_point(citizen,location);capture(citizen,'citizen-report')
         citizen.select_option('#incident-type','ROAD_HAZARD');citizen.check('#confirm');citizen.locator('#report-form button[type=submit]').click();expect(citizen.locator('#citizen-state')).to_contain_text('REPORTED');capture(citizen,'citizen-timeline','#receipt-panel')
         crew=pages['crew'];crew.click('#map-fit');before=crew.evaluate('viewBounds');crew.click('#map-zoom-in');zoomed=crew.evaluate('viewBounds');assert zoomed[2]-zoomed[0]<before[2]-before[0];crew.evaluate('()=>refresh()');assert crew.evaluate('viewBounds')==zoomed;crew.click('#map-fit');capture(crew,'crew-navigation')
         op=pages['control'];op.select_option('#mission-choice',rank_key);op.click('#mission-refresh');reveal_test_recovery(op);op.fill('#mission-incident-edge',path[10]);op.click('#mission-rank');expect(op.locator('#fleet-ranking')).to_contain_text('TEST-2');op.locator('[data-resource]').first.click();expect(op.locator('[data-resource]').first).to_have_attribute('aria-pressed','true');assert missions.get(rank_key)['state']=='VERIFIED';assert op.evaluate('resourceFocus?.source==="MANUAL_TEST"');capture(op,'control-resources','#fleet-ranking')
