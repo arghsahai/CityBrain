@@ -28,11 +28,11 @@ def main():
     credential=missions.crew.enroll(dict(crew_id='TEST-CREW-RECOVERY',ambulance_id='TEST-RECOVERY'))['token']
     server=make_server(service,Credentials(secrets.token_urlsafe(32)),0);thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
     base=f'http://127.0.0.1:{server.server_port}';errors=[];external=[];positions=[]
-    def wait_inactive():
+    def wait_inactive(page):
         for _ in range(100):
             row=service.store.get('gps','TEST-CREW-RECOVERY')
             if row and not row['active']:return
-            time.sleep(.05)
+            page.wait_for_timeout(50)  # Pump Playwright so routed keepalive can reach the server.
         raise AssertionError('Device session not stopped')
     try:
         with sync_playwright() as p:
@@ -57,7 +57,7 @@ def main():
             page.check('#gps-consent');page.click('#gps-start')
             expect(page.locator('#gps-status')).to_contain_text('permission denied')
             expect(page.locator('#gps-consent')).not_to_be_checked()
-            assert page.evaluate('gpsWatch===null&&gpsSession===null');wait_inactive()
+            assert page.evaluate('gpsWatch===null&&gpsSession===null');wait_inactive(page)
             assert service.store.get('fleet','TEST-RECOVERY')['source']=='MANUAL_TEST'
             page.screenshot(path=str(args.output/'permission-denied-390.png'),full_page=True);denied.close()
             context=browser.new_context(viewport=dict(width=800,height=900))
@@ -80,10 +80,10 @@ def main():
             reveal_location_settings(page)
             page.check('#gps-consent');page.click('#gps-start');page.wait_for_function('()=>window.startPending===true')
             page.click('#gps-stop');expect(page.locator('#gps-consent')).not_to_be_checked();page.evaluate('releaseStart()');page.wait_for_function('()=>!missionBusy')
-            assert page.evaluate('gpsWatch===null&&gpsSession===null&&testWatches.length===2');wait_inactive()
+            assert page.evaluate('gpsWatch===null&&gpsSession===null&&testWatches.length===2');wait_inactive(page)
             page.evaluate('()=>{api=realApi;}');start()
             page.reload();expect(page.locator('#role')).to_contain_text('PUBLIC');expect(page.locator('#mission-panel')).to_be_hidden()
-            assert page.evaluate("token===''&&gpsSession===null&&testWatches.length===0");wait_inactive()
+            assert page.evaluate("token===''&&gpsSession===null&&testWatches.length===0");wait_inactive(page)
             assert not errors,errors;assert not external,external
             result=dict(actual_browser_permission_denial=True,explicit_consent_required=True,denial_stops_watch_and_session=True,
                 emulated_old_callbacks_ignored=True,pending_start_cancelled_and_compensated=True,reload_clears_credentials=True,

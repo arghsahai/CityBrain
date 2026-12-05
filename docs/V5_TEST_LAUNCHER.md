@@ -82,3 +82,7 @@ Hospital defaults now separate incoming requests, accepted transports and reques
 ## Optional expanded retained TEST area
 
 The pilot remains default. Follow [V5_ROUTING_PROFILES.md](V5_ROUTING_PROFILES.md) to build/review a new retained bundle and explicitly select the4,672-road disposable profile. `--check` also validates that selection. The expanded demonstration uses reachable Sri Meenachi Hospital; unmatched Tagore is excluded without widening road matching. Private credential/shutdown/provider rules above remain unchanged.
+
+## Ambiguous directed-road recovery
+
+If ranking, assignment, route recommendation or manual TEST position rejects an ambiguous direction, use **Choose the intended TEST road**. Inspect an actual candidate and its highlighted directed geometry (geometry arrow is not device heading). **Use this road for explicit retry** only fills the recovery field; explicitly retry the action named in the panel. Dismiss returns focus to that action. Changing mission, manual coordinates, resource or session invalidates pending recovery; no automatic replay or guessed direction occurs. GPS updates still reject ambiguous fixes and require explicit manual recovery where needed.

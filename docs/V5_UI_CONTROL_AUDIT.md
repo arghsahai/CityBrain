@@ -136,3 +136,7 @@ Inspected actual index.html, workspaces.js, missions.js, product.js, route_revie
 | Operations navigation | Essential six sections: Incidents, Active missions, Fleet, Hospitals, Traffic, Simulation |
 
 Redundant primary presentation consists of simultaneous inactive stage forms, repeated technical summaries and numeric/JSON-first input. Only presentation is removed or relocated; original agents/planner/research and authorized tools remain. Each role requires separate functional/keyboard/responsive evidence before calling this fully implemented.
+
+### Directed-road recovery follow-up
+
+New dynamic contextual controls: `mission-road-candidate` selects/previews an actual server candidate; `mission-road-confirm` prepares an existing recovery field without a write/replay; `mission-road-dismiss` clears candidates/returns focus. Exact edge identifier remains advanced. Candidate context is bound to auth generation/credential/mission/coordinates/resource, invalidated on changes/logout/uncertainty. The original102 static-control inventory remains the audited starting inventory, not an inflated final static-control count.

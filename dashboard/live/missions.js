@@ -28,7 +28,8 @@ async function missionAction(action){
  if(action==='ASSESS')body.assessment={patient_count:Number(document.getElementById('patient-count').value),icu:document.getElementById('crew-icu').checked,trauma:document.getElementById('crew-trauma').checked,qualified:body.qualified,urgency:document.getElementById('crew-urgency').value,transport_required:document.getElementById('crew-transport').checked,required_capabilities:[...(document.getElementById('crew-oxygen').checked?['OXYGEN']:[]),...(document.getElementById('crew-isolation').checked?['ISOLATION']:[])],logistics:document.getElementById('crew-logistics').value?[document.getElementById('crew-logistics').value]:[]};
  const result=await api('mission-action',body);say('TEST mission '+result.state);await missionRefresh();
 }
-document.getElementById('mission-choice').onchange=()=>missionWrite(missionRefresh);
+// Selection is a read: keep it current while an earlier mutation remains locked.
+document.getElementById('mission-choice').onchange=()=>{void act(missionRefresh);};
 for(const b of document.querySelectorAll('[data-mission]'))b.onclick=()=>missionWrite(()=>missionAction(b.dataset.mission));
 document.getElementById('mission-refresh').onclick=()=>missionWrite(missionRefresh);
 async function fleetParticipation(available){

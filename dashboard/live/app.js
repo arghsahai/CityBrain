@@ -11,6 +11,7 @@ async function api(path,body,options={}){
   const obsolete=()=>Object.assign(new Error('Obsolete session response discarded'),{obsolete:true,requestGeneration:generation,requestToken:credential});
   if(body&&path!=='gps-stop'&&uncertainWrite)throw new Error('Review the refreshed state and explicitly acknowledge the uncertain action before making changes.');
   if(connectionUnavailable&&body&&path!=='gps-stop')throw new Error('Connection unavailable. Retry connection and review current state before making changes.');
+  const roadRequest=typeof captureMissionRoadRequest==='function'?captureMissionRoadRequest(path,body):null;
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000),cancel=()=>controller.abort();
   if(options.signal){options.signal.addEventListener('abort',cancel,{once:true});if(options.signal.aborted)cancel();}
   try{
@@ -22,7 +23,7 @@ async function api(path,body,options={}){
   }catch(cause){
     if(cause.obsolete||!current())throw obsolete();
     const error=new Error(cause.message);error.status=cause.status;error.detail=cause.detail;
-    error.requestToken=credential;error.requestGeneration=generation;
+    error.requestToken=credential;error.requestGeneration=generation;error.roadRequest=roadRequest;
     error.unavailable=!error.status||error.status>=500;
     error.uncertainWrite=error.unavailable&&!!body&&path!=='gps-stop';
     if(error.unavailable)error.message=(controller.signal.aborted?'Connection timed out. ':'Connection unavailable. ')+(error.uncertainWrite?'The action may have reached the server. Refresh current state before trying again.':'Retry to reload current state.');
@@ -196,13 +197,14 @@ async function refresh(){
  finally{if(generation===authGeneration)refreshing--;}
 }
 
-function clearPrivateState(){authGeneration++;stateRequest++;refreshing=0;cancelLocationSelection();if(typeof resetReceipt==='function')resetReceipt();if(typeof clearTransportInbox==='function')clearTransportInbox();if(typeof clearMissionView==='function')clearMissionView();role=null;facility=null;crewSession=null;pendingDirection=null;incidentEdges.clear();$('direction-box').hidden=true;if(state){state={...state,signal_demo:null,hospitals:state.hospitals.map(h=>({...h,status:null,availability:'UNKNOWN',freshness:'UNKNOWN'})),incidents:[],ambulance:null,recommendation:null,history:[]};render();}}
+function clearPrivateState(){authGeneration++;if(typeof clearMissionRoadChoice==='function')clearMissionRoadChoice();stateRequest++;refreshing=0;cancelLocationSelection();if(typeof resetReceipt==='function')resetReceipt();if(typeof clearTransportInbox==='function')clearTransportInbox();if(typeof clearMissionView==='function')clearMissionView();role=null;facility=null;crewSession=null;pendingDirection=null;incidentEdges.clear();$('direction-box').hidden=true;if(state){state={...state,signal_demo:null,hospitals:state.hospitals.map(h=>({...h,status:null,availability:'UNKNOWN',freshness:'UNKNOWN'})),incidents:[],ambulance:null,recommendation:null,history:[]};render();}}
 const conflictErrors=new Set(['INCIDENT_RETAINED_DATA_UNAVAILABLE','AMBULANCE_RETAINED_DATA_UNAVAILABLE','ASSIGNMENT_RETAINED_DATA_MISMATCH','AMBULANCE_UNAVAILABLE_OR_UNREACHABLE','INVALID_MISSION_TRANSITION','INVALID_RECOMMENDATION_TRANSITION','RECOMMENDATION_CHANGED_REVIEW_AGAIN','MISSION_TERMINAL','TRANSPORT_REQUEST_NOT_PENDING','ACCEPTED_FACILITY_NO_LONGER_SUITABLE','FRESH_CAPACITY_AND_CAPABILITIES_REQUIRED','MISSION_HOSPITAL_ACCEPTANCE_REQUIRED']);
 async function act(action){
  const generation=authGeneration;
  try{await action();if(generation===authGeneration)await refresh();}
  catch(error){
   if(obsoleteResponse(error))return;
+  if(typeof offerMissionRoadChoice==='function'&&offerMissionRoadChoice(error))return;
   connectionFailed(error);
   if(conflictErrors.has(error.message)&&token&&!connectionUnavailable){
    const requestToken=token;await refresh();
