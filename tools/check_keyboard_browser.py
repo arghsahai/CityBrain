@@ -6,6 +6,7 @@ import secrets
 import sys
 import threading
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from tools.browser_controls import reveal_facility_editor
 from citybrain.chennai.network import PILOT
 from citybrain.live.missions import Missions
 from citybrain.live.server import Credentials,make_server
@@ -45,7 +46,7 @@ def main():
             card.locator('summary').focus();staff.keyboard.press('Enter');button.focus()
             m.action(keys[1],dict(action='REQUEST_TRANSPORT',hospital_id=hid));staff.evaluate('()=>refreshTransportInbox()')
             expect(button).to_be_focused();expect(card.locator('details')).to_have_attribute('open','')
-            staff.locator('#beds').focus();staff.keyboard.press('Control+A');staff.keyboard.insert_text('4')
+            reveal_facility_editor(staff);staff.locator('#beds').focus();staff.keyboard.press('Control+A');staff.keyboard.insert_text('4')
             m.action(keys[1],dict(action='CANCEL_TRANSPORT',qualified=True));staff.evaluate('()=>refreshTransportInbox()')
             expect(staff.locator('#beds')).to_be_focused();expect(staff.locator('#beds')).to_have_value('4')
             staff.locator('#hospital-form button[type=submit]').focus();staff.keyboard.press('Enter')

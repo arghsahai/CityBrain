@@ -74,3 +74,6 @@ python -m citybrain.live.test_launcher --signal-demo-recording /tmp/UNUSED-prior
 ```
 
 Only the explicit paired simulation flags authorize this owned synthetic SUMO fixture. Existing historical experiments are never regenerated. In control → SUMO replay, select normal/priority, scrub saved time and play/pause; the schematic uses actual recorded simulation-metres positions and signal states, never authenticated live traffic. The matched 70→51 second ambulance travel example has increased background mean time loss (~10.01→19.38 seconds). Source/metrics/restoration limitations remain visible. Missing or invalid recordings prevent this optional launcher configuration from starting; legacy valid recordings without frames show metrics only.
+
+
+Hospital defaults now separate incoming requests, accepted transports and request history. Use **Update reported availability and capabilities** to edit the facility report; **Facility source and access limitations** contains retained source metadata. Estimates distinguish request-time from remaining reviewed-route values; ETA never proves arrival. Acceptance still requires explicit qualified TEST attestation and is never clinical admission.

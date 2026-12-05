@@ -98,7 +98,9 @@ class Transport:
                     rows.append(row);continue
                 route=m.get('recommendation') or {}
                 latest=route if m.get('hospital_id')==hospital_id and route.get('status')!='UNAVAILABLE' else None
-                rows.append(dict(row,mission_state=m['state'],current_eta_seconds=latest.get('eta_seconds') if latest else None,
-                    current_eta_provenance=latest.get('eta_provenance') if latest else None,
+                progress=m.get('route_progress') or {}
+                remaining=progress if latest and route.get('id') and progress.get('recommendation_id')==route['id'] and route.get('status') in {'APPROVED','ACKNOWLEDGED'} else latest
+                rows.append(dict(row,mission_state=m['state'],current_eta_seconds=remaining.get('eta_seconds') if remaining else None,
+                    current_eta_provenance=remaining.get('eta_provenance') if remaining else None,
                     current_route_status=latest.get('status') if latest else None))
             return sorted(rows,key=lambda row:(row['updated_at'],row['id']),reverse=True)

@@ -93,3 +93,24 @@ def test_transport_http_authorization_and_facility_scope(crew_api):
     assert call('transport-decision',dict(id='unknown',decision='ACCEPTED',qualified=True),token)[0]==403
     assert call('transport-decision',dict(id='unknown',decision='ACCEPTED',qualified=True),HOSP)[1]['error']=='FACILITY_TRANSPORT_SCOPE_REQUIRED'
     assert call('transport-requests',token=HOSP)==(200,[])
+
+
+def test_facility_eta_tracks_approved_remaining_progress_not_frozen_full_route(setup):
+    s,m,key,path,_=assessed(setup);hid=s.directory[0]['id'];t=Transport(m)
+    s.hospital_update(hid,dict(accepting=True,beds=2),'staff');rid=request(m,key,hid)
+    t.decide(rid,hid,dict(decision='ACCEPTED',qualified=True));act(m,key,'CONFIRM_HOSPITAL',hospital_id=hid,qualified=True);depart(m,key,path)
+    approved=m.get(key)['recommendation'];segment=approved['geometry'][1]
+    m.position(key,dict(edge=segment['edge'],coordinates=s.graph.point_at(segment['edge'],.5)))
+    mission=m.get(key);progress=mission['route_progress']
+    assert mission['recommendation']['id']==approved['id']
+    assert progress['eta_seconds']<approved['eta_seconds']
+    row=t.inbox(hid)[0]
+    assert row['current_eta_seconds']==progress['eta_seconds']
+    assert row['current_eta_provenance']==progress['eta_provenance']
+    # Unrelated progress must never be attached to the currently reviewed route.
+    mission['recommendation']['status']='PENDING_OPERATOR_REVIEW'
+    with m.transaction():m.save('missions',mission)
+    assert t.inbox(hid)[0]['current_eta_seconds']==approved['eta_seconds']
+    mission['recommendation']['status']='ACKNOWLEDGED';mission['route_progress']['recommendation_id']='obsolete'
+    with m.transaction():m.save('missions',mission)
+    assert t.inbox(hid)[0]['current_eta_seconds']==approved['eta_seconds']

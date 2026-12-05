@@ -6,7 +6,7 @@ Inspected actual index.html, workspaces.js, missions.js, product.js, route_revie
 | --- | --- | --- | --- |
 | Citizen | Map or explicit device consent, selected point/confirmation, minimal report, private response timeline/recovery/forget | Numeric coordinate recovery, separate role sign-in | Verified map-first default and private/native recovery; see sprint evidence |
 | Crew | Map/HUD, destination/remaining ETA/distance, next action, route warning, explicit arrivals, assessment/hospital decisions, GPS consent/stop | Manual position/edge recovery, full steps/history/source | Verified manual recovery/details disclosures and primary GPS cleanup |
-| Hospital | Identity/freshness/capacity, individual qualified incoming decision, accepted/reserved TEST capacity | Detailed request history/source/IDs | Mixed request list needs grouping |
+| Hospital | Identity/freshness/capacity, individual qualified incoming decision, accepted/reserved TEST capacity | Detailed request history/source/IDs | Verified incoming/accepted/history groups, contextual editor/source, focus and qualification/expiry preservation |
 | Control | Selected mission, next decision, actual resource cards/focus, exact approval, explicit assignment, cancellation/recovery | Manual coordinates/edge/facility IDs, fleet enrollment, legacy one-resource route tools, raw agent/history evidence, simulator diagnostics | Stage simplification under verification |
 
 ## Complete static inventory

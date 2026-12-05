@@ -6,6 +6,7 @@ import secrets
 import sys
 import threading
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from tools.browser_controls import reveal_facility_editor,reveal_receipt
 from citybrain.live.server import Credentials,make_server
 from citybrain.live.service import LiveService
 
@@ -41,7 +42,7 @@ def main():
             page=page_for('hospital');hold_first(page);submit(page,operator);page.wait_for_function('()=>window.authHeld===true')
             submit(page,hospital);expect(page.locator('#role')).to_contain_text('HOSPITAL');release(page)
             expect(page.locator('#role')).to_contain_text('HOSPITAL');expect(page.locator('#operator-panel')).to_be_hidden()
-            expect(page.locator('#hospital-form')).to_be_visible();assert page.evaluate('(id)=>facility===id',hid)
+            reveal_facility_editor(page);expect(page.locator('#hospital-form')).to_be_visible();assert page.evaluate('(id)=>facility===id',hid)
             page=page_for('hospital');hold_first(page);submit(page,'INVALID-TEST-CREDENTIAL-'*2);page.wait_for_function('()=>window.authHeld===true')
             submit(page,hospital);expect(page.locator('#role')).to_contain_text('HOSPITAL');release(page)
             expect(page.locator('#role')).to_contain_text('HOSPITAL');assert page.evaluate("token!==''")
@@ -65,10 +66,10 @@ def main():
                 assert page.evaluate("role==='operator'&&token!==''&&!window.oldApplied&&missionBusy")
                 expect(page.locator('#notice')).not_to_contain_text('OLD_SESSION');page.evaluate('()=>releaseReplacement()');page.wait_for_function('()=>!missionBusy')
             # Receipt field and timeline must not survive page lifecycle restoration.
-            page=page_for('citizen');page.fill('#citizen-id','PRIVATE-TEST-RECEIPT')
+            page=page_for('citizen');reveal_receipt(page);page.fill('#citizen-id','PRIVATE-TEST-RECEIPT')
             page.evaluate("()=>{document.getElementById('citizen-state').textContent='PRIVATE';dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true}));}")
             expect(page.locator('#citizen-id')).to_have_value('');expect(page.locator('#citizen-state')).to_be_empty()
-            page.fill('#citizen-id','RESTORED-PRIVATE-TEST')
+            reveal_receipt(page);page.fill('#citizen-id','RESTORED-PRIVATE-TEST')
             page.evaluate("()=>dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}))")
             expect(page.locator('#citizen-id')).to_have_value('')
             # Keyboard entry/exit and current invalid-credential feedback.
@@ -85,7 +86,8 @@ def main():
             page=context.new_page();page.on('pageerror',lambda error:errors.append(str(error)));page.goto(base+'/citizen?fallback=1')
             page.wait_for_function('()=>state!==null');page.keyboard.press('Tab');expect(page.locator('.skip-link')).to_be_focused()
             page.keyboard.press('Enter');expect(page.locator('#workspace-actions')).to_be_focused()
-            page.keyboard.press('Tab');expect(page.locator('#longitude')).to_be_focused()
+            page.keyboard.press('Tab');expect(page.locator('#location')).to_be_focused()
+            page.locator('#citizen-coordinates > summary').focus();page.keyboard.press('Enter');page.keyboard.press('Tab');expect(page.locator('#longitude')).to_be_focused()
             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
             page.locator('.skip-link').focus();page.screenshot(path=str(args.output/'keyboard-skip-390.png'))
             assert not errors,errors;assert not external,external

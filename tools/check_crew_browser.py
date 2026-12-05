@@ -7,7 +7,7 @@ import sys
 import threading
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from tools.browser_controls import reveal_test_recovery,reveal_location_settings,reveal_receipt,reveal_role_access,choose_map_point
+from tools.browser_controls import reveal_facility_editor,reveal_test_recovery,reveal_location_settings,reveal_receipt,reveal_role_access,choose_map_point
 from citybrain.chennai.network import PILOT
 from citybrain.live.missions import Missions
 from citybrain.live.server import Credentials, make_server
@@ -56,7 +56,7 @@ def main():
 
             hospital_page=context.new_page();hospital_page.goto(base+'/hospital?fallback=1')
             hospital_page.fill('#token',hospital);hospital_page.locator('#login-form button[type=submit]').click()
-            expect(hospital_page.locator('#hospital-form')).to_be_visible()
+            reveal_facility_editor(hospital_page);expect(hospital_page.locator('#hospital-form')).to_be_visible()
 
             def point(page, edge, coordinates):
                 reveal_test_recovery(page)
@@ -194,7 +194,7 @@ def main():
             assert response.status==200
             expect(citizen.locator('#citizen-state')).to_contain_text('VERIFIED',timeout=10000)
             expect(citizen.locator('#citizen-timeline [aria-current=step]')).to_contain_text('VERIFIED')
-            expect(hospital_page.locator('#hospital-form')).to_be_visible()
+            reveal_facility_editor(hospital_page);expect(hospital_page.locator('#hospital-form')).to_be_visible()
             expect(hospital_page.locator('#report')).to_be_hidden()
             expect(hospital_page.locator('#facility')).to_contain_text(service.directory[0]['name'])
             expect(hospital_page.locator('#facility')).to_contain_text('expires')
@@ -202,7 +202,7 @@ def main():
             expect(hospital_page.locator('#facility-oxygen')).to_be_checked()
             hospital_page.fill('#beds','3');hospital_page.evaluate('refresh()')
             expect(hospital_page.locator('#beds')).to_have_value('3')
-            expect(hospital_page.locator('#transport-requests')).to_contain_text('transport closed')
+            expect(hospital_page.locator('#transport-requests')).to_contain_text('Closed TEST transport')
             assert citizen.evaluate("""async()=>{
               const original=api,base=state;const pending=[];
               api=()=>new Promise(resolve=>pending.push(resolve));

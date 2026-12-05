@@ -22,3 +22,5 @@ def choose_map_point(page,point):
     page.locator('#fallback').scroll_into_view_if_needed()
     target=page.evaluate('p=>{const svg=document.getElementById("fallback"),q=svg.createSVGPoint(),xyPoint=xy(p);q.x=xyPoint[0];q.y=xyPoint[1];const screen=q.matrixTransform(svg.getScreenCTM());return {x:screen.x,y:screen.y};}',point)
     page.mouse.click(target['x'],target['y'])
+
+def reveal_facility_editor(page):open_disclosure(page,'#facility-editor')

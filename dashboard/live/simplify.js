@@ -110,3 +110,26 @@ if(workspace==='crew'){
  const previousGuidance=renderDriverGuidance;renderDriverGuidance=function(){previousGuidance();renderSimpleCrew();};
  renderSimpleCrew();
 }
+
+if(workspace==='hospital'){
+ const panel=$('hospital-panel'),editor=disclosure(panel,[$('hospital-form')],'Update reported availability and capabilities');editor.id='facility-editor';
+ const sources=disclosure(panel,[$('hospitals')],'Facility source and access limitations');sources.id='facility-source';
+ $('transport-inbox').querySelector('h2').textContent='TEST transport coordination';
+ let grouped='';
+ function renderHospitalGroups(){
+  if(role!=='hospital'){editor.open=false;sources.open=false;grouped='';return;}
+  const list=$('transport-requests'),cards=[...list.children].filter(n=>n.dataset.request),signature=JSON.stringify([authGeneration,cards.map(n=>[n.dataset.request,n.dataset.transportGroup])]);
+  if(signature===grouped&&list.querySelector('[data-transport-heading]'))return;
+  grouped=signature;$('hospital-qualified').closest('label').hidden=!cards.some(card=>card.dataset.transportGroup==='incoming');const focused=list.contains(document.activeElement)?document.activeElement:null;list.replaceChildren();
+  for(const [key,title,empty] of [['incoming','Incoming requests','No pending TEST transport decisions.'],['accepted','Accepted transports','No active accepted TEST transports.'],['history','Request history','No closed, declined or expired TEST requests.']]){
+   const selected=cards.filter(card=>card.dataset.transportGroup===key),heading=element('h3','',title+' · '+selected.length);heading.dataset.transportHeading=key;list.append(heading);
+   if(!selected.length)list.append(element('p','empty-state',empty));
+   else for(const card of selected)list.append(card);
+  }
+  // Reordering existing cards preserves logical reading/tab order and the same handlers.
+  if(focused?.isConnected&&document.activeElement!==focused)focused.focus();
+ }
+ const previousWorkspace=renderWorkspace;renderWorkspace=function(){previousWorkspace();renderHospitalGroups();};
+ const previousInbox=refreshTransportInbox;refreshTransportInbox=async function(){const generation=authGeneration;await previousInbox();if(generation===authGeneration)renderHospitalGroups();};
+ renderHospitalGroups();
+}

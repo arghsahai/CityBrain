@@ -65,7 +65,7 @@ function renderProduct(){
  if(workspace==='citizen'&&!$('citizen-access')&&document.querySelector('aside').lastElementChild!==$('access-panel'))document.querySelector('aside').append($('access-panel'));
  if(workspace==='citizen'&&pin)document.querySelector('.map-title p').textContent='Selected TEST map point · review before reporting';
  if(workspace==='hospital'&&role==='hospital'){
-  if($('transport-inbox').nextElementSibling!==$('hospital-form'))$('hospital-panel').insertBefore($('transport-inbox'),$('hospital-form'));
+  const anchor=$('facility-editor')||$('hospital-form');if($('transport-inbox').nextElementSibling!==anchor)$('hospital-panel').insertBefore($('transport-inbox'),anchor);
   const h=state?.hospitals.find(h=>h.id===facility),s=h?.status;facilitySummary.replaceChildren();
   for(const [label,value] of [['Facility',h?.name||facility],['Availability',h?.freshness==='FRESH'&&s?.accepting?'Staff reported accepting':'Unknown / unavailable'],['Reported beds',s?.beds??'Unknown'],['Capabilities',(s?.capabilities||[]).join(' · ')||'Not reported'],['Freshness',h?.freshness||'UNKNOWN']]){const card=element('div','stat-card');card.append(element('small','',label),element('b','',String(value)));facilitySummary.append(card);}
  }
