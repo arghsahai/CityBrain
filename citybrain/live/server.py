@@ -1,5 +1,6 @@
 """Loopback-only, same-origin prototype HTTP boundary with server-assigned roles."""
 from collections import deque
+import html
 import json
 import mimetypes
 import os
@@ -140,13 +141,18 @@ def make_server(service=None,credentials=None,port=8784):
                     return self.reply(result)
                 if path=='/api/live/geography':
                     return self.reply(dict(service.graph.geography(),routing_context=service.routing_context))
-                static={'/citizen':'index.html','/crew':'index.html','/hospital':'index.html','/control':'index.html','/sw.js':'sw.js','/offline.html':'offline.html','/manifest.webmanifest':'manifest.webmanifest','/icons/citybrain-192.png':'icons/citybrain-192.png','/icons/citybrain-512.png':'icons/citybrain-512.png','/signal_replay.js':'signal_replay.js','/route_review.js':'route_review.js','/simplify.js':'simplify.js','/account.js':'account.js','/road_choice.js':'road_choice.js','/product.js':'product.js','/workspaces.js':'workspaces.js','/':'index.html','/app.js':'app.js','/missions.js':'missions.js','/styles.css':'styles.css'}
+                static={'/start':'start.html','/start.js':'start.js','/citizen':'index.html','/crew':'index.html','/hospital':'index.html','/control':'index.html','/sw.js':'sw.js','/offline.html':'offline.html','/manifest.webmanifest':'manifest.webmanifest','/icons/citybrain-192.png':'icons/citybrain-192.png','/icons/citybrain-512.png':'icons/citybrain-512.png','/signal_replay.js':'signal_replay.js','/route_review.js':'route_review.js','/simplify.js':'simplify.js','/account.js':'account.js','/road_choice.js':'road_choice.js','/product.js':'product.js','/workspaces.js':'workspaces.js','/':'index.html','/app.js':'app.js','/missions.js':'missions.js','/styles.css':'styles.css'}
                 target=assets/static[path] if path in static else None
                 if path.startswith('/vendor/'):
                     target=(cesium/path.removeprefix('/vendor/')).resolve()
                     if not target.is_relative_to(cesium.resolve()):
                         target=None
                 if target and target.is_file():
+                    if target.name=='start.html':
+                        content=target.read_text()
+                        values={'CITYBRAIN_PROFILE_LABEL':service.graph.profile['label'],'CITYBRAIN_ROAD_COUNT':format(len(service.graph.edges),','),'CITYBRAIN_PROFILE_ID':service.graph.profile['id'],'CITYBRAIN_RECORDING_STATE':'Saved isolated recording configured; review its validity in Control → Simulation.' if service.signal_demo else 'No saved recording configured for this session.'}
+                        for key,value in values.items():content=content.replace(key,html.escape(str(value)))
+                        return self.reply(content.encode(),kind='text/html')
                     return self.reply(target.read_bytes(),kind=mimetypes.guess_type(target.name)[0] or 'application/octet-stream')
                 self.reply(dict(error='NOT_FOUND'),404)
             except LiveError as error:

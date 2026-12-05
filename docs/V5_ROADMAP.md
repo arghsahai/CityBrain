@@ -155,3 +155,6 @@ Directed-road ambiguity recovery now uses actual server candidates/highlighted d
 
 
 6 December: compact authenticated account/scope, explicit native switching, direct logout and pending/invalid/reconnect/focus handling verified without changing role authorization. Remaining master-session criteria/status/evidence and next actions: [V5_ACCEPTANCE.md](V5_ACCEPTANCE.md). Preserve implemented profile/importer/launcher/controller; investigate actual remaining compatibility and contextual usability gaps before changing them.
+
+
+6 December master increments now cover compact account switching, actual graph/store identity and browser-context isolation, generation-fenced citizen submission/new-draft/uncertain outcomes with atomic incident+mission+audit, and an existing-launcher first-use role guide. See V5_DAILY_20261206.md and V5_ACCEPTANCE.md for actual tests/screenshots/status. These are independently verified increments, not a full release declaration; final current matrix/reconciliation and stated external gates still apply.

@@ -103,6 +103,7 @@ def main():
             print('CityBrain V5 disposable TEST session. No real dispatch; genuine providers disabled.',flush=True)
             print('Routing: '+demo.service.graph.profile['id']+' · '+str(len(demo.service.graph.edges))+' directed TEST roads; passenger proxy, not field validated.',flush=True)
             for role in ('control','citizen','crew','hospital'):print(f'{role}: http://127.0.0.1:{demo.server.server_port}/{role}',flush=True)
+            print(f'Start guide: http://127.0.0.1:{demo.server.server_port}/start',flush=True)
             print('Private access file (open in a private editor; do not print): '+str(demo.credentials_file),flush=True)
             print('Sign in using the matching role token. Citizen reporting requires no credential.',flush=True)
             print('Walkthrough: docs/V5_TEST_LAUNCHER.md. Stop with Ctrl-C; all session data and credentials are deleted.',flush=True)
