@@ -25,3 +25,21 @@ Fetch safely, inspect actual state-specific control-center actions and group val
 Stopping new implementation to reserve the remaining run execution/context budget for final review/checkpoint/publication/report after three verified increments; not a credit-exhaustion or complete-showcase claim. No user-facing preview/server launched. All safety constraints, research evidence and external gates remain.
 
 Chronological attempts and prior session checkpoints: [5 December archive](V5_PROGRESS_ARCHIVE_20261205.md), [4 December extended report](V5_EXTENDED_20261204.md). Failed harness/naive arrival attempts remain documented; no failed run counted as a pass.
+
+
+## Extended simplification sprint — active
+
+Fetched clean latest67f32f5; no active test/launcher process observed. Cloud revision2 restored. Intended connector krishnaverma2025-byte (id252337051) independently has pull/push; CLI remains subhashinitunes0110, inherited author Krishna Verma <krishnaverma8839@gmail.com>. Runtime change tool has no identity selector. Investigate one legitimate connected-account publication/attribution; do not confuse it with Cloud CLI migration/persistence or loop on unchanged blockers. Neither automation changes.
+
+Release plan and persistent execution rules prepared. Next product increment: audit and simplify current control-center mission actions by actual stage; preserve IDs/handlers/API gates and directed ambiguity recovery. Then citizen/crew recovery panels and hospital groups, followed by safe wider graph integration. New writes must be verified/published independently.
+
+| Finding | Component | Acceptance | Status |
+| --- | --- | --- | --- |
+| F-UI-01 | Control mission actions | Show valid next actions and selected-mission tools; keep cancellation/recovery and authorized advanced functions accessible; real screenshots/lifecycle/keyboard checks | Open; reproduced in current DOM/code: all inactive stage actions shown together |
+| F-UI-02 | Citizen/crew numeric controls | Map/readable primary workflow, numeric/edge recovery in explicit advanced TEST panel, consent/privacy/position recovery preserved | Open; current coordinates/edge inputs are primary |
+| F-UI-03 | Hospital request view | Separate incoming/accepted/history with readable requirements and qualification/reservation/expiry semantics | Open; current mixed list |
+| F-NET-01 | Wider routing | Explicit audited network choice, fail closed on unresolved/restricted inputs, retained pilot regression, reachability/alignment/performance | Pending; inspect importer/graph integration |
+| F-AUTH-01 | Cloud Git identity | Intended auth, verified author/attribution, push, fresh restoration persistence | Partial: connector WRITE verified; Cloud CLI migration unverified |
+| F-ACCESS-01 | Native preview/install/macOS | Supported private capability and actual authorized-device evidence | External blocker; Cloud SSH22 only; no unchanged retry |
+| R-ARRIVAL-01 | Arrival/forward progress | Current exact approval, stale-ID rejection, immutable forward guidance | Resolved at a81d221; do not reopen without reproduced regression |
+| R-REPLAY-01 | SUMO saved reasons | Truthful passage/cancellation/failure/read-back age and noncomparable diagnostics | Resolved at67f32f5; preserve controller |

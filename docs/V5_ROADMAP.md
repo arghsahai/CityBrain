@@ -139,3 +139,8 @@ Outstanding: finish action grouping/empty/loading/offline states and accessibili
 ### 5 December product follow-up
 
 Current work advances exact approved forward-progress guidance and arrival safety, readable route review/provenance, recoverable synthetic closures/reopening and the actual separate-four-role both-leg demonstration. The full four-role both-leg rehearsal (72 responsive captures) and actual passage/cancellation/failure explanation fixtures (24 further captures) are verified; see V5_DAILY_20261205.md for independent publication and actual tests. Broader four-role action grouping, useful empty/error/offline states and accessibility polish remain required; the product is not complete. Continue wider graph integration only as a separate reviewed milestone preserving the 781-edge pilot and all external gates.
+
+
+### Product simplification and release target
+
+Read [V5_RELEASE_PLAN.md](V5_RELEASE_PLAN.md) for the dependency-aware 5–15 December plan, measurable role/visual/routing/startup gates and honest partial/blocked status. 15 December is a target, not a guarantee. Primary work now reduces engineering clutter and groups essential/current actions without removing safety, recovery or authorized research/advanced tools. No fixed milestone cap applies.
