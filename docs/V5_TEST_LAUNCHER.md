@@ -98,3 +98,6 @@ The optional `http://127.0.0.1:8784/start` guide shows the actual server’s rou
 
 
 Facility availability saving shows pending confirmation and blocks a duplicate save. Editing capacity/capabilities/notes while it is pending keeps a newer unsaved draft; the reported summary still reflects the actual server report. An earlier acknowledgment does not submit those newer edits. Save again explicitly when ready. Session/connection loss still clears private drafts, and uncertain outcomes require refresh/acknowledgment without replay.
+
+
+Leaving/reloading a crew page starts a best-effort scoped GPS stop early in navigation, with pagehide fallback; the browser watch stops and sharing never resumes automatically. Offline delivery or a killed browser cannot guarantee immediate server confirmation. Last fixes still expire under the existing freshness/session limits; explicitly start again with consent when appropriate. This is browser-tested TEST behavior, not verified background/mobile fleet tracking.

@@ -1,0 +1,18 @@
+{
+  "actual_browser_permission_denial": true,
+  "explicit_consent_required": true,
+  "denial_stops_watch_and_session": true,
+  "emulated_old_callbacks_ignored": true,
+  "pending_start_cancelled_and_compensated": true,
+  "reload_clears_credentials": true,
+  "early_navigation_stop_without_prompt": true,
+  "no_automatic_resume": true,
+  "actual_reload_keepalive_stop_observed": true,
+  "widths": [
+    390,
+    800
+  ],
+  "page_errors": [],
+  "external_requests": 0,
+  "provider_requests": 0
+}

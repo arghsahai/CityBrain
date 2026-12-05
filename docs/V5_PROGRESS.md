@@ -78,3 +78,9 @@ Hospital draft increment independently pushed/ls-remote/fetched at70c75095022c58
 
 
 Mission waiting slice verified with eight affected workflows and16 inspected captures; publish independently. Broader sweep23/24 passes plus both-profile rehearsals; F-GPS-UNLOAD-01 newly reproduced: reload can leave server session active when later pagehide cleanup is not observed. Native-network experimental harness still failed and was reverted. Next fix early best-effort navigation stop, preserving scoped auth/expiry/pagehide fallback; require real reload backend stop and relevant races before marking resolved. Do not claim green full/browser suite.
+
+
+Mission-feedback increment independently pushed/fetched/ls-remote verified at7247a2f. F-GPS-UNLOAD-01 reproduction continues: unchanged real reload test repeatedly leaves server GPS active; instrumentation sees beforeunload with active session but no observed pagehide/stop. Native-network variant still fails; no unsupported harness workaround retained. Next actual implementation: invoke existing scoped best-effort stop on beforeunload as well as pagehide, with no dialog/navigation blocking/credential storage. Server freshness expiry remains fallback, never guaranteed delivery. Add real reload and early-navigation cancellation regression and rerun relevant auth/connection/GPS browsers; only mark resolved if authoritative server inactive assertion passes.
+
+
+F-GPS-UNLOAD-01 resolved in containing increment: early existing scoped stop plus pagehide fallback, actual reload backend stop and explicit early-event/no-auto-resume coverage; seven affected browsers pass plus recovery repetitions. No guaranteed offline/process-kill delivery or real-device claim. Publish and independently verify before next source change. Next acceptance gap: explicit graph-derived unreachable pairs on pilot/expanded, followed by final full Python/current integrated evidence and concise handoff; do not rebuild completed graph/importer.

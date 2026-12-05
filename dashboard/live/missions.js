@@ -129,6 +129,9 @@ document.getElementById('gps-start').onclick=()=>missionWrite(async()=>{
 });
 document.getElementById('gps-stop').onclick=()=>{void stopGPS();};
 document.getElementById('gps-consent').onchange=()=>{if(!document.getElementById('gps-consent').checked)void stopGPS();};
+// Start scoped best-effort cleanup before navigation tears down the document.
+// pagehide remains a fallback; neither event guarantees delivery when offline.
+window.addEventListener('beforeunload',()=>{void stopGPS();});
 window.addEventListener('pagehide',()=>{void stopGPS();});
 
 async function missionWrite(action){

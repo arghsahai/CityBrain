@@ -82,12 +82,19 @@ def main():
             page.click('#gps-stop');expect(page.locator('#gps-consent')).not_to_be_checked();page.evaluate('releaseStart()');page.wait_for_function('()=>!missionBusy')
             assert page.evaluate('gpsWatch===null&&gpsSession===null&&testWatches.length===2');wait_inactive(page)
             page.evaluate('()=>{api=realApi;}');start()
+            # Early navigation cleanup is useful even if later pagehide delivery
+            # is omitted. This dispatch is test-only; real reload is checked next.
+            assert page.evaluate("()=>{const event=new Event('beforeunload',{cancelable:true});dispatchEvent(event);return !event.defaultPrevented&&gpsWatch===null&&gpsSession===null&&testWatches[2].cleared;}")
+            wait_inactive(page)
+            page.wait_for_function('()=>!missionBusy');page.evaluate("()=>dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}))")
+            assert page.evaluate('gpsSession===null&&testWatches.length===3')
+            start()
             page.reload();expect(page.locator('#role')).to_contain_text('PUBLIC');expect(page.locator('#mission-panel')).to_be_hidden()
             assert page.evaluate("token===''&&gpsSession===null&&testWatches.length===0");wait_inactive(page)
             assert not errors,errors;assert not external,external
             result=dict(actual_browser_permission_denial=True,explicit_consent_required=True,denial_stops_watch_and_session=True,
                 emulated_old_callbacks_ignored=True,pending_start_cancelled_and_compensated=True,reload_clears_credentials=True,
-                pagehide_keepalive_stop_observed=True,widths=[390,800],page_errors=errors,external_requests=0,provider_requests=0)
+                early_navigation_stop_without_prompt=True,no_automatic_resume=True,actual_reload_keepalive_stop_observed=True,widths=[390,800],page_errors=errors,external_requests=0,provider_requests=0)
             (args.output/'result.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps(result,indent=2));browser.close()
     finally:server.shutdown();server.server_close();thread.join();service.store.close()
 
