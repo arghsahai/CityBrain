@@ -187,3 +187,79 @@ def test_resource_cards_use_actual_position_distance_and_provenance(setup):
         assert row['distance_m']==pytest.approx(sum(c['distance_m'] for c in route['components']))
         assert row['eta_provenance']['field_validated'] is False
     assert m.get(key)['state']=='VERIFIED'  # Ranking is not assignment.
+
+
+@pytest.mark.parametrize('leg',['incident','hospital'])
+def test_arrival_cannot_bypass_review_after_actual_traffic_change(setup,leg):
+    from citybrain.live.traffic import OfflineTraffic
+    if leg=='hospital':s,m,key,path,clock=hospital_leg(setup)
+    else:
+        s,m,key,path,clock=assigned(setup);depart(m,key,path)
+    s.traffic=OfflineTraffic(s.graph,s.clock)
+    try:
+        end=m.get(key)['recommendation']['geometry'][-1]
+        m.position(key,dict(edge=end['edge'],coordinates=end['coordinates'][-1]))
+        s.traffic.inject(dict(edge=end['edge'],condition='FLOW'))
+        current=m.refresh(key);pending=current['recommendation']
+        assert pending['status']=='PENDING_OPERATOR_REVIEW'
+        with pytest.raises(LiveError,match='APPROVED_ROUTE_REQUIRED'):
+            act(m,key,'ARRIVE',confirmed=True,recommendation_id=pending['id'])
+        assert leg not in m.get(key)['arrival_confirmations']
+        assert m.get(key)['state']=='EN_ROUTE_TO_'+leg.upper()
+        act(m,key,'APPROVE',recommendation_id=pending['id'])
+        act(m,key,'ARRIVE',confirmed=True,recommendation_id=m.get(key)['recommendation']['id'])
+        assert m.get(key)['state']==('AT_INCIDENT' if leg=='incident' else 'COMPLETED')
+    finally:s.traffic.close()
+
+
+def test_arrival_rejects_stale_supplied_route_id_even_after_new_route_approved(setup):
+    s,m,key,path,clock=assigned(setup);depart(m,key,path)
+    old=m.get(key)['recommendation']['id'];end=m.get(key)['recommendation']['geometry'][-1]
+    m.position(key,dict(edge=end['edge'],coordinates=end['coordinates'][-1]))
+    current=m.refresh(key,force=True)['recommendation'];assert current['id']!=old
+    act(m,key,'APPROVE',recommendation_id=current['id'])
+    with pytest.raises(LiveError,match='RECOMMENDATION_CHANGED_REVIEW_AGAIN'):
+        act(m,key,'ARRIVE',confirmed=True,recommendation_id=old)
+    assert m.get(key)['state']=='EN_ROUTE_TO_INCIDENT'
+    act(m,key,'ARRIVE',confirmed=True,recommendation_id=current['id'])
+    assert m.get(key)['state']=='AT_INCIDENT'
+
+
+@pytest.mark.parametrize('leg',['incident','hospital'])
+def test_forward_progress_keeps_exact_reviewed_route_and_updates_remaining_guidance(setup,leg):
+    from copy import deepcopy
+    if leg=='hospital':s,m,key,path,clock=hospital_leg(setup)
+    else:
+        s,m,key,path,clock=assigned(setup);depart(m,key,path)
+    approved=deepcopy(m.get(key)['recommendation']);before=m.describe(m.get(key))['guidance']['distance_m']
+    edge=approved['geometry'][1];point=s.graph.point_at(edge['edge'],.5)
+    moved=m.position(key,dict(edge=edge['edge'],coordinates=point))
+    assert moved['recommendation']==approved  # Never mutate exact reviewed geometry/ID.
+    g=m.describe(moved)['guidance'];assert 0<=g['distance_m']<before
+    clock[0]+=timedelta(seconds=70)
+    current=m.refresh(key)
+    assert current['recommendation']==approved and current['guidance']['distance_m']==g['distance_m']
+    recovered=Missions(LiveService(store=s.store,clock=s.clock,graph=s.graph))
+    assert recovered.refresh(key)['guidance']['distance_m']==g['distance_m']
+
+
+def test_backward_motion_requires_review_even_within_original_approved_edge(setup):
+    s,m,key,path,_=assigned(setup);depart(m,key,path);approved=m.get(key)['recommendation']['id']
+    m.position(key,dict(edge=path[0],coordinates=s.graph.point_at(path[0],.8)))
+    assert m.get(key)['recommendation']['id']==approved
+    m.position(key,dict(edge=path[0],coordinates=s.graph.point_at(path[0],.6)))
+    assert m.get(key)['recommendation']['id']!=approved
+    assert m.get(key)['recommendation']['status']=='PENDING_OPERATOR_REVIEW'
+
+
+def test_same_flow_speed_with_new_observation_still_invalidates_review(setup):
+    from citybrain.live.traffic import OfflineTraffic
+    s,m,key,path,_=assigned(setup);s.traffic=OfflineTraffic(s.graph,s.clock)
+    try:
+        s.traffic.inject(dict(edge=path[0],condition='FLOW'));depart(m,key,path)
+        approved=m.get(key)['recommendation']['id']
+        m.position(key,dict(edge=path[0],coordinates=s.graph.point_at(path[0],.7)))
+        assert m.get(key)['recommendation']['id']==approved
+        s.traffic.inject(dict(edge=path[0],condition='FLOW'));new=m.refresh(key)['recommendation']
+        assert new['id']!=approved and new['status']=='PENDING_OPERATOR_REVIEW'
+    finally:s.traffic.close()

@@ -147,6 +147,42 @@ class Missions:
         m.update(recommendation=e.current,request=e.route_request,transport_context=e.transport_context,
             last_change=e.last_change,route_history=e.history)
 
+    def update_route(self,m,e,trigger,force=False,allow_progress=True):
+        """Keep the exact approved route immutable during validated forward progress.
+
+        Only remaining guidance is trimmed. New costs/provenance, a different
+        directed path/destination, backwards motion or explicit reassessment
+        still produce a new recommendation requiring human approval.
+        """
+        old=e.current or {};progress=m.get('route_progress') or {}
+        if allow_progress and old.get('status') in {'APPROVED','ACKNOWLEDGED'}:
+            try:
+                candidate=e._compute(m['request']);path=old['route'];remaining=candidate['route']
+                prior=progress.get('position') if progress.get('recommendation_id')==old['id'] else old.get('position')
+                current=e.ambulance['position']
+                safe=bool(prior and remaining and len(set(path))==len(path) and len(remaining)<=len(path)
+                    and path[-len(remaining):]==remaining and prior['edge'] in path and current['edge'] in path
+                    and path.index(current['edge'])>=path.index(prior['edge'])
+                    and (current['edge']!=prior['edge'] or current['fraction']+1e-8>=prior['fraction'])
+                    and candidate.get('hospital')==old.get('hospital') and candidate['leg']==old['leg']
+                    and candidate['incident_id']==old['incident_id']
+                    and math.dist(candidate['geometry'][-1]['coordinates'][-1],old['geometry'][-1]['coordinates'][-1])<1e-9)
+                components={row['edge']:row for row in old.get('components',[])};costs=e._traffic().get('costs',{})
+                for row in candidate.get('components',[]):
+                    before=components.get(row['edge']);cost=costs.get(row['edge'],{}).get('seconds',e.graph.edges[row['edge']]['length']/e.graph.edges[row['edge']]['speed'])
+                    safe=safe and bool(before) and row['fraction']<=before['fraction']+1e-8
+                    if before:
+                        safe=safe and all(row.get(k)==before.get(k) for k in ('source','freshness','source_time','observation_id','coverage'))
+                        if before['fraction']>1e-8:safe=safe and math.isclose(cost,before['seconds']/before['fraction'],rel_tol=1e-9,abs_tol=1e-8)
+                if safe:
+                    m['route_progress']=dict(recommendation_id=old['id'],position=current,geometry=candidate['geometry'],
+                        components=candidate['components'],eta_seconds=candidate['eta_seconds'],updated_at=e.iso(),source='VALIDATED_APPROVED_FORWARD_SUBPATH')
+                    return
+            except (LiveError,KeyError,ValueError):
+                pass  # Recompute through the existing unavailable/review path.
+        m.pop('route_progress',None)
+        e.reassess(trigger,force=force)
+
     def rank(self,key,incident_edge=None):
         m=self.get(key);incident=self.store.get('incidents',m['incident_id'])
         if not incident or incident['status']!='VERIFIED_FOR_TESTING':raise LiveError('VERIFIED_TEST_INCIDENT_REQUIRED')
@@ -180,7 +216,7 @@ class Missions:
             if metadata:a.update(source='DEVICE_GPS_TEST',device=metadata)
             self.save('fleet',a)
             if m['request']:
-                e=self.engine(m);e.reassess('DEVICE_GPS_TEST_POSITION' if device else 'MANUAL_TEST_POSITION',force=True);self.collect(m,e)
+                e=self.engine(m);self.update_route(m,e,'DEVICE_GPS_TEST_POSITION' if device else 'MANUAL_TEST_POSITION',force=True);self.collect(m,e)
             self.record(m,'DEVICE_GPS_TEST_POSITION' if device else 'MANUAL_TEST_POSITION')
             if crew_id is not None:m['history'][-1]['actor']=crew_id
             self.save('missions',m);return m
@@ -212,7 +248,7 @@ class Missions:
             if crew_id is not None:self.crew.authorize(crew_id,m)
             if self.mark_reference_unavailable(m):return self.describe(m)
             if force and m['request'] and m['state'] not in TERMINAL:
-                e=self.engine(m);e.reassess('EXPLICIT_TEST_REASSESSMENT',force=True);self.collect(m,e);self.save('missions',m)
+                e=self.engine(m);self.update_route(m,e,'EXPLICIT_TEST_REASSESSMENT',force=True,allow_progress=False);self.collect(m,e);self.save('missions',m)
             self.reassess(m)
             return self.describe(m)
 
@@ -261,7 +297,7 @@ class Missions:
                 except LiveError as error:
                     m['recommendation']=dict(id=secrets.token_hex(12),status='UNAVAILABLE',reason=error.code,geometry=[],route=[],components=[])
                     self.save('missions',m);return
-            e=self.engine(m);e.reassess('MISSION_TRAFFIC_REASSESSMENT');self.collect(m,e);self.save('missions',m)
+            e=self.engine(m);self.update_route(m,e,'MISSION_TRAFFIC_REASSESSMENT');self.collect(m,e);self.save('missions',m)
 
     def action(self,key,body,crew_id=None):
         action=body.get('action')
@@ -330,8 +366,10 @@ class Missions:
                 if state not in {'EN_ROUTE_TO_INCIDENT','EN_ROUTE_TO_HOSPITAL'} or body.get('confirmed') is not True:raise LiveError('EXPLICIT_ARRIVAL_REQUIRED')
                 e=self.engine(m)
                 if m['request']:
-                    e.reassess('PRE_ARRIVAL_VALIDATION');self.collect(m,e)
+                    self.update_route(m,e,'PRE_ARRIVAL_VALIDATION');self.collect(m,e)
                 if not e.current or e.current['status']=='UNAVAILABLE':raise LiveError('VALID_ROUTE_REQUIRED')
+                if e.current['status'] not in {'APPROVED','ACKNOWLEDGED'}:raise LiveError('APPROVED_ROUTE_REQUIRED')
+                if body.get('recommendation_id') is not None and body['recommendation_id']!=e.current['id']:raise LiveError('RECOMMENDATION_CHANGED_REVIEW_AGAIN')
                 end=e.current['geometry'][-1]['coordinates'][-1];p=e.ambulance['position']['coordinates']
                 if math.hypot((p[0]-end[0])*108500,(p[1]-end[1])*111320)>50:raise LiveError('ARRIVAL_POSITION_NOT_NEAR_DESTINATION')
                 leg='hospital' if state=='EN_ROUTE_TO_HOSPITAL' else 'incident'

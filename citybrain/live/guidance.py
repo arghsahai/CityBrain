@@ -16,11 +16,13 @@ def maneuver(before,after):
 
 def guidance(mission,ambulance,graph,now=None):
     route=mission.get('recommendation') or {}
+    progress=mission.get('route_progress') or {}
+    remaining=progress if progress and route.get('id') and progress.get('recommendation_id')==route.get('id') and route.get('status') in {'APPROVED','ACKNOWLEDGED'} else route
     active=mission['state'] in {'ASSIGNED','EN_ROUTE_TO_INCIDENT','HOSPITAL_CONFIRMED','EN_ROUTE_TO_HOSPITAL'}
     usable=active and bool(route.get('geometry')) and route.get('status')!='UNAVAILABLE'
     steps=[];previous=None
     if usable:
-        for edge in route['geometry']:
+        for edge in remaining['geometry']:
             points=edge['coordinates']
             segments=[(a,b) for a,b in zip(points,points[1:]) if a!=b]
             if not segments:continue
@@ -34,8 +36,8 @@ def guidance(mission,ambulance,graph,now=None):
         leg='HOSPITAL' if mission.get('hospital_id') else 'INCIDENT',
         destination=hospital.get('name') or mission.get('hospital_id') or 'Reported TEST incident',
         usable=usable,route_status=route.get('status','NO_ROUTE'),
-        distance_m=sum(c['distance_m'] for c in route.get('components',[])) if usable else None,
-        eta_seconds=route.get('eta_seconds') if usable else None,
+        distance_m=sum(c['distance_m'] for c in remaining.get('components',[])) if usable else None,
+        eta_seconds=remaining.get('eta_seconds') if usable else None,
         position=ambulance.get('position') if ambulance else None,
         position_source=ambulance.get('source') if ambulance else None,
         position_updated_at=ambulance.get('updated_at') if ambulance else None,

@@ -130,6 +130,10 @@ def main():
                 expect(crew.locator('#driver-steps li').first).to_contain_text('Start along')
                 expect(crew.locator('[data-mission="START"]')).to_be_disabled()
                 crew.click('#driver-reassess')
+                crew.wait_for_function("()=>selectedMission?.recommendation?.status==='PENDING_OPERATOR_REVIEW'")
+                expect(crew.locator('[data-mission=ARRIVE]')).to_be_disabled()
+                op.click('#mission-refresh');op.locator('[data-mission=APPROVE]').click()
+                crew.click('#mission-refresh');crew.wait_for_function("()=>selectedMission?.recommendation?.status==='APPROVED'")
 
             def move_to_end():
                 end = missions.get(key)['recommendation']['geometry'][-1]
