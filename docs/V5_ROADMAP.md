@@ -152,3 +152,6 @@ Four-role primary/advanced simplification is implemented and verified with actua
 
 
 Directed-road ambiguity recovery now uses actual server candidates/highlighted directed geometry and explicit retry only, verified on pilot and expanded profiles. Pending selector reads remain current while mutations stay locked; delayed400/auth-generation/context changes are covered. Next unblocked polish: compact authenticated account presentation with safe explicit switching, role error/empty/offline and accessibility acceptance. These remain partial; neither test count nor this completed increment declares the whole product finished.
+
+
+6 December: compact authenticated account/scope, explicit native switching, direct logout and pending/invalid/reconnect/focus handling verified without changing role authorization. Remaining master-session criteria/status/evidence and next actions: [V5_ACCEPTANCE.md](V5_ACCEPTANCE.md). Preserve implemented profile/importer/launcher/controller; investigate actual remaining compatibility and contextual usability gaps before changing them.

@@ -15,7 +15,10 @@ def reveal_location_settings(page):
     open_disclosure(page,'#crew-journey-details');open_disclosure(page,'#gps-settings')
 
 def reveal_receipt(page):open_disclosure(page,'#citizen-recovery')
-def reveal_role_access(page):open_disclosure(page,'#citizen-access')
+def reveal_role_access(page):
+    outer=page.locator('#citizen-access')
+    if outer.count() and outer.is_visible():open_disclosure(page,'#citizen-access')
+    open_disclosure(page,'#account-switch')
 
 def choose_map_point(page,point):
     """Click real SVG geometry coordinates through its current screen transform."""

@@ -2,6 +2,7 @@
 const $=id=>document.getElementById(id);
 let token='',role=null,facility=null,crewSession=null,geo=null,state=null,viewer=null,useFallback=false,pin=null,pinMode='report',pendingDirection=null,dynamic=[],viewBounds=null,tilesEnabled=false;
 const incidentEdges=new Map(),renderedLists={};
+let authPendingGeneration=null;
 let authGeneration=0,stateRequest=0,refreshing=0,connectionUnavailable=false,reconnectPending=false,uncertainWrite=false,uncertainRefreshed=false;
 function listChanged(key,value){const signature=JSON.stringify(value);if(renderedLists[key]===signature)return false;renderedLists[key]=signature;return true;}
 const say=text=>{$('notice').textContent=text;};
@@ -197,7 +198,7 @@ async function refresh(){
  finally{if(generation===authGeneration)refreshing--;}
 }
 
-function clearPrivateState(){authGeneration++;if(typeof clearMissionRoadChoice==='function')clearMissionRoadChoice();stateRequest++;refreshing=0;cancelLocationSelection();if(typeof resetReceipt==='function')resetReceipt();if(typeof clearTransportInbox==='function')clearTransportInbox();if(typeof clearMissionView==='function')clearMissionView();role=null;facility=null;crewSession=null;pendingDirection=null;incidentEdges.clear();$('direction-box').hidden=true;if(state){state={...state,signal_demo:null,hospitals:state.hospitals.map(h=>({...h,status:null,availability:'UNKNOWN',freshness:'UNKNOWN'})),incidents:[],ambulance:null,recommendation:null,history:[]};render();}}
+function clearPrivateState(){authPendingGeneration=null;authGeneration++;if(typeof clearMissionRoadChoice==='function')clearMissionRoadChoice();stateRequest++;refreshing=0;cancelLocationSelection();if(typeof resetReceipt==='function')resetReceipt();if(typeof clearTransportInbox==='function')clearTransportInbox();if(typeof clearMissionView==='function')clearMissionView();role=null;facility=null;crewSession=null;pendingDirection=null;incidentEdges.clear();$('direction-box').hidden=true;if(state){state={...state,signal_demo:null,hospitals:state.hospitals.map(h=>({...h,status:null,availability:'UNKNOWN',freshness:'UNKNOWN'})),incidents:[],ambulance:null,recommendation:null,history:[]};render();}}
 const conflictErrors=new Set(['INCIDENT_RETAINED_DATA_UNAVAILABLE','AMBULANCE_RETAINED_DATA_UNAVAILABLE','ASSIGNMENT_RETAINED_DATA_MISMATCH','AMBULANCE_UNAVAILABLE_OR_UNREACHABLE','INVALID_MISSION_TRANSITION','INVALID_RECOMMENDATION_TRANSITION','RECOMMENDATION_CHANGED_REVIEW_AGAIN','MISSION_TERMINAL','TRANSPORT_REQUEST_NOT_PENDING','ACCEPTED_FACILITY_NO_LONGER_SUITABLE','FRESH_CAPACITY_AND_CAPABILITIES_REQUIRED','MISSION_HOSPITAL_ACCEPTANCE_REQUIRED']);
 async function act(action){
  const generation=authGeneration;
@@ -215,10 +216,11 @@ async function act(action){
  }
 }
 $('report-form').onsubmit=e=>{e.preventDefault();act(async()=>{cancelLocationSelection();const r=await api('incidents',{test:true,confirmed:$('confirm').checked,coordinates:pointInput(),type:$('incident-type').value,description:$('description').value});if(r.mission_id)setCitizenReceipt(r.mission_id);say('TEST report '+r.id+' submitted: '+r.status+'. No emergency service contacted.');$('confirm').checked=false;$('description').value='';});};
+function focusAccessInput(){if(typeof revealAccountAccess==='function')revealAccountAccess();$('token').focus();}
 $('login-form').onsubmit=async event=>{
  event.preventDefault();const credential=$('token').value;$('token').value='';
  token='';reconnectPending=false;uncertainRefreshed=false;clearPrivateState();if(typeof resetReceipt==='function')resetReceipt(true);
- const generation=authGeneration;token=credential;
+ const generation=authGeneration;token=credential;authPendingGeneration=generation;if(typeof renderAccount==='function')renderAccount();
  try{
   const session=await api('session',undefined,{token:credential});
   if(generation!==authGeneration||token!==credential)return;
@@ -230,13 +232,13 @@ $('login-form').onsubmit=async event=>{
   connectionFailed(error);
   if(!error.unavailable&&error.status!==401){token='';reconnectPending=false;clearPrivateState();}
   say(error.status===401?'Sign-in failed. Credential invalid, expired or revoked.':error.message);
-  if(!error.unavailable)$('token').focus();
- }
+  if(!error.unavailable)focusAccessInput();
+ }finally{if(authPendingGeneration===generation){authPendingGeneration=null;if(typeof renderAccount==='function')renderAccount();}}
 };
 $('logout').onclick=()=>{
  if(typeof stopGPS==='function')void stopGPS();token='';reconnectPending=false;uncertainRefreshed=false;clearPrivateState();if(typeof resetReceipt==='function')resetReceipt(true);
  showConnection(connectionUnavailable?'Signed out. Connection unavailable; no credential retained. Retry the public connection.':'',connectionUnavailable);
- void refresh();say('Signed out. Token cleared from tab memory.');$('token').focus();
+ void refresh();say('Signed out. Token cleared from tab memory.');focusAccessInput();
 };
 
 $('report-pin').onclick=()=>{cancelLocationSelection();pinMode='report';say('Click the map to select a test incident location.');$('report').scrollIntoView({block:'nearest'});};

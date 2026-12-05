@@ -6,7 +6,7 @@ import secrets
 import sys
 import threading
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from tools.browser_controls import reveal_facility_editor,reveal_receipt
+from tools.browser_controls import reveal_facility_editor,reveal_receipt,reveal_role_access
 from citybrain.live.server import Credentials,make_server
 from citybrain.live.service import LiveService
 
@@ -34,7 +34,7 @@ def main():
                   try{const result=await realApi(...args);if(held){window.authHeld=true;await new Promise(resolve=>window.releaseAuth=resolve);window.authDelivered=true;}return result;}
                   catch(error){if(held){window.authHeld=true;await new Promise(resolve=>window.releaseAuth=resolve);window.authDelivered=true;}throw error;}
                 };}""")
-            def submit(page,credential):page.fill('#token',credential);page.locator('#token').press('Enter')
+            def submit(page,credential):reveal_role_access(page);page.fill('#token',credential);page.locator('#token').press('Enter')
             def release(page):page.evaluate('()=>releaseAuth()');page.wait_for_function('()=>window.authDelivered===true&&refreshing===0')
             page=page_for();hold_first(page);submit(page,operator);page.wait_for_function('()=>window.authHeld===true')
             page.locator('#logout').press('Enter');release(page)
