@@ -1,4 +1,5 @@
 'use strict';
+const missionProgress=document.createElement('p');missionProgress.id='mission-progress';missionProgress.hidden=true;missionProgress.setAttribute('role','status');missionProgress.setAttribute('aria-live','polite');document.getElementById('mission-panel').querySelector('p').after(missionProgress);
 let missionRows=[],missionFleet=[], selectedMission=null,missionBusy=false,missionRequest=0,missionOperation=0;
 async function missionRefresh(){
  if(!['operator','crew'].includes(role))return;
@@ -52,7 +53,7 @@ document.getElementById('mission-route').onclick=()=>missionWrite(async()=>{awai
 document.getElementById('mission-rank').onclick=()=>missionWrite(async()=>{const rows=await api('mission-rank',{id:selectedMission?.id,incident_edge:document.getElementById('mission-incident-edge').value||undefined});document.getElementById('fleet-ranking').textContent=JSON.stringify(rows,null,2);});
 
 
-function clearMissionView(){missionRequest++;missionOperation++;missionBusy=false;void stopGPS();if(window.speechSynthesis)window.speechSynthesis.cancel();document.getElementById("driver-steps").replaceChildren();document.getElementById("hospital-candidates").replaceChildren();document.getElementById('transport-status').textContent='';document.getElementById('mission-recovery').textContent='';missionRows=[];missionFleet=[];selectedMission=null;document.getElementById("mission-panel").hidden=true;document.getElementById("crew-admin").hidden=true;clearIssuedCredential();document.getElementById("crew-list").textContent="";document.getElementById("mission-detail").textContent="";document.getElementById("fleet-ranking").textContent="";}
+function clearMissionView(){missionProgress.hidden=true;missionProgress.textContent='';missionRequest++;missionOperation++;missionBusy=false;void stopGPS();if(window.speechSynthesis)window.speechSynthesis.cancel();document.getElementById("driver-steps").replaceChildren();document.getElementById("hospital-candidates").replaceChildren();document.getElementById('transport-status').textContent='';document.getElementById('mission-recovery').textContent='';missionRows=[];missionFleet=[];selectedMission=null;document.getElementById("mission-panel").hidden=true;document.getElementById("crew-admin").hidden=true;clearIssuedCredential();document.getElementById("crew-list").textContent="";document.getElementById("mission-detail").textContent="";document.getElementById("fleet-ranking").textContent="";}
 
 document.getElementById('hospital-rank').onclick=()=>missionWrite(async()=>{
  const requestToken=token,key=selectedMission?.id;
@@ -66,6 +67,8 @@ document.getElementById('hospital-rank').onclick=()=>missionWrite(async()=>{
 });
 
 function renderDriverGuidance(){
+ document.getElementById('mission-refresh').disabled=missionBusy;
+ const waiting=missionBusy&&['operator','crew'].includes(role),message=waiting?'Waiting for TEST server confirmation. Mission changes stay locked; '+(role==='crew'?'GPS stop and Sign out remain available.':'Sign out remains available.'):'';missionProgress.hidden=!waiting;if(missionProgress.textContent!==message)missionProgress.textContent=message;
  if(gpsSession&&(gpsSession.mission!==selectedMission?.id||selectedMission?.recovery||Date.now()/1000>gpsSession.expires))stopGPS();
  const m=selectedMission,g=m?.guidance,r=m?.recommendation;
  document.getElementById('driver-edit-position').hidden=!m?.ambulance_id||!!m.recovery||['COMPLETED','CANCELLED'].includes(m.state);

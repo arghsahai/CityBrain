@@ -61,10 +61,10 @@ def main():
                   window.oldFinished=false;window.oldRead=missionWrite(async()=>{await api('missions');window.oldApplied=true;}).finally(()=>window.oldFinished=true);
                 }""",failure)
                 page.wait_for_function('()=>window.responseHeld===true');page.click('#logout');submit(page,operator)
-                expect(page.locator('#role')).to_contain_text('OPERATOR');assert page.evaluate('!missionBusy');page.evaluate('()=>{window.replacementAction=missionWrite(()=>new Promise(resolve=>window.releaseReplacement=resolve));}');assert page.evaluate('missionBusy');page.evaluate('()=>releaseResponse()')
+                expect(page.locator('#role')).to_contain_text('OPERATOR');assert page.evaluate('!missionBusy');page.evaluate('()=>{window.replacementAction=missionWrite(()=>new Promise(resolve=>window.releaseReplacement=resolve));}');assert page.evaluate('missionBusy');expect(page.locator('#mission-progress')).to_be_visible();page.evaluate('()=>releaseResponse()')
                 page.wait_for_function('()=>window.oldFinished===true')
                 assert page.evaluate("role==='operator'&&token!==''&&!window.oldApplied&&missionBusy")
-                expect(page.locator('#notice')).not_to_contain_text('OLD_SESSION');page.evaluate('()=>releaseReplacement()');page.wait_for_function('()=>!missionBusy')
+                expect(page.locator('#mission-progress')).to_be_visible();expect(page.locator('#notice')).not_to_contain_text('OLD_SESSION');page.evaluate('()=>releaseReplacement()');page.wait_for_function('()=>!missionBusy')
             # Receipt field and timeline must not survive page lifecycle restoration.
             page=page_for('citizen');reveal_receipt(page);page.fill('#citizen-id','PRIVATE-TEST-RECEIPT')
             page.evaluate("()=>{document.getElementById('citizen-state').textContent='PRIVATE';dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true}));}")
