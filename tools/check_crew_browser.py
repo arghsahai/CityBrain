@@ -188,7 +188,7 @@ def main():
             reveal_test_recovery(citizen);citizen.fill('#longitude',str(location[0]));citizen.fill('#latitude',str(location[1]))
             citizen.select_option('#incident-type','ROAD_HAZARD');citizen.check('#confirm')
             citizen.locator('#report-form button[type=submit]').click()
-            expect(citizen.locator('#notice')).to_contain_text('PENDING_VERIFICATION')
+            expect(citizen.locator('#report-status')).to_contain_text('TEST report recorded')
             receipt=citizen.input_value('#citizen-id')
             response=op.request.post(base+'/api/live/mission-action',data=dict(id=receipt,action='VERIFY'),headers={'Authorization':'Bearer '+operator})
             assert response.status==200

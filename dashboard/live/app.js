@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id);
 let token='',role=null,facility=null,crewSession=null,geo=null,state=null,viewer=null,useFallback=false,pin=null,pinMode='report',pendingDirection=null,dynamic=[],viewBounds=null,tilesEnabled=false;
 const incidentEdges=new Map(),renderedLists={};
-let authPendingGeneration=null,routingMismatch=false;
+let authPendingGeneration=null,routingMismatch=false,reportPending=null,reportDraftVersion=0;
 let authGeneration=0,stateRequest=0,refreshing=0,connectionUnavailable=false,reconnectPending=false,uncertainWrite=false,uncertainRefreshed=false;
 function listChanged(key,value){const signature=JSON.stringify(value);if(renderedLists[key]===signature)return false;renderedLists[key]=signature;return true;}
 const say=text=>{$('notice').textContent=text;};
@@ -39,6 +39,7 @@ function showConnection(message,retry=true){
   $('routing-reload').hidden=!routingMismatch;
   $('connection-status').hidden=!message;$('connection-message').textContent=message||'';$('connection-retry').hidden=!retry;$('connection-reviewed').hidden=!uncertainWrite||connectionUnavailable||!uncertainRefreshed;
   for(const id of ['report-form','operator-panel','hospital-panel','mission-panel','crew-admin','traffic-test-panel'])$(id).inert=connectionUnavailable;
+  renderReportControls();
 }
 function obsoleteResponse(error){return error.obsolete||(error.requestGeneration!==undefined&&error.requestGeneration!==authGeneration)||(error.requestToken!==undefined&&error.requestToken!==token);}
 function connectionFailed(error){
@@ -68,7 +69,7 @@ document.addEventListener('click',event=>{if(uncertainWrite&&event.target.closes
 document.addEventListener('submit',event=>{if(uncertainWrite&&['report-form','hospital-form'].includes(event.target.id)){event.preventDefault();event.stopImmediatePropagation();say('Review the refreshed state and acknowledge the uncertain action before making changes.');}},true);
 
 function pointInput(){return [Number($('longitude').value),Number($('latitude').value)];}
-function setPin(point){cancelLocationSelection();pin=point;$('longitude').value=point[0].toFixed(7);$('latitude').value=point[1].toFixed(7);$('confirm').checked=false;draw();}
+function setPin(point){reportDraftVersion++;cancelLocationSelection();pin=point;$('longitude').value=point[0].toFixed(7);$('latitude').value=point[1].toFixed(7);$('confirm').checked=false;draw();}
 async function directed(action){
   const generation=authGeneration;
   try{await action();if(generation!==authGeneration)return;pendingDirection=null;$('direction-box').hidden=true;await refresh();}
@@ -214,7 +215,7 @@ async function refresh(){
  finally{if(generation===authGeneration)refreshing--;}
 }
 
-function clearPrivateState(){authPendingGeneration=null;authGeneration++;if(typeof clearMissionRoadChoice==='function')clearMissionRoadChoice();stateRequest++;refreshing=0;cancelLocationSelection();if(typeof resetReceipt==='function')resetReceipt();if(typeof clearTransportInbox==='function')clearTransportInbox();if(typeof clearMissionView==='function')clearMissionView();role=null;facility=null;crewSession=null;pendingDirection=null;incidentEdges.clear();$('direction-box').hidden=true;if(state){state={...state,signal_demo:null,hospitals:state.hospitals.map(h=>({...h,status:null,availability:'UNKNOWN',freshness:'UNKNOWN'})),incidents:[],ambulance:null,recommendation:null,history:[]};render();}}
+function clearPrivateState(){clearReportPending();authPendingGeneration=null;authGeneration++;if(typeof clearMissionRoadChoice==='function')clearMissionRoadChoice();stateRequest++;refreshing=0;cancelLocationSelection();if(typeof resetReceipt==='function')resetReceipt();if(typeof clearTransportInbox==='function')clearTransportInbox();if(typeof clearMissionView==='function')clearMissionView();role=null;facility=null;crewSession=null;pendingDirection=null;incidentEdges.clear();$('direction-box').hidden=true;if(state){state={...state,signal_demo:null,hospitals:state.hospitals.map(h=>({...h,status:null,availability:'UNKNOWN',freshness:'UNKNOWN'})),incidents:[],ambulance:null,recommendation:null,history:[]};render();}}
 const conflictErrors=new Set(['INCIDENT_RETAINED_DATA_UNAVAILABLE','AMBULANCE_RETAINED_DATA_UNAVAILABLE','ASSIGNMENT_RETAINED_DATA_MISMATCH','AMBULANCE_UNAVAILABLE_OR_UNREACHABLE','INVALID_MISSION_TRANSITION','INVALID_RECOMMENDATION_TRANSITION','RECOMMENDATION_CHANGED_REVIEW_AGAIN','MISSION_TERMINAL','TRANSPORT_REQUEST_NOT_PENDING','ACCEPTED_FACILITY_NO_LONGER_SUITABLE','FRESH_CAPACITY_AND_CAPABILITIES_REQUIRED','MISSION_HOSPITAL_ACCEPTANCE_REQUIRED']);
 async function act(action){
  const generation=authGeneration;
@@ -231,7 +232,41 @@ async function act(action){
   }else say(error.message);
  }
 }
-$('report-form').onsubmit=e=>{e.preventDefault();act(async()=>{cancelLocationSelection();const r=await api('incidents',{test:true,confirmed:$('confirm').checked,coordinates:pointInput(),type:$('incident-type').value,description:$('description').value});if(r.mission_id)setCitizenReceipt(r.mission_id);say('TEST report '+r.id+' submitted: '+r.status+'. No emergency service contacted.');$('confirm').checked=false;$('description').value='';});};
+const reportForm=$('report-form'),reportSubmit=reportForm.querySelector('button[type=submit]'),reportStatus=document.createElement('p');
+reportSubmit.id='report-submit';reportStatus.id='report-status';reportStatus.setAttribute('role','status');reportStatus.setAttribute('aria-live','polite');reportStatus.tabIndex=-1;reportStatus.hidden=true;reportForm.before(reportStatus);reportForm.setAttribute('aria-describedby','report-status');
+function renderReportControls(){
+ const pending=!!reportPending&&reportPending.generation===authGeneration;
+ reportForm.setAttribute('aria-busy',String(pending));reportSubmit.disabled=pending||connectionUnavailable||uncertainWrite||routingMismatch;
+ reportSubmit.textContent=pending?'Sending TEST report…':'Report TEST Accident';
+}
+function reportMessage(message,tone){reportStatus.textContent=message;reportStatus.hidden=!message;reportStatus.dataset.tone=tone;}
+function clearReportPending(){reportPending=null;reportMessage('','');renderReportControls();}
+for(const event of ['input','change'])reportForm.addEventListener(event,()=>reportDraftVersion++);
+window.addEventListener('pagehide',clearReportPending);
+$('report-form').onsubmit=event=>{
+ event.preventDefault();if(reportPending?.generation===authGeneration)return;
+ const ticket={generation:authGeneration,draft:reportDraftVersion,focus:document.activeElement===reportSubmit};
+ const body={test:true,confirmed:$('confirm').checked,coordinates:pointInput(),type:$('incident-type').value,description:$('description').value};
+ reportPending=ticket;cancelLocationSelection();say('');reportMessage('Sending TEST report. No confirmation has been received. You may edit a new draft; another report cannot be sent yet.','pending');renderReportControls();
+ const current=()=>reportPending===ticket&&ticket.generation===authGeneration;
+ void act(async()=>{
+  try{
+   const result=await api('incidents',body);if(!current())return;
+   if(result.mission_id)setCitizenReceipt(result.mission_id);
+   const edited=reportDraftVersion!==ticket.draft;
+   if(!edited){$('confirm').checked=false;$('description').value='';}
+   const message='TEST report recorded. '+(edited?'Newer edits are still an unsent draft. ':'')+'Keep your private receipt. No emergency service contacted.';
+   reportMessage(message,'success');
+  }catch(error){
+   if(!current()||obsoleteResponse(error))return;
+   if(error.unavailable||error.status===401||error.routingChanged){connectionFailed(error);if(!error.routingChanged)reportMessage('Report outcome is unknown. Reconnect and review current state before another submission. No report will be replayed automatically.','error');return;}
+   const message=error.message==='POSSIBLE_DUPLICATE'?'A nearby TEST report may already exist. Check your private receipt before sending another.':error.message==='OUTSIDE_ROUTING_PILOT'||error.message==='OUTSIDE_ROUTING_COVERAGE'?'Choose a road inside the TEST routing boundary, confirm the location and explicitly retry.':'TEST report was not recorded. Review the location and details, then explicitly retry.';
+   reportMessage(message,'error');
+  }finally{
+   if(reportPending===ticket){reportPending=null;renderReportControls();if(ticket.generation===authGeneration&&ticket.focus&&[document.body,reportSubmit].includes(document.activeElement)&&!reportStatus.hidden)reportStatus.focus();}
+  }
+ });
+};
 function focusAccessInput(){if(routingMismatch){$('routing-reload').focus();return;}if(typeof revealAccountAccess==='function')revealAccountAccess();$('token').focus();}
 $('login-form').onsubmit=async event=>{
  event.preventDefault();const credential=$('token').value;$('token').value='';

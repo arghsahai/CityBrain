@@ -21,7 +21,7 @@ def main():
    def point(edge,coords):
     page.fill('#longitude',str(coords[0]));page.fill('#latitude',str(coords[1]))
     if page.locator('#mission-edge').is_visible():page.fill('#mission-edge',edge)
-   point(path[10],s.graph.point_at(path[10],.5));page.check('#confirm');page.locator('#report-form button[type=submit]').click();expect(page.locator('#notice')).to_contain_text('PENDING_VERIFICATION')
+   point(path[10],s.graph.point_at(path[10],.5));page.check('#confirm');page.locator('#report-form button[type=submit]').click();expect(page.locator('#report-status')).to_contain_text('TEST report recorded')
    page.click('#citizen-check');expect(page.locator('#citizen-state')).to_contain_text('REPORTED');states.append('REPORTED');receipt=page.input_value('#citizen-id')
    page.fill('#token',op);page.locator('#login-form button[type=submit]').click();expect(page.locator('#role')).to_have_text('OPERATOR');expect(page.locator('#citizen-id')).to_have_value('');page.click('#mission-refresh');page.fill('#mission-incident-edge',path[10])
    def action(action,state):

@@ -184,9 +184,7 @@ def make_server(service=None,credentials=None,port=8784):
                 if not isinstance(body,dict):
                     raise LiveError('OBJECT_REQUIRED')
                 if path=='/api/live/incidents':
-                    incident=service.submit(body)
-                    mission=missions.create(incident)
-                    return self.reply(dict(incident,mission_id=mission['id']),201)
+                    return self.reply(missions.report(body),201)
                 if path=='/api/live/hospital':
                     key=body.get('hospital_id')
                     if role!='hospital' or key!=credentials.facility:

@@ -89,3 +89,6 @@ If ranking, assignment, route recommendation or manual TEST position rejects an 
 
 
 If the TEST server is replaced with another routing area while a tab remains open, the current app clears its old map/private session and offers **Reload matching TEST map**. Reload and explicitly sign in again; no report/action is resubmitted. Never reuse an old database under a different profile or edit its identity metadata to bypass validation.
+
+
+Citizen submission now shows a pending state and blocks a second send until the first outcome. Editing a newer draft does not change the already-submitted payload; newer edits remain unsent. Known duplicate rejection keeps the existing receipt. If a committed response is lost, the outcome stays unknown and no report is replayed: reconnect/review/acknowledge before any explicit next submission. A response discarded after leaving/switching sessions does not restore its private receipt. Always keep received receipts privately.

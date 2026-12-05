@@ -27,3 +27,5 @@ Stable findings live in V5_PROGRESS.md with component, acceptance and status. Ne
 Current stable acceptance/status/evidence/remaining gaps: [V5_ACCEPTANCE.md](V5_ACCEPTANCE.md). Final release matrix is still due after this master session’s implementation.
 
 6 December routing follow-up: actual graph/store binding, both-leg restart on both profiles, concurrent first binding/routing and expanded traffic matching verified. Browser endpoint/network replacement is a separate F-NET-03 acceptance gap, not assumed solved by persistence.
+
+6 December citizen follow-up: pending/new-draft/generation/lifecycle/uncertainty handling, readable single live status and atomic public report creation verified. Bounded actual four-role accessible-name audit passes; full visual/accessibility acceptance still needs final current reconciliation and native capabilities remain separate.

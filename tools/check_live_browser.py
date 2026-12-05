@@ -79,7 +79,7 @@ def main():
             assert abs(float(page.input_value('#latitude'))-destination[1]) < 1e-4
             page.check('#confirm')
             page.locator('#report-form button[type=submit]').click()
-            expect(page.locator('#notice')).to_contain_text('PENDING_VERIFICATION')
+            expect(page.locator('#report-status')).to_contain_text('TEST report recorded')
             assert service.store.rows('incidents')[0]['status'] == 'PENDING_VERIFICATION'
             page.fill('#token', operator)
             page.locator('#login-form button[type=submit]').click()

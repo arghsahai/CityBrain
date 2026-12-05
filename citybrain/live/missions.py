@@ -34,14 +34,23 @@ class Missions:
         self.store.db.execute('INSERT OR REPLACE INTO records VALUES (?,?,?,?)',
             (kind,row['id'],self.service.now(),json.dumps(row,allow_nan=False)))
 
-    def create(self,incident):
+    def report(self,body):
+        """Commit one public incident, mission and audit together, or preserve none."""
         with self.transaction():
-            if len(self.store.rows('missions'))>=1000:raise LiveError('MISSION_LIMIT')
-            row=dict(id=secrets.token_hex(16),incident_id=incident['id'],state='REPORTED',test=True,
-                ambulance_id=None,assessment=None,hospital_id=None,arrival_confirmations={},
-                recommendation=None,request=None,transport_context=None,history=[],acceptance_required=True)
-            self.record(row,'REPORTED');self.save('missions',row)
-            return row
+            incident=self.service.submit(body)
+            mission=self._create(incident)
+            return dict(incident,mission_id=mission['id'])
+
+    def create(self,incident):
+        with self.transaction():return self._create(incident)
+
+    def _create(self,incident):
+        if len(self.store.rows('missions'))>=1000:raise LiveError('MISSION_LIMIT')
+        row=dict(id=secrets.token_hex(16),incident_id=incident['id'],state='REPORTED',test=True,
+            ambulance_id=None,assessment=None,hospital_id=None,arrival_confirmations={},
+            recommendation=None,request=None,transport_context=None,history=[],acceptance_required=True)
+        self.record(row,'REPORTED');self.save('missions',row)
+        return row
 
     def record(self,m,action):
         m['updated_at']=self.service.iso()
