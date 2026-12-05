@@ -236,6 +236,8 @@ def test_forward_progress_keeps_exact_reviewed_route_and_updates_remaining_guida
     moved=m.position(key,dict(edge=edge['edge'],coordinates=point))
     assert moved['recommendation']==approved  # Never mutate exact reviewed geometry/ID.
     g=m.describe(moved)['guidance'];assert 0<=g['distance_m']<before
+    assert g['eta_provenance']['estimated_distance_m']==pytest.approx(g['distance_m'])
+    assert g['eta_provenance']['field_validated'] is False
     clock[0]+=timedelta(seconds=70)
     current=m.refresh(key)
     assert current['recommendation']==approved and current['guidance']['distance_m']==g['distance_m']

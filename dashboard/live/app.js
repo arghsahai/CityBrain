@@ -85,11 +85,17 @@ function svgTiles(svg){
 }
 function svgLine(parent,points,attrs={}){parent.append(svgElement('polyline',{points:points.map(p=>xy(p).join(',')).join(' '),...attrs}));}
 let markerLabels=[];
-function marker(parent,p,label,kind){const [x,y]=xy(p),scale=1000/Math.max(250,$('fallback').clientWidth),radius=6*scale;
- const shape=kind==='hospital'?svgElement('rect',{x:x-radius,y:y-radius,width:radius*2,height:radius*2,rx:2*scale,class:kind}):svgElement('circle',{cx:x,cy:y,r:radius,class:kind});parent.append(shape);
- const labelX=x+(x>700?-9:9)*scale,width=label.length*7*scale,left=x>700?labelX-width:labelX;let labelY=y-10*scale;
- for(let attempt=0;attempt<8;attempt++){const box=[left,labelY-12*scale,left+width,labelY+3*scale];if(!markerLabels.some(b=>box[0]<b[2]&&box[2]>b[0]&&box[1]<b[3]&&box[3]>b[1])){markerLabels.push(box);break;}labelY+=16*scale;}
- const text=svgElement('text',{x:labelX,y:labelY,'text-anchor':x>700?'end':'start'});text.style.fontSize=12*scale+'px';text.textContent=label;parent.append(text);}
+function marker(parent,p,label,kind,description=label){const [x,y]=xy(p),scale=1000/Math.max(250,$('fallback').clientWidth),radius=6*scale;
+ const shape=kind==='hospital'?svgElement('rect',{x:x-radius,y:y-radius,width:radius*2,height:radius*2,rx:2*scale,class:kind}):svgElement('circle',{cx:x,cy:y,r:radius,class:kind});const shapeTitle=svgElement('title',{});shapeTitle.textContent=description;shape.append(shapeTitle);parent.append(shape);
+ if(x<0||x>1000||y<0||y>svgHeight())return;
+ const limit=Math.max(12,Math.min(28,Math.floor(($('fallback').clientWidth-100)/7))),display=label.length>limit?label.slice(0,limit-1)+'…':label;
+ const text=svgElement('text',{x:0,y:0,'text-anchor':'start'});text.style.fontSize=12*scale+'px';text.textContent=display;const title=svgElement('title',{});title.textContent=description;text.append(title);parent.append(text);
+ const measured=text.getBBox(),width=measured.width,left=Math.max(8*scale,Math.min(x+9*scale,1000-80*scale-width));
+ const baseY=Math.max(18*scale,Math.min(y-10*scale,svgHeight()-16*scale));let labelY=baseY,placed=false;
+ for(let attempt=0;attempt<12;attempt++){labelY=baseY+(attempt%2?1:-1)*Math.ceil(attempt/2)*18*scale;const box=[left-2*scale,labelY+measured.y-2*scale,left+width+2*scale,labelY+measured.y+measured.height+2*scale];if(box[1]<0||box[3]>svgHeight())continue;if(!markerLabels.some(b=>box[0]<b[2]&&box[2]>b[0]&&box[1]<b[3]&&box[3]>b[1])){markerLabels.push(box);placed=true;break;}}
+ if(!placed){text.remove();return;}text.setAttribute('x',left);text.setAttribute('y',labelY);}
+
+function trafficLabel(row){return (row.source_type==='SYNTHETIC_TEST'?'TEST':row.source_type==='REPLAY'?'REPLAY':'Reported')+' '+(row.incident_type==='ROAD_CLOSURE'?'closure':'traffic')+' · '+String(row.freshness_status||'unknown').toLowerCase();}
 
 function fallback(){
   useFallback=true;$('map').hidden=true;$('fallback').removeAttribute('hidden');$('flat').textContent='2D fallback active';
@@ -124,7 +130,7 @@ function draw(){
     const pilot=[geo.bounds.slice(0,2),[geo.bounds[2],geo.bounds[1]],geo.bounds.slice(2),[geo.bounds[0],geo.bounds[3]],geo.bounds.slice(0,2)];
     svgLine(svg,pilot,{fill:'none',stroke:'#e7b668','stroke-width':2,'stroke-dasharray':'8 5'});
     for(const road of Object.values(geo.roads))svgLine(svg,road.coordinates,{class:'road'});
-    for(const row of traffic){if(row.road_geometry?.length>1){svgLine(svg,row.road_geometry,{fill:'none',stroke:row.incident_type==='ROAD_CLOSURE'&&row.eligible_for_routing?'#ffcf70':'#b28bf0','stroke-width':4,'stroke-dasharray':row.freshness_status==='FRESH'?'':'6 4'});if(row.incident_type)marker(svg,row.road_geometry[0],`${row.source_type} · ${row.provider} ${row.incident_type} · ${row.freshness_status}`,'incident');}}
+    for(const row of traffic){if(row.road_geometry?.length>1){svgLine(svg,row.road_geometry,{fill:'none',stroke:row.incident_type==='ROAD_CLOSURE'&&row.eligible_for_routing?'#ffcf70':'#b28bf0','stroke-width':4,'stroke-dasharray':row.freshness_status==='FRESH'?'':'6 4'});if(row.incident_type)marker(svg,row.road_geometry[0],trafficLabel(row),'incident',`${row.source_type} · ${row.provider} ${row.incident_type} · ${row.freshness_status}`);}}
     if(r&&!['UNAVAILABLE','CANCELLED'].includes(r.status))for(const edge of r.geometry)svgLine(svg,edge.coordinates,{class:'route'});
     hospitals.forEach(h=>marker(svg,h.coordinates,h.name,'hospital'));incidents.forEach(i=>marker(svg,i.coordinates,'TEST incident','incident'));
     if(typeof resourceFocus!=='undefined'&&resourceFocus)marker(svg,resourceFocus.coordinates,resourceFocus.id+' · '+resourceFocus.source,'ambulance');
@@ -133,7 +139,7 @@ function draw(){
     dynamic.forEach(e=>viewer.entities.remove(e));dynamic=[];
     if(r&&!['UNAVAILABLE','CANCELLED'].includes(r.status))for(const edge of r.geometry)dynamic.push(viewer.entities.add({polyline:{positions:mapLine(edge.coordinates,4),width:6,material:Cesium.Color.fromCssColorString('#39e4cd')}}));
     for(const row of traffic)if(row.road_geometry?.length>1)dynamic.push(viewer.entities.add({polyline:{positions:mapLine(row.road_geometry,8),width:5,material:Cesium.Color.fromCssColorString(row.incident_type==='ROAD_CLOSURE'&&row.eligible_for_routing?'#ffcf70':'#b28bf0')}}));
-    for(const row of traffic)if(row.incident_type&&row.road_geometry?.length)entityMarker(row.road_geometry[0],`${row.source_type} · ${row.provider} ${row.incident_type} · ${row.freshness_status}`,'#ffcf70');
+    for(const row of traffic)if(row.incident_type&&row.road_geometry?.length)entityMarker(row.road_geometry[0],trafficLabel(row),'#ffcf70');
     if(typeof resourceFocus!=='undefined'&&resourceFocus)entityMarker(resourceFocus.coordinates,resourceFocus.id+' · '+resourceFocus.source,'#145edb');
     hospitals.forEach(h=>entityMarker(h.coordinates,h.name,'#79dfad'));incidents.forEach(i=>entityMarker(i.coordinates,'TEST INCIDENT','#ff8a7b'));
     if(amb)entityMarker(amb.position.coordinates,amb.source||'USER_SELECTED','#ffd570');if(pin)entityMarker(pin,'Selected pin','#ff8a7b');viewer.scene.requestRender();

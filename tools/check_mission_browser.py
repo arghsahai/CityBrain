@@ -46,10 +46,11 @@ def main():
    m=s.store.rows('missions')[0];edge=m['recommendation']['geometry'][4];point(edge['edge'],edge['coordinates'][-1]);page.click('#mission-position');page.click('#mission-refresh');assert s.store.rows('missions')[0]['recommendation']['status']!='UNAVAILABLE'
    # A current route closure must lead to a connected alternative toward the SAME hospital.
    m=s.store.rows('missions')[0];e=m['recommendation'];changed=False
-   for edge in e['route'][1:-1]:
+   remaining=m.get('route_progress',{}).get('geometry',e['geometry'])
+   for edge in [part['edge'] for part in remaining[1:-1]]:
     response=page.request.post(base+'/api/live/traffic-test',data=dict(edge=edge,condition='CLOSURE'),headers={'Authorization':'Bearer '+op});assert response.status==200
     page.click('#mission-refresh');current=s.store.rows('missions')[0]
-    if current['recommendation']['status']!='UNAVAILABLE' and current['recommendation']['route']!=e['route']:
+    if current['recommendation']['status']=='PENDING_OPERATOR_REVIEW' and edge not in current['recommendation']['route'] and current['recommendation']['route']!=e['route']:
      assert current['hospital_id']==hid;changed=True;break
     page.request.post(base+'/api/live/traffic-test',data=dict(edge=edge,condition='REOPEN'),headers={'Authorization':'Bearer '+op});page.click('#mission-refresh')
    assert changed,'No validated second-leg diversion'

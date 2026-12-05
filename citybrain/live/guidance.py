@@ -38,6 +38,7 @@ def guidance(mission,ambulance,graph,now=None):
         usable=usable,route_status=route.get('status','NO_ROUTE'),
         distance_m=sum(c['distance_m'] for c in remaining.get('components',[])) if usable else None,
         eta_seconds=remaining.get('eta_seconds') if usable else None,
+        eta_provenance=remaining.get('eta_provenance') if usable else None,
         position=ambulance.get('position') if ambulance else None,
         position_source=ambulance.get('source') if ambulance else None,
         position_updated_at=ambulance.get('updated_at') if ambulance else None,

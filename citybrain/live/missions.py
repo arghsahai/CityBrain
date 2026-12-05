@@ -176,7 +176,7 @@ class Missions:
                         if before['fraction']>1e-8:safe=safe and math.isclose(cost,before['seconds']/before['fraction'],rel_tol=1e-9,abs_tol=1e-8)
                 if safe:
                     m['route_progress']=dict(recommendation_id=old['id'],position=current,geometry=candidate['geometry'],
-                        components=candidate['components'],eta_seconds=candidate['eta_seconds'],updated_at=e.iso(),source='VALIDATED_APPROVED_FORWARD_SUBPATH')
+                        components=candidate['components'],eta_seconds=candidate['eta_seconds'],eta_provenance=candidate['eta_provenance'],updated_at=e.iso(),source='VALIDATED_APPROVED_FORWARD_SUBPATH')
                     return
             except (LiveError,KeyError,ValueError):
                 pass  # Recompute through the existing unavailable/review path.
