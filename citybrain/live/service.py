@@ -30,6 +30,9 @@ class LiveService:
         self.store=store or Store()
         self.clock=clock or (lambda:datetime.now(timezone.utc))
         self.graph=graph or PilotGraph()
+        self.routing_context=self.graph.routing_identity()
+        try:self.store.bind_routing(self.routing_context)
+        except ValueError as error:raise LiveError(str(error)) from None
         self.traffic=traffic
         self.lock=threading.RLock()
         self.ambulance=None

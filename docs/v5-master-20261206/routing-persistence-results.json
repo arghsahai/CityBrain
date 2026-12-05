@@ -1,0 +1,28 @@
+{
+  "tested_parent": "6a348e1973d8c0658a8505d4f1d69137a48a2315",
+  "source_blobs": {
+    "citybrain/live/store.py": "f5d6ae6e7687bc629e4d044f7ad07cd61869668d",
+    "citybrain/live/service.py": "2638426bb408d481040dfbef67e9b67122c152d3",
+    "citybrain/live/graph.py": "18c87ed008e303ec9764218f52d990fdb944a757",
+    "tests/test_routing_persistence.py": "a1cfeed0d0da05054bb69cb00e62b4f67f70a7ca"
+  },
+  "full_pytest": {
+    "passed": 685,
+    "failed": 1,
+    "seconds": 144.6,
+    "failure": "tests/test_chennai.py::test_historical_integrity"
+  },
+  "focused": {
+    "passed": 49,
+    "seconds": 27.23,
+    "new_profile_cases": 17
+  },
+  "legacy_scripts": 10,
+  "browser_checks": {
+    "retained": 0,
+    "operator": 0,
+    "pilot-showcase": 0,
+    "expanded-showcase": 0
+  },
+  "provider_requests": 0
+}

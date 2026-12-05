@@ -26,3 +26,6 @@ Current retained audit: bounds80.125/12.815–80.185/12.865, 4,672 directed road
 Passenger-access proxy only. Wider Chennai service-boundary data, conditional/via-way/emergency access, entrances, field/institutional/fleet/provider validation and physical-signal authorization remain external gates. This is a bounded offline TEST expansion, not citywide emergency navigation.
 
 Actual verification:17 profile contract tests (including tampering, alignment, names, separated paths, isolation and facility eligibility); full shared four-role lifecycle with both-leg closures/reopening/exact approval, explicit arrivals, individual acceptance and resource release on the expanded graph;80 sanitized meaningful screenshots at390/430/800/1440 in both themes. See [sprint evidence](V5_SPRINT_20261205.md).
+
+
+Matching persisted TEST stores are now bound to actual graph identity; incompatible or nonempty unbound stores are preserved/refused. See [V5_ROUTING_PERSISTENCE.md](V5_ROUTING_PERSISTENCE.md); this does not implement an in-place network switch or legacy-data migration.

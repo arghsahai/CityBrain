@@ -3,6 +3,8 @@
 Road geometry/speeds are retained OSM/SUMO import data, not current traffic.
 Passenger-class access is a prototype proxy, not verified ambulance access.
 """
+import hashlib
+import json
 import heapq
 import math
 from types import SimpleNamespace
@@ -67,6 +69,14 @@ class PilotGraph:
                         self.grid.setdefault((x,y), []).append((edge.getID(), part))
         self.next = {eid: sorted(e.getID() for e, cs in self.net.getEdge(eid).getOutgoing().items()
             if e.getID() in self.edges and any(c.allows('passenger') for c in cs)) for eid in self.edges}
+
+    def routing_identity(self):
+        """Bind persisted TEST decisions to the actual routable graph, not its label."""
+        roads={key:{**{name:self.edges[key][name] for name in ('coordinates','length','speed','name')},
+                    'successors':sorted(self.next[key])} for key in sorted(self.edges)}
+        payload=dict(schema=1,profile=self.profile['id'],bounds=list(self.bounds),roads=roads)
+        fingerprint=hashlib.sha256(json.dumps(payload,sort_keys=True,separators=(',',':'),allow_nan=False).encode()).hexdigest()
+        return dict(schema=1,profile=self.profile['id'],fingerprint=fingerprint,directed_edges=len(self.edges),bounds=list(self.bounds))
 
     def in_bounds(self,p):
         return self.bounds[0] <= p[0] <= self.bounds[2] and self.bounds[1] <= p[1] <= self.bounds[3]

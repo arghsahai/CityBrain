@@ -25,3 +25,5 @@ Planning target: **15 December 2026, Asia/Kolkata**. This is not guaranteed comp
 Stable findings live in V5_PROGRESS.md with component, acceptance and status. New independent repository feedback may add findings; reproduced regressions may reopen resolved ones. Completed verified slices: F-UI-01/02/03, F-NET-01 bounded TEST integration, F-ROAD-01 and F-SELECT-01. Current priority: F-UX-04 contextual account/empty/error/offline/accessibility acceptance; account/access/native gates remain explicit external dependencies. Completion estimate is reassessed against actual evidence at every checkpoint.
 
 Current stable acceptance/status/evidence/remaining gaps: [V5_ACCEPTANCE.md](V5_ACCEPTANCE.md). Final release matrix is still due after this master session’s implementation.
+
+6 December routing follow-up: actual graph/store binding, both-leg restart on both profiles, concurrent first binding/routing and expanded traffic matching verified. Browser endpoint/network replacement is a separate F-NET-03 acceptance gap, not assumed solved by persistence.

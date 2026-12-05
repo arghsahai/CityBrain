@@ -23,6 +23,32 @@ class Store:
         self.db.execute('CREATE TABLE IF NOT EXISTS records (kind TEXT, id TEXT, updated REAL, body TEXT, PRIMARY KEY(kind,id))')
         self.db.commit()
 
+    def bind_routing(self,identity):
+        """Serialize first binding; incompatible/legacy data is preserved, never guessed."""
+        encoded=json.dumps(identity,sort_keys=True,separators=(',',':'),allow_nan=False)
+        def validate(rows):
+            if len(rows)!=1 or rows[0][0]!=1:raise ValueError('ROUTING_STORE_IDENTITY_INVALID')
+            try:stored=json.loads(rows[0][1])
+            except (ValueError,TypeError):raise ValueError('ROUTING_STORE_IDENTITY_INVALID') from None
+            if stored!=identity:raise ValueError('ROUTING_STORE_NETWORK_MISMATCH')
+        with self.lock:
+            if self.db.in_transaction:
+                # Mission engines reuse a bound store inside the authoritative
+                # transaction. Validate only; never commit or bind here.
+                if not self.db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='routing_context'").fetchone():raise ValueError('ROUTING_BIND_REQUIRES_IDLE_STORE')
+                validate(self.db.execute('SELECT id,body FROM routing_context').fetchall());return
+            self.db.execute('BEGIN IMMEDIATE')
+            try:
+                self.db.execute('CREATE TABLE IF NOT EXISTS routing_context (id INTEGER PRIMARY KEY CHECK(id=1), body TEXT NOT NULL)')
+                rows=self.db.execute('SELECT id,body FROM routing_context').fetchall()
+                if rows:validate(rows)
+                else:
+                    if self.db.execute('SELECT 1 FROM records LIMIT 1').fetchone():raise ValueError('ROUTING_STORE_UNBOUND_DATA_REQUIRES_REVIEW')
+                    self.db.execute('INSERT INTO routing_context VALUES (1,?)',(encoded,))
+                self.db.commit()
+            except BaseException:
+                self.db.rollback();raise
+
     def rows(self,kind):
         with self.lock:
             return [json.loads(r[0]) for r in self.db.execute('SELECT body FROM records WHERE kind=? ORDER BY updated DESC,id',(kind,))]
