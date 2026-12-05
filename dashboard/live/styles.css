@@ -26,3 +26,5 @@ main.offline-shell{display:block;max-width:620px;margin:8vh auto;height:auto;min
 .routing-profile-note{margin:0;padding:8px 24px;background:var(--blue-soft);font-size:12px;color:var(--ink)}
 
 #access-panel.compact-account{padding:16px}#access-panel.compact-account>small:first-child{display:none}#access-panel h2{font-size:17px;margin:0 0 8px}#access-panel #role{font-size:12px;font-weight:700;color:var(--blue);margin:6px 0}#account-scope,#account-state,#account-switch p{font-size:12px;color:var(--muted);margin:8px 0}#account-scope:empty{display:none}.account-actions{display:flex;gap:8px;align-items:center}#account-switch{margin-top:10px}#account-switch>summary{min-height:44px;padding:12px 0;font-size:12px}#account-switch form{margin-top:8px}#access-panel.compact-account>small:last-child{display:none}
+
+.routing-mismatch .map-area{pointer-events:none;min-height:220px;height:220px}.routing-mismatch .map-footer,.routing-mismatch .journey-hud,.routing-mismatch .map-options{display:none}

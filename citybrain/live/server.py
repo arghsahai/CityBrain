@@ -85,6 +85,7 @@ def make_server(service=None,credentials=None,port=8784):
             self.send_header('Content-Type',kind)
             self.send_header('Content-Length',str(len(payload)))
             self.send_header('Cache-Control','no-store')
+            self.send_header('X-CityBrain-Routing-Fingerprint',service.routing_context['fingerprint'])
             self.send_header('X-Content-Type-Options','nosniff')
             self.send_header('Referrer-Policy','no-referrer')
             self.send_header('Permissions-Policy','camera=(), microphone=(), geolocation=(self)')
@@ -138,7 +139,7 @@ def make_server(service=None,credentials=None,port=8784):
                                 hospital['status']={k:v for k,v in hospital['status'].items() if k not in {'notes','operator'}}
                     return self.reply(result)
                 if path=='/api/live/geography':
-                    return self.reply(service.graph.geography())
+                    return self.reply(dict(service.graph.geography(),routing_context=service.routing_context))
                 static={'/citizen':'index.html','/crew':'index.html','/hospital':'index.html','/control':'index.html','/sw.js':'sw.js','/offline.html':'offline.html','/manifest.webmanifest':'manifest.webmanifest','/icons/citybrain-192.png':'icons/citybrain-192.png','/icons/citybrain-512.png':'icons/citybrain-512.png','/signal_replay.js':'signal_replay.js','/route_review.js':'route_review.js','/simplify.js':'simplify.js','/account.js':'account.js','/road_choice.js':'road_choice.js','/product.js':'product.js','/workspaces.js':'workspaces.js','/':'index.html','/app.js':'app.js','/missions.js':'missions.js','/styles.css':'styles.css'}
                 target=assets/static[path] if path in static else None
                 if path.startswith('/vendor/'):
@@ -157,6 +158,10 @@ def make_server(service=None,credentials=None,port=8784):
             try:
                 role=self.boundary()
                 path=urlparse(self.path).path
+                supplied=self.headers.get('X-CityBrain-Routing-Fingerprint')
+                browser_write=bool(self.headers.get('Origin') or self.headers.get('Sec-Fetch-Mode'))
+                if path!='/api/live/gps-stop' and ((supplied is None and browser_write) or (supplied is not None and supplied!=service.routing_context['fingerprint'])):
+                    return self.reply(dict(error='ROUTING_CONTEXT_CHANGED'),409)
                 if not limits.check('writes',120):
                     return self.reply(dict(error='RATE_LIMITED'),429)
                 if path!='/api/live/incidents' and not role:

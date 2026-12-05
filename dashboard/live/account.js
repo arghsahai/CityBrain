@@ -21,7 +21,7 @@ function renderAccount(){
  if(role==='hospital')$('role').textContent='HOSPITAL';
  accountPanel.classList.toggle('compact-account',authenticated);accountTitle.textContent=authenticated?'Your TEST account':'TEST workspace access';
  accountState.textContent=pending?'Signing in… You can sign out to cancel this session attempt.':connectionUnavailable?'Connection unavailable. Permissions are cleared until reauthentication.':authenticated?'':'Citizen reporting needs no account. Authorized workspaces require a scoped TEST credential.';
- accountPanel.setAttribute('aria-busy',String(pending));accountState.hidden=!accountState.textContent;
+ $('login-form').inert=routingMismatch;accountPanel.setAttribute('aria-busy',String(pending));accountState.hidden=!accountState.textContent;
  accountScope.textContent=role==='crew'?'Ambulance: '+(crewSession?.ambulance_id||'scope unavailable'):role==='hospital'?'Facility: '+(state?.hospitals.find(h=>h.id===facility)?.name||'scoped TEST facility'):role==='operator'?'Control-center coordination · explicit TEST decisions only.':'';
  accountSwitch.querySelector('summary').textContent=authenticated?'Switch TEST account':'Sign in to TEST workspace';accountWarning.hidden=!authenticated;accountClose.hidden=!authenticated;
  const outer=$('citizen-access');

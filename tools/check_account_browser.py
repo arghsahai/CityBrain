@@ -8,7 +8,7 @@ from tools.browser_controls import reveal_role_access
 
 def main():
  from playwright.sync_api import sync_playwright,expect
- parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--output',type=Path,required=True);parser.add_argument('--capture-roles',nargs='+',choices=['citizen','crew','hospital','control'],default=['citizen','crew','hospital','control']);a=parser.parse_args();a.output.mkdir(parents=True,exist_ok=False)
+ parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--output',type=Path,required=True);parser.add_argument('--quick',action='store_true',help='Run assertions without redundant screenshot captures');parser.add_argument('--capture-roles',nargs='+',choices=['citizen','crew','hospital','control'],default=['citizen','crew','hospital','control']);a=parser.parse_args();a.output.mkdir(parents=True,exist_ok=False)
  with DemoSession(0) as d:
   access=json.loads(d.credentials_file.read_text());base=access['urls']['control'].rsplit('/',1)[0];s=d.service;m=Missions(s)
   incident=s.submit(dict(test=True,confirmed=True,type='OTHER_TEST',coordinates=access['demonstration']['incident_coordinates']));key=m.create(incident)['id'];m.action(key,dict(action='VERIFY'));m.action(key,dict(action='ASSIGN',ambulance_id='TEST-1',incident_edge=access['demonstration']['incident_edge']))
@@ -33,7 +33,7 @@ def main():
      for width in (390,430,800,1440):
       for theme in ('light','dark'):
        page.set_viewport_size({'width':width,'height':1000});page.evaluate('(t)=>document.documentElement.dataset.theme=t',theme);page.locator('#access-panel').scroll_into_view_if_needed();assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
-       if workspace not in a.capture_roles:continue
+       if a.quick or workspace not in a.capture_roles:continue
        name=f'{workspace}-account-{width}-{theme}.png';page.screenshot(path=str(a.output/name),animations='disabled',style='#mission-choice,#mission-detail,#citizen-id{color:transparent!important;-webkit-text-fill-color:transparent!important}');shots.append(name)
      if workspace=='control':op=page
      else:page.close()

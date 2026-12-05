@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id);
 let token='',role=null,facility=null,crewSession=null,geo=null,state=null,viewer=null,useFallback=false,pin=null,pinMode='report',pendingDirection=null,dynamic=[],viewBounds=null,tilesEnabled=false;
 const incidentEdges=new Map(),renderedLists={};
-let authPendingGeneration=null;
+let authPendingGeneration=null,routingMismatch=false;
 let authGeneration=0,stateRequest=0,refreshing=0,connectionUnavailable=false,reconnectPending=false,uncertainWrite=false,uncertainRefreshed=false;
 function listChanged(key,value){const signature=JSON.stringify(value);if(renderedLists[key]===signature)return false;renderedLists[key]=signature;return true;}
 const say=text=>{$('notice').textContent=text;};
@@ -12,19 +12,22 @@ async function api(path,body,options={}){
   const obsolete=()=>Object.assign(new Error('Obsolete session response discarded'),{obsolete:true,requestGeneration:generation,requestToken:credential});
   if(body&&path!=='gps-stop'&&uncertainWrite)throw new Error('Review the refreshed state and explicitly acknowledge the uncertain action before making changes.');
   if(connectionUnavailable&&body&&path!=='gps-stop')throw new Error('Connection unavailable. Retry connection and review current state before making changes.');
+  const routingFingerprint=geo?.routing_context?.fingerprint;
   const roadRequest=typeof captureMissionRoadRequest==='function'?captureMissionRoadRequest(path,body):null;
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000),cancel=()=>controller.abort();
   if(options.signal){options.signal.addEventListener('abort',cancel,{once:true});if(options.signal.aborted)cancel();}
   try{
-    const response=await fetch('/api/live/'+path,{method:body?'POST':'GET',headers:{...(body?{'Content-Type':'application/json'}:{}),...(credential?{Authorization:'Bearer '+credential}:{})},body:body?JSON.stringify(body):undefined,keepalive:options.keepalive===true,signal:controller.signal});
+    const response=await fetch('/api/live/'+path,{method:body?'POST':'GET',headers:{...(routingFingerprint?{'X-CityBrain-Routing-Fingerprint':routingFingerprint}:{}),...(body?{'Content-Type':'application/json'}:{}),...(credential?{Authorization:'Bearer '+credential}:{})},body:body?JSON.stringify(body):undefined,keepalive:options.keepalive===true,signal:controller.signal});
     const data=await response.json();
     if(!current())throw obsolete();
+    const serverFingerprint=response.headers.get('X-CityBrain-Routing-Fingerprint');
+    if(path!=='gps-stop'&&routingFingerprint&&((serverFingerprint&&serverFingerprint!==routingFingerprint)||(response.ok&&!serverFingerprint)))throw Object.assign(new Error('ROUTING_CONTEXT_CHANGED'),{status:409});
     if(!response.ok){const error=new Error(data.error||'Request failed');error.status=response.status;error.detail=data.detail;throw error;}
     return data;
   }catch(cause){
     if(cause.obsolete||!current())throw obsolete();
     const error=new Error(cause.message);error.status=cause.status;error.detail=cause.detail;
-    error.requestToken=credential;error.requestGeneration=generation;error.roadRequest=roadRequest;
+    error.requestToken=credential;error.requestGeneration=generation;error.roadRequest=roadRequest;error.routingChanged=cause.message==='ROUTING_CONTEXT_CHANGED';
     error.unavailable=!error.status||error.status>=500;
     error.uncertainWrite=error.unavailable&&!!body&&path!=='gps-stop';
     if(error.unavailable)error.message=(controller.signal.aborted?'Connection timed out. ':'Connection unavailable. ')+(error.uncertainWrite?'The action may have reached the server. Refresh current state before trying again.':'Retry to reload current state.');
@@ -32,12 +35,15 @@ async function api(path,body,options={}){
   }finally{clearTimeout(timer);options.signal?.removeEventListener('abort',cancel);}
 }
 function showConnection(message,retry=true){
+  if(routingMismatch){message='Routing area changed or could not be verified. The old map and private session were cleared. Reload the matching TEST map and sign in again; no action has been replayed.';retry=false;}
+  $('routing-reload').hidden=!routingMismatch;
   $('connection-status').hidden=!message;$('connection-message').textContent=message||'';$('connection-retry').hidden=!retry;$('connection-reviewed').hidden=!uncertainWrite||connectionUnavailable||!uncertainRefreshed;
   for(const id of ['report-form','operator-panel','hospital-panel','mission-panel','crew-admin','traffic-test-panel'])$(id).inert=connectionUnavailable;
 }
 function obsoleteResponse(error){return error.obsolete||(error.requestGeneration!==undefined&&error.requestGeneration!==authGeneration)||(error.requestToken!==undefined&&error.requestToken!==token);}
 function connectionFailed(error){
   if(obsoleteResponse(error))return;
+  if(error.routingChanged){pauseChangedRouting();return;}
   if(error.status===401){token='';reconnectPending=false;clearPrivateState();showConnection('Session expired or revoked. Credential removed; sign in again or retry the public connection.',connectionUnavailable);say('Session expired or revoked. Sign in again.');return;}
   if(!error.unavailable)return;
   uncertainWrite=uncertainWrite||error.uncertainWrite;uncertainRefreshed=false;
@@ -45,6 +51,15 @@ function connectionFailed(error){
   if(!connectionUnavailable){connectionUnavailable=true;if(state)state={...state,traffic:{...state.traffic,source:'UNAVAILABLE',live_verified:false,observations:[],active_closures:[],offline_test_enabled:false}};clearPrivateState();}
   showConnection((uncertainWrite?'Action outcome unknown. ':'')+'Connection unavailable. Privileged views cleared; location sharing stopped. '+(token?'Credential remains only in this tab for reauthentication. ':'')+'Retry connection to reload current state before making changes.');
 }
+function pauseChangedRouting(){
+ routingMismatch=true;connectionUnavailable=true;token='';reconnectPending=false;clearPrivateState();
+ geo=null;state=null;viewBounds=null;resourceFocus=null;
+ if(viewer){viewer.destroy();viewer=null;}$('fallback').replaceChildren();$('map').replaceChildren();$('map').hidden=true;$('fallback').hidden=false;
+ document.body.classList.add('routing-mismatch');document.querySelector('.map-title h1').textContent='Map paused';document.querySelector('.map-title p').textContent='Routing area changed · reload before continuing';$('fallback').setAttribute('aria-label','Paused map. Reload the matching TEST routing area.');
+ for(const id of ['pilot','city','tiles','flat','report-pin','ambulance-pin','location','map-north','map-zoom-in','map-zoom-out','map-recenter','map-fit'])$(id).disabled=true;
+ showConnection('Routing area changed',false);say('Reload the matching TEST map before continuing.');$('routing-reload').focus();
+}
+$('routing-reload').onclick=()=>location.reload();
 $('connection-retry').onclick=()=>{void refresh();};
 $('connection-reviewed').onclick=()=>{if(!uncertainWrite||connectionUnavailable||!uncertainRefreshed)return;uncertainWrite=false;uncertainRefreshed=false;showConnection('',false);};
 // Capture actionable controls as well as guarding the API; cleanup and reads stay usable.
@@ -179,6 +194,7 @@ function render(){
   draw();if(typeof renderWorkspace==='function')renderWorkspace();
 }
 async function refresh(){
+ if(routingMismatch)return;
  const requestToken=token,requestNumber=++stateRequest,generation=authGeneration;refreshing++;
  try{
   const geography=!geo?await api('geography'):null;
@@ -194,7 +210,7 @@ async function refresh(){
   if(requestNumber!==stateRequest||requestToken!==token)return;
   if(uncertainWrite)uncertainRefreshed=true;
   showConnection(uncertainWrite?'Connection restored. Current state refreshed. Review the uncertain action before repeating it.':recovered?'Connection restored. Current state refreshed; location sharing remains off until explicitly started.':'',false);
- }catch(error){if(requestNumber===stateRequest&&requestToken===token){connectionFailed(error);say(error.message);}}
+ }catch(error){if(requestNumber===stateRequest&&requestToken===token){connectionFailed(error);if(!error.routingChanged)say(error.message);}}
  finally{if(generation===authGeneration)refreshing--;}
 }
 
@@ -206,7 +222,7 @@ async function act(action){
  catch(error){
   if(obsoleteResponse(error))return;
   if(typeof offerMissionRoadChoice==='function'&&offerMissionRoadChoice(error))return;
-  connectionFailed(error);
+  connectionFailed(error);if(error.routingChanged)return;
   if(conflictErrors.has(error.message)&&token&&!connectionUnavailable){
    const requestToken=token;await refresh();
    if(requestToken!==token||connectionUnavailable)return;
@@ -216,7 +232,7 @@ async function act(action){
  }
 }
 $('report-form').onsubmit=e=>{e.preventDefault();act(async()=>{cancelLocationSelection();const r=await api('incidents',{test:true,confirmed:$('confirm').checked,coordinates:pointInput(),type:$('incident-type').value,description:$('description').value});if(r.mission_id)setCitizenReceipt(r.mission_id);say('TEST report '+r.id+' submitted: '+r.status+'. No emergency service contacted.');$('confirm').checked=false;$('description').value='';});};
-function focusAccessInput(){if(typeof revealAccountAccess==='function')revealAccountAccess();$('token').focus();}
+function focusAccessInput(){if(routingMismatch){$('routing-reload').focus();return;}if(typeof revealAccountAccess==='function')revealAccountAccess();$('token').focus();}
 $('login-form').onsubmit=async event=>{
  event.preventDefault();const credential=$('token').value;$('token').value='';
  token='';reconnectPending=false;uncertainRefreshed=false;clearPrivateState();if(typeof resetReceipt==='function')resetReceipt(true);
@@ -229,7 +245,7 @@ $('login-form').onsubmit=async event=>{
   if(generation===authGeneration&&token===credential&&role)$('role').focus();
  }catch(error){
   if(generation!==authGeneration||token!==credential)return;
-  connectionFailed(error);
+  connectionFailed(error);if(error.routingChanged)return;
   if(!error.unavailable&&error.status!==401){token='';reconnectPending=false;clearPrivateState();}
   say(error.status===401?'Sign-in failed. Credential invalid, expired or revoked.':error.message);
   if(!error.unavailable)focusAccessInput();
