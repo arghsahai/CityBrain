@@ -29,3 +29,6 @@ Actual verification:17 profile contract tests (including tampering, alignment, n
 
 
 Matching persisted TEST stores are now bound to actual graph identity; incompatible or nonempty unbound stores are preserved/refused. See [V5_ROUTING_PERSISTENCE.md](V5_ROUTING_PERSISTENCE.md); this does not implement an in-place network switch or legacy-data migration.
+
+
+6 December acceptance adds actual in-bounds structurally unreachable destinations on both retained graphs: an independent directed-reachability oracle, routing failure, reachable comparison resource, ranking exclusion and rejected assignment with zero record changes. Coverage bounds do not imply connectivity. Both-profile restart/traffic/concurrency/context isolation and complete both-leg UI rehearsals remain separately verified; see V5_DAILY_20261206.md.

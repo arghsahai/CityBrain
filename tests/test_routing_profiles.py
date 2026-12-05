@@ -80,3 +80,41 @@ def test_disposable_profile_sessions_match_facilities_and_remain_isolated(bundle
                 assert wide.service.graph.route(incident,wide.service.graph.snap(h['coordinates'],h['destination_edge']))['route']
         assert wide.service.store.rows('incidents')==pilot.service.store.rows('incidents')==[]
     assert list(tmp_path.iterdir())==[]
+
+
+@pytest.mark.parametrize('profile',['pilot','retained-expanded-test'])
+def test_in_bounds_unreachable_destinations_are_not_ranked_or_assigned(bundle,profile):
+    """Display coverage cannot make a directed disconnected destination reachable."""
+    from citybrain.live.network_import import components
+    from citybrain.live.service import LiveService
+    from citybrain.live.missions import Missions
+    graph=select_graph(profile,bundle if profile!='pilot' else None)
+    start=components(graph.next)[0][0]
+    # Independent unweighted reachability oracle on the retained directed graph.
+    reached=set();pending=[start]
+    while pending:
+        edge=pending.pop()
+        if edge in reached:continue
+        reached.add(edge);pending.extend(graph.next[edge])
+    unreachable=sorted(set(graph.edges)-reached)
+    assert unreachable, 'Retained fixture must exercise actual disconnected coverage'
+    end=unreachable[0]
+    origin=graph.snap(graph.point_at(start,.2),start)
+    destination=graph.snap(graph.point_at(end,.8),end)
+    assert graph.in_bounds(origin['coordinates']) and graph.in_bounds(destination['coordinates'])
+    with pytest.raises(LiveError,match='^UNREACHABLE$'):graph.route(origin,destination)
+    service=LiveService(graph=graph);missions=Missions(service)
+    try:
+        missions.fleet(dict(id='TEST-DISCONNECTED',available=True,edge=start,coordinates=origin['coordinates']))
+        missions.fleet(dict(id='TEST-REACHABLE',available=True,edge=end,coordinates=graph.point_at(end,.2)))
+        incident=service.submit(dict(test=True,confirmed=True,type='OTHER_TEST',coordinates=destination['coordinates']))
+        key=missions.create(incident)['id'];missions.action(key,dict(action='VERIFY'))
+        assert [r['id'] for r in missions.rank(key,end)]==['TEST-REACHABLE']
+        before=list(service.store.db.execute('SELECT * FROM records ORDER BY kind,id'))
+        with pytest.raises(LiveError,match='^AMBULANCE_UNAVAILABLE_OR_UNREACHABLE$'):
+            missions.action(key,dict(action='ASSIGN',ambulance_id='TEST-DISCONNECTED',incident_edge=end))
+        assert list(service.store.db.execute('SELECT * FROM records ORDER BY kind,id'))==before
+        assert missions.get(key)['state']=='VERIFIED'
+        assert service.store.get('fleet','TEST-DISCONNECTED')['available']
+        assert service.store.get('fleet','TEST-REACHABLE')['mission_id'] is None
+    finally:service.store.close()

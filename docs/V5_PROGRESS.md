@@ -84,3 +84,9 @@ Mission-feedback increment independently pushed/fetched/ls-remote verified at724
 
 
 F-GPS-UNLOAD-01 resolved in containing increment: early existing scoped stop plus pagehide fallback, actual reload backend stop and explicit early-event/no-auto-resume coverage; seven affected browsers pass plus recovery repetitions. No guaranteed offline/process-kill delivery or real-device claim. Publish and independently verify before next source change. Next acceptance gap: explicit graph-derived unreachable pairs on pilot/expanded, followed by final full Python/current integrated evidence and concise handoff; do not rebuild completed graph/importer.
+
+
+Early GPS cleanup independently pushed/fetched/ls-remote verified atd506f17a0eae96cebaf721d920e857dbee14e3e3. Remaining F-NET-01 acceptance verification: actual retained topology contains structurally unreachable destinations even inside bounds. Existing tests cover closed roads/one-way/components but not explicit actual-graph destination exclusion in both profiles. Add two graph-derived BFS-vs-route/ranking/assignment regressions to existing profile tests; retain reachable comparison resource and assert rejected assignment does not mutate any records. No production/importer/topology change planned. Then full final pytest, current evidence/status/docs checkpoint.
+
+
+Actual disconnected-destination acceptance verified:36 profile/persistence tests passed33.86s, two new both-profile regressions with independent reachability oracle/route/ranking/rejected transactional assignment/no record mutation. Publish tests-only increment independently; no importer/topology/production change. Final full pytest is running, current26-job frontend stage plus seven GPS follow-ups complete,80 primary-state visual sweep and all changed-state matrices inspected. Next final concise acceptance/evidence/user guide reconciliation, actual source/remote identity checks, no release/merge/automation operation.
