@@ -119,8 +119,10 @@ def run_arm(directory,network,contract,routes,priority=False,seed=17,route_chang
                             connection.vehicle.setRoute(AMBULANCE,['W_J1','J1_N1']);route_changed=True
                 frame=dict(schema=1,source='ACTUAL_ISOLATED_SUMO_TRACI',scope='ISOLATED_SUMO_ONLY',arm='priority' if priority else 'normal',
                     network_sha256=contract['network_sha256'],simulation_time=now,ambulance=pose,
-                    junctions=[c.telemetry() for c in controllers.values()] if priority else [dict(junction=k,state='NORMAL',source='ISOLATED_SUMO_CONTROLLER',interventions=0,restoration_verified=False,events=[],readback=SimulationIO(connection,k).read()) for k in sorted(JUNCTIONS)])
-                playback.append(dict(time=now,ambulance=pose,junctions=[{key:row.get(key) for key in ('junction','state','readback')} for row in frame['junctions']]))
+                    junctions=[c.telemetry() for c in controllers.values()] if priority else [dict(junction=k,state='NORMAL',source='ISOLATED_SUMO_CONTROLLER',interventions=0,restoration_verified=False,events=[],readback=SimulationIO(connection,k).read(),readback_time=now) for k in sorted(JUNCTIONS)])
+                playback.append(dict(time=now,ambulance=pose,junctions=[dict(
+                    **{key:row.get(key) for key in ('junction','state','readback','readback_time')},
+                    reason=row['events'][-1]['reason'] if row['events'] and row['events'][-1]['state']==row['state'] else row.get('reason')) for row in frame['junctions']]))
                 telemetry.write(json.dumps(frame,allow_nan=False)+'\n');telemetry.flush()
                 if failed:terminal='FAILED_SAFE';break
                 if step>0 and connection.simulation.getMinExpectedNumber()==0 and all(c.state in {'NORMAL','RESTORED'} for c in controllers.values()):
@@ -148,19 +150,21 @@ def run_arm(directory,network,contract,routes,priority=False,seed=17,route_chang
     return result
 
 
-def matched_demo(directory,seed=17,pace=0):
+def matched_demo(directory,seed=17,pace=0,scenario='matched'):
+    check(scenario in {'matched','route-change','readback-failure'},'Unknown isolated scenario')
     directory=safe_output(directory);directory.mkdir(parents=True,exist_ok=False)
     network=build(directory);contract=validate(network);routes=directory/'demand.rou.xml';demand(routes)
     normal=run_arm(directory/'normal',network,contract,routes,seed=seed)
-    priority=run_arm(directory/'priority',network,contract,routes,priority=True,seed=seed,pace=pace)
-    valid=all(r['terminal']=='COMPLETED' and r['ambulance_arrived'] and not r['teleports'] and r['background_completed']==r['background_expected'] for r in (normal,priority)) and priority['restoration_success']
+    priority=run_arm(directory/'priority',network,contract,routes,priority=True,seed=seed,pace=pace,
+        route_change_on_grant=scenario=='route-change',readback_failure_at=15 if scenario=='readback-failure' else None)
+    valid=scenario=='matched' and all(r['terminal']=='COMPLETED' and r['ambulance_arrived'] and not r['teleports'] and r['background_completed']==r['background_expected'] for r in (normal,priority)) and priority['restoration_success']
     import sumolib
     net=sumolib.net.readNet(str(network))
     geometry=dict(units='SIMULATION_METRES',bounds=list(net.getBoundary()),roads=[list(map(list,e.getShape())) for e in net.getEdges()],junctions=[dict(id=key,coordinates=list(net.getNode(key).getCoord())) for key in sorted(JUNCTIONS)])
     result=dict(schema=1,geometry=geometry,source='ACTUAL_ISOLATED_SUMO_TRACI',scope='ISOLATED_SUMO_ONLY',
         network_sha256=contract['network_sha256'],demand_sha256=hashlib.sha256(routes.read_bytes()).hexdigest(),
-        matched_seed=seed,valid_comparison=valid,normal=normal,priority=priority,
+        matched_seed=seed,scenario=scenario,valid_comparison=valid,normal=normal,priority=priority,
         travel_difference_seconds=(normal['ambulance_travel_seconds']-priority['ambulance_travel_seconds']) if valid else None,
-        warning='One synthetic matched pair, not Chennai/field evidence. No universal benefit or zero-stop guarantee.')
+        warning='One synthetic matched pair, not Chennai/field evidence. No universal benefit or zero-stop guarantee.' if scenario=='matched' else 'Actual isolated fault/cancellation recording; not a comparable performance pair, live control or field evidence.')
     (directory/'comparison.json').write_text(json.dumps(result,indent=2,allow_nan=False)+'\n')
     return result

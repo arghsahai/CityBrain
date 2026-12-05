@@ -10,6 +10,20 @@ import stat
 
 STATES={'NORMAL','PRIORITY_REQUESTED','CLEARANCE','SIMULATED_PRIORITY_ACTIVE','RESTORING','RESTORED','FAILED_SAFE'}
 MAX_BYTES=2*1024*1024
+REASONS={'MAPPED_TEST_AMBULANCE_APPROACH','REQUEST_CANCELLED_BEFORE_INTERVENTION',
+    'MINIMUM_GREEN_AND_CLEARANCE_REQUIRED','SINGLE_MOVEMENT_BOUNDED_SIMULATION_GRANT',
+    'ROUTE_CHANGED_OR_VEHICLE_UNOBSERVED','PASSAGE_OBSERVED_ON_EXPECTED_OUTGOING_LANE',
+    'VEHICLE_UNOBSERVED','MAXIMUM_PRIORITY_TIMEOUT','BOUNDED_PRIORITY_FINISHED'}
+
+
+def explanation(row,at=None):
+    # Raw controller exceptions can contain arbitrary adapter data. Never project them.
+    reason='CONTROLLER_FAILURE_NO_VERIFIED_RESTORATION' if row['state']=='FAILED_SAFE' else row.get('reason')
+    reason=reason if reason=='CONTROLLER_FAILURE_NO_VERIFIED_RESTORATION' or isinstance(reason,str) and reason in REASONS else None
+    sampled=number(row.get('readback_time'),nullable=True)
+    if at is not None and sampled is not None and sampled>at:raise ValueError('Future readback')
+    if row.get('readback') is None and sampled is not None:raise ValueError('Timestamp without readback')
+    return dict(reason=reason,readback_time=sampled)
 
 
 def number(value,nullable=False):
@@ -65,7 +79,7 @@ def replay_projection(record):
         frames=record[name]['frames']
         if not isinstance(frames,list) or not 1<=len(frames)<=400:raise ValueError('Replay frame limit')
         previous=-1;result=[]
-        for frame in frames:
+        for index,frame in enumerate(frames):
             at=number(frame['time'])
             if at<=previous or at>400:raise ValueError('Replay time order')
             previous=at;pose=frame['ambulance']
@@ -81,7 +95,8 @@ def replay_projection(record):
                 if state not in STATES or name=='normal' and state!='NORMAL':raise ValueError('Unreviewed replay state')
                 if state=='SIMULATED_PRIORITY_ACTIVE' and (not observed or observed['program']!='online' or observed['state'].count('G')!=1 or observed['state'].count('r')!=11):raise ValueError('Invalid replay grant')
                 if state=='RESTORED' and (not observed or observed['program']!='0'):raise ValueError('Replay restoration lacks readback')
-                projected.append(dict(junction=row['junction'],state=state,readback=observed))
+                projected.append(dict(junction=row['junction'],state=state,readback=observed,**explanation(row,at)))
+            if any(j['state']=='FAILED_SAFE' for j in projected) and index!=len(frames)-1:raise ValueError('Replay advanced after terminal failure')
             result.append(dict(time=at,ambulance=pose,junctions=projected))
         arms[name]=result
     return dict(geometry=dict(units='SIMULATION_METRES',bounds=bounds,roads=roads,junctions=junctions),arms=arms)
@@ -102,7 +117,8 @@ class SignalDemoRecording:
             if type(record['schema']) is not int or record['schema']!=1 or record['scope']!='ISOLATED_SUMO_ONLY' or record['source']!='ACTUAL_ISOLATED_SUMO_TRACI':raise ValueError('Unexpected scope')
             digest=record['network_sha256']
             if not isinstance(digest,str) or not re.fullmatch('[a-f0-9]{64}',digest):raise ValueError('Invalid hash')
-            valid=boolean(record['valid_comparison']);arms={}
+            valid=boolean(record['valid_comparison']);arms={};scenario=record.get('scenario','matched')
+            if scenario not in {'matched','route-change','readback-failure'} or valid and scenario!='matched':raise ValueError('Invalid comparison scenario')
             for name in ('normal','priority'):
                 row=record[name]
                 arms[name]={key:number(row[key],nullable=True) for key in ('ambulance_travel_seconds','ambulance_stopped_seconds','background_mean_time_loss_seconds')}
@@ -118,22 +134,30 @@ class SignalDemoRecording:
                 history=[];previous=-1
                 if len(row['events'])>128:raise ValueError('History limit')
                 for event in row['events']:
+                    if history and history[-1]['state']=='FAILED_SAFE':raise ValueError('Events advanced after terminal failure')
                     at=number(event['time']);state=event['state']
                     if at<previous or state not in STATES:raise ValueError('Invalid event order')
                     previous=at;observed=readback(event.get('readback'))
                     if state=='SIMULATED_PRIORITY_ACTIVE' and (not observed or observed['program']!='online' or observed['state'].count('G')!=1 or observed['state'].count('r')!=11):raise ValueError('Invalid grant readback')
-                    history.append(dict(time=at,state=state,readback=observed))
+                    if state=='RESTORED' and (not observed or observed['program']!='0'):raise ValueError('Restoration event lacks readback')
+                    history.append(dict(time=at,state=state,readback=observed,**explanation(event,at)))
                 restored=boolean(row['restoration_verified'])
                 if row['state']=='FAILED_SAFE' and restored:raise ValueError('Failed restoration claim')
                 final=readback(row.get('readback'))
                 if restored and (not final or final['program']!='0'):raise ValueError('Invalid restoration readback')
                 controllers.append(dict(junction=row['junction'],state=row['state'],interventions=count(row['interventions']),
-                    restoration_verified=restored,readback=final,events=history))
+                    restoration_verified=restored,readback=final,events=history,**explanation(row)))
             if {r['junction'] for r in controllers}!={'J1','J2','J3'}:raise ValueError('Repeated junction')
             if sum(r['interventions'] for r in controllers)!=arms['priority']['intervention_count']:raise ValueError('Inconsistent interventions')
             if valid and (not arms['priority']['restoration_success'] or any(r['interventions'] and (r['state']!='RESTORED' or not r['restoration_verified']) for r in controllers)):raise ValueError('Unverified restoration')
+            replay=replay_projection(record)
+            if replay and {j['junction']:j['state'] for j in replay['arms']['priority'][-1]['junctions']}!={j['junction']:j['state'] for j in controllers}:raise ValueError('Final replay state disagrees with controller')
+            if any(j['state']=='FAILED_SAFE' for j in controllers) and arms['priority']['restoration_success']:raise ValueError('Failed run claims restoration')
+            if replay:
+                final_time=replay['arms']['priority'][-1]['time']
+                if any(j['readback_time'] is not None and j['readback_time']>final_time or any(e['time']>final_time for e in j['events']) for j in controllers):raise ValueError('Controller evidence follows the final frame')
             return dict(available=True,source='DECLARED_LOCAL_SIMULATION_REPLAY',scope='ISOLATED_SUMO_ONLY',
-                provenance_verified=False,replay=replay_projection(record),valid_comparison=valid,matched_seed=number(record['matched_seed']),network_sha256=digest,metrics=arms,junctions=controllers,
+                provenance_verified=False,replay=replay,scenario=scenario,valid_comparison=valid,matched_seed=number(record['matched_seed']),network_sha256=digest,metrics=arms,junctions=controllers,
                 warning='Saved local isolated-SUMO recording. Not a live controller, Chennai traffic or field validation.')
         except (OSError,ValueError,TypeError,KeyError,UnicodeError,RecursionError,IndexError):
             return dict(available=False,source='DECLARED_LOCAL_SIMULATION_REPLAY',error='SIMULATION_RECORDING_UNAVAILABLE_OR_INVALID')

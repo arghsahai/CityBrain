@@ -11,12 +11,14 @@ def main():
     parser.add_argument('--enable-simulated-priority',action='store_true')
     parser.add_argument('--seed',type=int,default=17)
     parser.add_argument('--seconds-per-step',type=float,default=0)
+    parser.add_argument('--scenario',choices=['matched','route-change','readback-failure'],default='matched',help='Owned synthetic diagnostic; fault cases are not valid performance comparisons')
     args=parser.parse_args()
     if args.matched_demo!=args.enable_simulated_priority:parser.error('Matched demo requires explicit --matched-demo and --enable-simulated-priority together')
+    if args.scenario!='matched' and not args.matched_demo:parser.error('Diagnostic scenarios require both explicit simulation flags')
     if args.matched_demo:
         from .demo import matched_demo
-        result=matched_demo(args.output,args.seed,args.seconds_per_step)
-        print(json.dumps({k:result[k] for k in ('valid_comparison','travel_difference_seconds','warning')},indent=2))
+        result=matched_demo(args.output,args.seed,args.seconds_per_step,scenario=args.scenario)
+        print(json.dumps({k:result[k] for k in ('scenario','valid_comparison','travel_difference_seconds','warning')},indent=2))
         if not result['valid_comparison']:raise SystemExit(1)
         return
     args.output=safe_output(args.output)

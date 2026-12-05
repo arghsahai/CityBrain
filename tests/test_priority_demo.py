@@ -90,3 +90,13 @@ def test_failed_controller_stops_later_controllers_in_same_step(tmp_path,monkeyp
     import json
     frames=[json.loads(line) for line in (tmp_path/'cross-controller-failure/telemetry.jsonl').read_text().splitlines()]
     assert frames[-1]['simulation_time']==15
+
+
+@pytest.mark.parametrize('flags',[[],['--matched-demo'],['--enable-simulated-priority']])
+def test_diagnostic_cli_requires_paired_explicit_flags(tmp_path,monkeypatch,flags):
+    import sys
+    from citybrain.signal_priority.__main__ import main
+    target=tmp_path/'not-created'
+    monkeypatch.setattr(sys,'argv',['signal-priority','--output',str(target),'--scenario','readback-failure',*flags])
+    with pytest.raises(SystemExit) as error:main()
+    assert error.value.code==2 and not target.exists()

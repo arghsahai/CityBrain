@@ -61,3 +61,10 @@ Before intervention enablement, add and test the bounded simulation-only state m
 The next increment also needs deterministic normal/priority matched demand/seed experiments in new temporary outputs, ambulance junction delay/travel time, interventions, background traffic effects, restoration success, and genuine controller telemetry integrated into the control center with SIMULATED provenance. No zero-stop guarantee. No current UI is allowed to imply this read-only saved probe is an active corridor controller.
 
 The user explicitly authorized developing these isolated simulation contracts and tests in session 2; this is an internal engineering task, not indefinitely blocked by missing Chennai contracts. Physical signals remain prohibited. Chennai-specific intervention stays disabled until its own topology, conflicts, clearance and restoration contract is separately validated.
+
+
+## 5 December saved diagnostic presentation
+
+The owned runner can now record explicit `--scenario route-change` or `--scenario readback-failure`, still requiring **both** `--matched-demo --enable-simulated-priority`. Use a fresh `/tmp/UNUSED-*` output. Both diagnostics have valid_comparison=false and CLI exit1; no matched travel benefit may be inferred. Route-change injects immediately after J1's actual bounded grant and demonstrates clearance/restoration; failure injects missing read-back at t15 and aborts immediately, retaining t14 as an earlier observation and no restoration claim. Default matched flags retain the normal 70 s / priority51 s result and background loss trade-off. Default probe remains read-only.
+
+Live projection is read-only, bounded and allowlisted: actual reasons/sample times are retained, raw errors suppressed, future/orphan/after-terminal evidence and inconsistent final/restore claims rejected. UI explicitly distinguishes saved passage, cancellation and terminal failure; older samples without times remain unknown. Actual matched and both diagnostic browser captures are linked in V5_VISUAL_REPORT_20261205.md. No physical/Chennai signal or browser actuation endpoint exists.

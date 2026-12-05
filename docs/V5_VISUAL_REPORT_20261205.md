@@ -25,3 +25,17 @@ The previous implementation's [64-image visual report](V5_VISUAL_REPORT_20261204
 Control still exposes too many inactive actions in one disclosure, and further state grouping, empty/loading/offline cases, focus/contrast/marker interaction polish and genuine backend-supplied alternatives remain acceptance work. No native install, private user preview, wider routing activation or real-service validation is inferred. Current routing remains the 781-edge pilot. Full test results and baseline historical failure are recorded in the daily report.
 
 Final four-role archive SHA256: `03f9efbe1fd9d4aba1be01e461df1e0789e0f175a52f1b99bede3b642f2cca49`. Final measured-label sweep passed all 72 captures with zero page/external/provider errors.
+
+
+## Actual isolated passage, cancellation and failure explanations
+
+A separate read-only increment retains allowlisted reasons and sample timestamps. The matched replay explicitly explains recorded passage. Actual route change after a grant explains cancellation/clearance/restoration and never treats the changed destination's 41-second travel as a matched benefit. Actual read-back failure aborts at t=15; its last successful signal sample is t=14. The UI marks that earlier observation and says owned simulation stopped/restoration not verified. Missing metrics display unavailable; incomplete/changed-route diagnostics cannot show comparison arrows or travel-benefit claims. Unknown reasons/raw adapter exceptions are not projected. Legacy recordings without timestamps remain unknown.
+
+Three actual generated owned-SUMO scenarios × four widths × two themes give **24 additional captures**, inspected as contact sheets and representative full images. Native controls, reading order, wrapping and 4.5:1 enabled-control contrast pass; scrubber/normal arm/pause/poll-retention/logout cleanup are tested. [All 24 captures, browser results and actual isolated recordings](v5-visual-20261205/sumo-diagnostic-matrix.zip), SHA256 `79bb7cf521c6e8daa7ac0c459f05670a81d752ef724593fd3d1242a3465c1a27`. This archive contains only new authorized isolated fixture outputs, never regenerated historical research.
+
+- [Normal matched grant, 800 light](v5-visual-20261205/signal-matched-800-light.png)
+- [Cancellation clearance, 430 dark](v5-visual-20261205/signal-route-change-430-dark.png)
+- [Terminal failure and earlier read-back, 390 light](v5-visual-20261205/signal-readback-failure-390-light.png)
+- [Failure, 1440 dark](v5-visual-20261205/signal-readback-failure-1440-dark.png)
+
+All are saved, declared local simulation samples, not authenticated live telemetry, Chennai motion or physical signal control. Matched run remains 70→51 seconds with background mean time loss 10.01→19.38 seconds. This presentation does not authorize field actuation or establish general benefit.
