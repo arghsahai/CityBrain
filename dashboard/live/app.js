@@ -39,7 +39,7 @@ function showConnection(message,retry=true){
   $('routing-reload').hidden=!routingMismatch;
   $('connection-status').hidden=!message;$('connection-message').textContent=message||'';$('connection-retry').hidden=!retry;$('connection-reviewed').hidden=!uncertainWrite||connectionUnavailable||!uncertainRefreshed;
   for(const id of ['report-form','operator-panel','hospital-panel','mission-panel','crew-admin','traffic-test-panel'])$(id).inert=connectionUnavailable;
-  renderReportControls();
+  renderReportControls();if(typeof renderFacilitySaveControls==='function')renderFacilitySaveControls();
 }
 function obsoleteResponse(error){return error.obsolete||(error.requestGeneration!==undefined&&error.requestGeneration!==authGeneration)||(error.requestToken!==undefined&&error.requestToken!==token);}
 function connectionFailed(error){
@@ -329,7 +329,7 @@ $('location-cancel').onclick=()=>{cancelLocationSelection('Location selection ca
 for(const id of ['longitude','latitude'])$(id).addEventListener('input',()=>{cancelLocationSelection();$('confirm').checked=false;});
 window.addEventListener('pagehide',()=>cancelLocationSelection());
 
-$('hospital-form').onsubmit=e=>{e.preventDefault();act(async()=>{const value=id=>$(id).value===''?null:$(id).value==='true';await api('hospital',{hospital_id:facility,accepting:value('accepting'),trauma:value('trauma'),icu:value('icu'),beds:$('beds').value===''?null:Number($('beds').value),notes:$('hospital-notes').value,capabilities:[...($('facility-oxygen').checked?['OXYGEN']:[]),...($('facility-isolation').checked?['ISOLATION']:[])]});if(typeof hospitalFormSaved==='function')hospitalFormSaved();say('Saved STAFF_REPORTED availability; expires after 15 minutes.');});};
+$('hospital-form').onsubmit=event=>{event.preventDefault();submitFacilityReport();};
 $('traffic-test').onclick=()=>act(async()=>{await api('traffic-test',{edge:$('test-edge').value,condition:$('test-condition').value});say('Applied SYNTHETIC_TEST condition. No provider request.');});
 $('fallback').onclick=e=>{
   const svg=e.currentTarget,p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;

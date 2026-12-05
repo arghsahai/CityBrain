@@ -151,7 +151,7 @@ def main():
             page.select_option('#accepting','true')
             page.fill('#beds','2')
             page.locator('#hospital-form button[type=submit]').click()
-            expect(page.locator('#notice')).to_contain_text('Saved STAFF_REPORTED')
+            expect(page.locator('#facility-save-status')).to_contain_text('Availability report saved')
             assert service.store.get('hospital',facility)['source']=='STAFF_REPORTED'
             report['hospital_portal']='FACILITY_SCOPED_STAFF_REPORTED'
             # Independent 3D capability/alignment check, with all external requests still blocked.

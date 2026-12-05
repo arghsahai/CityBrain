@@ -2,10 +2,10 @@
 const workspace=({'/citizen':'citizen','/crew':'crew','/hospital':'hospital','/control':'control'})[location.pathname]||'overview';
 const workspaceTitles={citizen:['Report a TEST accident','Confirm a map pin, submit a test report and keep your private receipt. No emergency service is contacted.'],crew:['Ambulance crew','Your current TEST assignment, reviewed route and explicit arrival decisions. Use controls only while parked or as a non-driving crew member.'],hospital:['Hospital coordination','Your facility’s reported capacity, freshness and incoming TEST transport requests.'],control:['CityBrain control center','Verify incidents, coordinate TEST resources, review route changes and inspect shared mission history.'],overview:['Connected TEST showcase','Choose a dedicated application above. The shared demonstration remains available here.']};
 const workspaceRole={crew:'crew',hospital:'hospital',control:'operator'};
-let receiptRequest=null,receiptGeneration=0,hospitalFormDirty=false,hospitalFormIdentity=null,hospitalFormSignature='';
-$('hospital-form').addEventListener('input',()=>{hospitalFormDirty=true;});
-$('hospital-form').addEventListener('change',()=>{hospitalFormDirty=true;});
-function hospitalFormSaved(){hospitalFormDirty=false;hospitalFormSignature='';}
+let receiptRequest=null,receiptGeneration=0,hospitalFormDirty=false,hospitalFormIdentity=null,hospitalFormSignature='',hospitalFormRevision=0,facilitySaveTicket=null;
+$('hospital-form').addEventListener('input',()=>{hospitalFormDirty=true;hospitalFormRevision++;renderFacilitySaveControls();});
+$('hospital-form').addEventListener('change',()=>{hospitalFormDirty=true;hospitalFormRevision++;renderFacilitySaveControls();});
+function hospitalFormSaved(revision=hospitalFormRevision){if(revision===hospitalFormRevision)hospitalFormDirty=false;hospitalFormSignature='';}
 function renderWorkspace(){
  document.body.dataset.workspace=workspace;
  const [title,summary]=workspaceTitles[workspace];$('workspace-title').textContent=title;$('workspace-summary').textContent=summary;
@@ -65,7 +65,7 @@ setInterval(()=>{if(workspace==='citizen'&&!receiptRequest)void refreshReceipt()
 renderWorkspace();
 
 let transportInboxVersion=0,transportSignature='';
-function clearTransportInbox(){hospitalFormDirty=false;hospitalFormIdentity=null;hospitalFormSignature='';$('hospital-form').reset();transportInboxVersion++;transportSignature='';$('transport-requests').replaceChildren();$('transport-inbox').hidden=true;$('hospital-qualified').checked=false;}
+function clearTransportInbox(){clearFacilitySave();hospitalFormRevision++;hospitalFormDirty=false;hospitalFormIdentity=null;hospitalFormSignature='';$('hospital-form').reset();transportInboxVersion++;transportSignature='';$('transport-requests').replaceChildren();$('transport-inbox').hidden=true;$('hospital-qualified').checked=false;}
 function transportCard(key){return [...$('transport-requests').children].find(card=>card.dataset.request===key);}
 async function refreshTransportInbox(){
  if(role!=='hospital')return;const requestToken=token,version=++transportInboxVersion;
@@ -102,4 +102,30 @@ function syncHospitalForm(current){
  for(const name of ['accepting','icu','trauma'])$(name).value=status?.[name]===true?'true':status?.[name]===false?'false':'';
  $('beds').value=status?.beds??'';$('hospital-notes').value=status?.notes||'';
  for(const [id,capability] of [['facility-oxygen','OXYGEN'],['facility-isolation','ISOLATION']])$(id).checked=(status?.capabilities||[]).includes(capability);
+}
+
+const facilitySaveButton=$('hospital-form').querySelector('button[type=submit]'),facilitySaveStatus=document.createElement('p');
+facilitySaveButton.id='facility-save';facilitySaveStatus.id='facility-save-status';facilitySaveStatus.setAttribute('role','status');facilitySaveStatus.setAttribute('aria-live','polite');facilitySaveStatus.tabIndex=-1;facilitySaveStatus.hidden=true;$('hospital-form').before(facilitySaveStatus);$('hospital-form').setAttribute('aria-describedby','facility-save-status');
+function renderFacilitySaveControls(){
+ const pending=!!facilitySaveTicket&&facilitySaveTicket.generation===authGeneration&&facilitySaveTicket.facility===facility;
+ const editor=$('facility-editor');if(editor)editor.querySelector('summary').textContent='Update reported availability and capabilities'+(hospitalFormDirty?' · unsaved edits':'');
+ $('hospital-form').setAttribute('aria-busy',String(pending));facilitySaveButton.disabled=pending||connectionUnavailable||uncertainWrite||routingMismatch;facilitySaveButton.textContent=pending?'Saving TEST availability…':'Save facility report';
+}
+function facilitySaveMessage(text,tone){facilitySaveStatus.textContent=text;facilitySaveStatus.hidden=!text;facilitySaveStatus.dataset.tone=tone;}
+function clearFacilitySave(){facilitySaveTicket=null;facilitySaveMessage('','');renderFacilitySaveControls();}
+function submitFacilityReport(){
+ if(facilitySaveTicket?.generation===authGeneration)return;
+ const ticket={generation:authGeneration,facility,revision:hospitalFormRevision,focus:document.activeElement===facilitySaveButton};
+ const value=id=>$(id).value===''?null:$(id).value==='true';
+ const body={hospital_id:facility,accepting:value('accepting'),trauma:value('trauma'),icu:value('icu'),beds:$('beds').value===''?null:Number($('beds').value),notes:$('hospital-notes').value,capabilities:[...($('facility-oxygen').checked?['OXYGEN']:[]),...($('facility-isolation').checked?['ISOLATION']:[])]};
+ facilitySaveTicket=ticket;facilitySaveMessage('Saving the submitted TEST availability report. Newer edits stay as an unsaved draft until you explicitly save them.','pending');say('');renderFacilitySaveControls();
+ const current=()=>facilitySaveTicket===ticket&&ticket.generation===authGeneration&&ticket.facility===facility&&role==='hospital';
+ void act(async()=>{
+  try{await api('hospital',body);if(!current())return;hospitalFormSaved(ticket.revision);facilitySaveMessage(hospitalFormDirty?'Earlier availability report saved. Newer edits are still unsaved.':'Availability report saved.','success');}
+  catch(error){
+   if(!current()||obsoleteResponse(error))return;
+   if(error.unavailable||error.status===401||error.routingChanged){connectionFailed(error);return;}
+   facilitySaveMessage('Availability update was rejected. Review your draft and explicitly retry.','error');
+  }finally{if(facilitySaveTicket===ticket){facilitySaveTicket=null;renderFacilitySaveControls();if(ticket.generation===authGeneration&&ticket.focus&&[document.body,facilitySaveButton].includes(document.activeElement)&&!facilitySaveStatus.hidden)facilitySaveStatus.focus();}}
+ });
 }

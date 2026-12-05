@@ -95,3 +95,6 @@ Citizen submission now shows a pending state and blocks a second send until the 
 
 
 The optional `http://127.0.0.1:8784/start` guide shows the actual server’s routing area/count, four role-entry cards, private-access instructions and an expandable complete demonstration. Links grant no role; staff sign in separately. The guide itself sends no POST and stores no credentials. Its routing/recording labels are server rendered and not cached. This loopback URL is not a private Cloud preview reachable from another device.
+
+
+Facility availability saving shows pending confirmation and blocks a duplicate save. Editing capacity/capabilities/notes while it is pending keeps a newer unsaved draft; the reported summary still reflects the actual server report. An earlier acknowledgment does not submit those newer edits. Save again explicitly when ready. Session/connection loss still clears private drafts, and uncertain outcomes require refresh/acknowledgment without replay.

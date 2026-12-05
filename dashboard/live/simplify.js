@@ -112,7 +112,7 @@ if(workspace==='crew'){
 }
 
 if(workspace==='hospital'){
- const panel=$('hospital-panel'),editor=disclosure(panel,[$('hospital-form')],'Update reported availability and capabilities');editor.id='facility-editor';
+ const panel=$('hospital-panel'),editor=disclosure(panel,[$('facility-save-status'),$('hospital-form')],'Update reported availability and capabilities');editor.id='facility-editor';
  const sources=disclosure(panel,[$('hospitals')],'Facility source and access limitations');sources.id='facility-source';
  $('transport-inbox').querySelector('h2').textContent='TEST transport coordination';
  let grouped='';

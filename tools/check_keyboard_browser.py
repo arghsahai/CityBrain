@@ -50,7 +50,7 @@ def main():
             m.action(keys[1],dict(action='CANCEL_TRANSPORT',qualified=True));staff.evaluate('()=>refreshTransportInbox()')
             expect(staff.locator('#beds')).to_be_focused();expect(staff.locator('#beds')).to_have_value('4')
             staff.locator('#hospital-form button[type=submit]').focus();staff.keyboard.press('Enter')
-            expect(staff.locator('#notice')).to_contain_text('STAFF_REPORTED');assert service.store.get('hospital',hid)['beds']==4
+            expect(staff.locator('#facility-save-status')).to_contain_text('Availability report saved');assert service.store.get('hospital',hid)['beds']==4
             staff.locator('#hospital-qualified').focus();staff.keyboard.press('Space');expect(staff.locator('#hospital-qualified')).to_be_checked()
             button.focus();staff.keyboard.press('Enter');expect(card).to_contain_text('ACCEPTED');expect(card).to_be_focused()
             expect(card.locator('details')).to_have_attribute('open','')
