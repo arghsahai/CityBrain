@@ -6,6 +6,7 @@ import secrets
 import sys
 import threading
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from tools.browser_controls import reveal_test_recovery
 from citybrain.chennai.network import PILOT
 from citybrain.live.missions import Missions
 from citybrain.live.server import Credentials,make_server
@@ -57,7 +58,7 @@ def main():
             }""")
             crew.click('#connection-retry');expect(crew.locator('#mission-state')).to_have_text('ASSIGNED')
             # Server commits ASSIGN, then browser loses the response. No automatic retry.
-            report=incident('ROAD_HAZARD');missions.action(report,dict(action='VERIFY'));missions.fleet(dict(id='TEST-UNCERTAIN',available=True,edge=path[0],coordinates=point));op=page_for('control',operator);op.select_option('#mission-choice',report);op.fill('#fleet-id','TEST-UNCERTAIN');op.fill('#mission-incident-edge',path[10])
+            report=incident('ROAD_HAZARD');missions.action(report,dict(action='VERIFY'));missions.fleet(dict(id='TEST-UNCERTAIN',available=True,edge=path[0],coordinates=point));op=page_for('control',operator);op.select_option('#mission-choice',report);reveal_test_recovery(op);op.fill('#fleet-id','TEST-UNCERTAIN');op.fill('#mission-incident-edge',path[10])
             op.click('#mission-refresh');expect(op.locator('#mission-state')).to_have_text('VERIFIED')
             dropped=[]
             def drop_response(route):

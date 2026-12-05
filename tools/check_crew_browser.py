@@ -7,6 +7,7 @@ import sys
 import threading
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from tools.browser_controls import reveal_test_recovery
 from citybrain.chennai.network import PILOT
 from citybrain.live.missions import Missions
 from citybrain.live.server import Credentials, make_server
@@ -58,6 +59,7 @@ def main():
             expect(hospital_page.locator('#hospital-form')).to_be_visible()
 
             def point(page, edge, coordinates):
+                reveal_test_recovery(page)
                 page.fill('#longitude', str(coordinates[0]))
                 page.fill('#latitude', str(coordinates[1]))
                 page.fill('#mission-edge', edge)
@@ -66,6 +68,7 @@ def main():
             point(op, path[0], service.graph.point_at(path[0], .5))
             op.click('#fleet-save')
             expect(op.locator('#notice')).to_contain_text('MANUAL_TEST')
+            op.locator('#fleet-enrolment > summary').click()
             op.click('#crew-enroll')
             expect(op.locator('#crew-issued-token')).not_to_have_value('')
             credential = op.input_value('#crew-issued-token')
@@ -96,6 +99,7 @@ def main():
             key = missions.create(incident)['id']
             op.click('#mission-refresh')
             expect(op.locator('#mission-state')).to_have_text('REPORTED')
+            reveal_test_recovery(op)
             op.fill('#mission-incident-edge', path[10])
             op.locator('[data-mission="VERIFY"]').click()
             expect(op.locator('#mission-state')).to_have_text('VERIFIED')

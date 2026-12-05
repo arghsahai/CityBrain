@@ -6,6 +6,7 @@ import secrets
 import sys
 import threading
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from tools.browser_controls import reveal_test_recovery
 from citybrain.chennai.network import PILOT
 from citybrain.live.missions import Missions
 from citybrain.live.server import Credentials,make_server
@@ -49,7 +50,7 @@ def main():
             assert not service.store.get('gps','TEST-CREW-1')['active']
             assert missions.get(keys[0])['state']=='ASSIGNED' and not missions.get(keys[0])['arrival_confirmations']
             op.click('#mission-refresh');op.select_option('#mission-choice',keys[1]);op.wait_for_function('(key)=>selectedMission?.id===key&&!missionBusy',arg=keys[1])
-            op.fill('#mission-incident-edge',path[10]);op.click('#mission-route');op.wait_for_function("()=>selectedMission?.recommendation?.status==='PENDING_OPERATOR_REVIEW'&&!missionBusy")
+            reveal_test_recovery(op);op.fill('#mission-incident-edge',path[10]);op.click('#mission-route');op.wait_for_function("()=>selectedMission?.recommendation?.status==='PENDING_OPERATOR_REVIEW'&&!missionBusy")
             op.select_option('#mission-choice',keys[0]);op.wait_for_function('(key)=>selectedMission?.id===key&&!missionBusy',arg=keys[0])
             op.locator('[data-mission=CANCEL]').click();expect(op.locator('#mission-state')).to_have_text('CANCELLED');expect(op.locator('#mission-recovery')).to_have_text('')
             assert service.store.get('fleet','TEST-1')['available']  # Explicit authorized cancellation.

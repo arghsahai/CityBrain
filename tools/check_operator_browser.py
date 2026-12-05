@@ -6,6 +6,7 @@ import secrets
 import sys
 import threading
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from tools.browser_controls import reveal_test_recovery
 from citybrain.chennai.network import PILOT
 from citybrain.live.missions import Missions
 from citybrain.live.server import Credentials,make_server
@@ -36,7 +37,7 @@ def main():
                 page.fill('#token',credential);page.locator('#login-form button[type=submit]').click();expect(page.locator('#mission-panel')).to_be_visible()
                 page.evaluate('()=>testIntervals.forEach(clearInterval)')  # Deliberately retain an obsolete view.
                 page.select_option('#mission-choice',key);expect(page.locator('#mission-state')).to_have_text('VERIFIED')
-                page.wait_for_function('()=>!missionBusy&&refreshing===0');page.fill('#fleet-id','TEST-1');page.fill('#mission-incident-edge',path[10]);return page
+                page.wait_for_function('()=>!missionBusy&&refreshing===0');reveal_test_recovery(page);page.fill('#fleet-id','TEST-1');page.fill('#mission-incident-edge',path[10]);return page
             first,second=operator(keys[0]),operator(keys[1])
             first.locator('[data-mission=ASSIGN]').click();expect(first.locator('#mission-state')).to_have_text('ASSIGNED')
             second.locator('[data-mission=ASSIGN]').click();expect(second.locator('#notice')).to_contain_text('Current state refreshed')

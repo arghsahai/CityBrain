@@ -2,6 +2,7 @@
 import argparse,json,sys,threading
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from tools.browser_controls import reveal_test_recovery
 from citybrain.live.test_launcher import DemoSession
 from citybrain.live.missions import Missions
 from citybrain.live.graph import LiveError
@@ -39,22 +40,27 @@ def main():
        else:page.evaluate("()=>{scrollTo(0,0);document.querySelector('aside').scrollTop=0;}")
        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),(name,width,theme)
        assert page.evaluate("()=>{const nodes=[...document.querySelectorAll('#fallback text')],boxes=nodes.map(n=>n.getBBox());return nodes.every((n,i)=>{const b=boxes[i];return b.x>=0&&b.x+b.width<=1000&&n.querySelector('title')&&!boxes.slice(i+1).some(c=>b.x<c.x+c.width&&b.x+b.width>c.x&&b.y<c.y+c.height&&b.y+b.height>c.y);});}"),(name,width,theme,'marker labels clipped or overlapping')
-       filename=f'{name}-{width}-{theme}.png';page.screenshot(path=str(a.output/filename),animations='disabled',mask_color='#64748b',mask=[page.locator('#citizen-id'),page.locator('#mission-choice'),page.locator('#mission-detail'),page.locator('#crew-issued-token')]);captures.append(filename)
+       filename=f'{name}-{width}-{theme}.png';page.screenshot(path=str(a.output/filename),animations='disabled',mask_color='#64748b',mask=[page.locator('#citizen-id:visible'),page.locator('#mission-choice:visible'),page.locator('#mission-detail:visible'),page.locator('#crew-issued-token:visible')]);captures.append(filename)
     def refresh(page):
      page.click('#mission-refresh');page.wait_for_function('()=>!missionBusy&&refreshing===0')
     def action(page,name,state):
      with page.expect_response(lambda r:r.url.endswith('/mission-action')) as response:page.locator('[data-mission='+name+']').click()
      assert response.value.status==200,response.value.json()
-     expect(page.locator('#mission-state')).to_have_text(state);page.wait_for_function('()=>!missionBusy');transitions.append(state);print('UI state verified:',state,flush=True)
+     expect(page.locator('#mission-state')).to_have_text(state);
+     if page is op:assert page.locator('#control-resources').is_visible()==(state=='VERIFIED')
+     page.wait_for_function('()=>!missionBusy');transitions.append(state);print('UI state verified:',state,flush=True)
     def approve():
-     refresh(op);expect(op.locator('#route-review-state')).to_contain_text('Review required');action(op,'APPROVE',m.get(key)['state']);refresh(crew)
+     refresh(op);expect(op.locator('#route-review-state')).to_contain_text('Review required');
+     if not a.quick and 'control-route-review-390-light.png' not in captures:capture(op,'control-route-review','#mission-route-review')
+     action(op,'APPROVE',m.get(key)['state']);refresh(crew)
      expect(crew.locator('#route-review-state')).to_contain_text('Approved path')
     def move(edge,coordinates):
      crew.fill('#longitude',str(coordinates[0]));crew.fill('#latitude',str(coordinates[1]));crew.fill('#mission-edge',edge)
      with crew.expect_response(lambda r:r.url.endswith('/mission-position')) as response:crew.click('#mission-position')
      assert response.value.status==200,response.value.json();crew.wait_for_function('()=>!missionBusy')
     citizen.fill('#longitude',str(point[0]));citizen.fill('#latitude',str(point[1]));capture(citizen,'citizen-report','#report');citizen.check('#confirm');citizen.locator('#report-form button[type=submit]').click();expect(citizen.locator('#citizen-state')).to_contain_text('REPORTED')
-    key=citizen.input_value('#citizen-id');transitions.append('REPORTED');refresh(op);op.select_option('#mission-choice',key);refresh(op);op.fill('#mission-incident-edge',incident_edge);action(op,'VERIFY','VERIFIED')
+    key=citizen.input_value('#citizen-id');transitions.append('REPORTED');refresh(op);op.select_option('#mission-choice',key);refresh(op);reveal_test_recovery(op);op.fill('#mission-incident-edge',incident_edge);op.locator('#mission-advanced > summary').click();action(op,'VERIFY','VERIFIED')
+    expect(op.locator('#assessment-card')).to_be_hidden();expect(op.locator('#control-transport')).to_be_hidden();expect(op.locator('[data-mission=ARRIVE]')).to_be_hidden();assert not op.locator('#mission-advanced').evaluate('(n)=>n.open')
     op.click('#mission-rank');expect(op.locator('[data-resource=TEST-1]')).to_be_visible();op.locator('[data-resource=TEST-1]').click();assert s.store.get('fleet','TEST-1')['available'];capture(op,'control-resources','#fleet-ranking');action(op,'ASSIGN','ASSIGNED')
     refresh(crew);crew.fill('#mission-incident-edge',incident_edge)
     def depart(state):
