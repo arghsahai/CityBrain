@@ -1,0 +1,26 @@
+{
+  "source": "REAL_SUMO_RECORDING_DISPLAYED_AS_DECLARED_LOCAL_REPLAY",
+  "scenario": "matched",
+  "restoration_readback_displayed": true,
+  "terminal_failure_no_restoration_claim": false,
+  "safe_transition_reasons": true,
+  "actual_position_and_signal_playback": true,
+  "normal_priority_selectable": true,
+  "poll_keeps_scrubber": true,
+  "pause_and_logout_cleanup": true,
+  "no_browser_actuation": true,
+  "logout_clears_recording": true,
+  "widths": [
+    390,
+    430,
+    800,
+    1440
+  ],
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "page_errors": [],
+  "external_requests": [],
+  "provider_requests": 0
+}

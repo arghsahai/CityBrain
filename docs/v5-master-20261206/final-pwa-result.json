@@ -1,0 +1,17 @@
+{
+  "public_cache_paths": [
+    "/icons/citybrain-192.png",
+    "/icons/citybrain-512.png",
+    "/manifest.webmanifest",
+    "/offline.html",
+    "/styles.css"
+  ],
+  "private_api_not_cached": true,
+  "credentials_not_stored": true,
+  "offline_navigation_truthful": true,
+  "automatic_post_requests": 0,
+  "reauthentication_required": true,
+  "external_requests": 0,
+  "page_errors": [],
+  "native_os_install_not_tested": true
+}

@@ -1,0 +1,32 @@
+{
+  "source": "SYNTHETIC_TEST",
+  "provider_requests": 0,
+  "first_slice": {
+    "status": "PENDING_OPERATOR_REVIEW",
+    "edges": 70,
+    "estimated_edges": 70,
+    "observed_edges": 0
+  },
+  "closure_overlays": [
+    1,
+    0,
+    1
+  ],
+  "future_quarantine_and_recovery": true,
+  "layouts": {
+    "800": "NO_HORIZONTAL_OVERFLOW",
+    "390": "NO_HORIZONTAL_OVERFLOW"
+  },
+  "logout_private_state_cleared": true,
+  "hospital_portal": "FACILITY_SCOPED_STAFF_REPORTED",
+  "cesium_initialized": true,
+  "cesium_road_alignment": "PASS",
+  "cesium_route_alignment": "PASS",
+  "window_errors": {
+    "scene": [],
+    "fallback": []
+  },
+  "http_errors": [],
+  "page_errors": [],
+  "blocked_external_requests": []
+}

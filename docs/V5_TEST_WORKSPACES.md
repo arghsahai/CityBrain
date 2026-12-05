@@ -1,59 +1,50 @@
-# Current V5 TEST walkthrough
+# CityBrain V5 TEST walkthrough
 
-Updated 4 December 2026. Use the published CityBrain-V5-Cloud checkout and restored venv. All actions below are TEST/manual; no real dispatch, admission, validated entrance, field ETA or physical signal control. Genuine HERE stays disabled. Current verification/limits: [daily report](V5_DAILY_20261204.md), [roadmap](V5_ROADMAP.md).
+Updated 6 December 2026. Use the published CityBrain-V5-Cloud checkout and restored venv. All actions are TEST/manual: no real dispatch, clinical admission, validated entrance, field ETA or physical signals. Genuine providers stay disabled. [Current acceptance](V5_ACCEPTANCE.md), [actual report](V5_DAILY_20261206.md), [screenshots](V5_VISUAL_REPORT_20261206.md).
 
-## Disposable setup and private sign-in
-
-Provision distinct `CITYBRAIN_OPERATOR_TOKEN`, `CITYBRAIN_HOSPITAL_TOKEN` and the matching `CITYBRAIN_HOSPITAL_ID` through the private Cloud session environment, using the existing [setup contract](V4_LIVE_DATA_SETUP.md). Never echo credentials or place them in URLs, source, screenshots or reports. Decline browser password saving. Credentials are not supplied by a public role selector.
+## Start once and sign in privately
 
 ```sh
 cd /workspace/CityBrain
 export PATH="/workspace/CityBrain/venv/bin:$PATH"
-V5_TEST_DIR="$(mktemp -d /tmp/citybrain-v5-test.XXXXXX)"
-venv/bin/python -m citybrain.live --mode live --database "$V5_TEST_DIR/state.sqlite" --port 8784
+venv/bin/python -m citybrain.live.test_launcher --check
+venv/bin/python -m citybrain.live.test_launcher
 ```
 
-The server is loopback-only. Use an approved private Cloud connection; do not publish or change bind/Host/Origin policy. An authenticated preview is environment-dependent; this command alone does not create a preview. No SUMO process or genuine provider is started in live mode. Use a fresh disposable database for a new scenario; reuse the path only to test restart persistence.
+The existing launcher creates a disposable database, two available MANUAL_TEST ambulances, a reachable TEST facility with 4 reported beds/ICU/trauma/OXYGEN/ISOLATION, one scoped crew and separate temporary operator/facility credentials. No environment-token setup is needed. The pilot 781 roads remains default; choose an opt-in reviewed4672-road bundle using [routing-profile instructions](V5_ROUTING_PROFILES.md). Ctrl-C stops and deletes only this disposable session. Do not use a different graph with an old database.
 
-Open `/control?fallback=1` first, then separate `/citizen?fallback=1`, `/crew?fallback=1` and `/hospital?fallback=1` tabs. Sign in through each workspace's Access token field. The operator issues a scoped `TEST-CREW-*` credential for a registered TEST ambulance; transfer it privately, then clear the issued field. Use the facility-scoped credential only on the hospital workspace. Logout/reload clears credentials; reconnect only reauthenticates a credential retained in the same tab, never starts location sharing automatically.
+Open Control first at `http://127.0.0.1:8784/control`, then `/citizen`, `/crew`, `/hospital` in separate tabs. `/start` has the role guide and full walkthrough. These are loopback URLs, not reachable Cloud previews for your Mac. [Private-access/macOS limitations](V5_TEST_LAUNCHER.md) still apply; no unsupported tunnel or public deployment is configured. No persistent server is left running by automated checks.
 
-For repeatable manual road inputs, use the pilot route in `simulation/chennai/network/metadata.json` as resolved by `citybrain.chennai.network.PILOT`. The executable browser walkthroughs use `route[0]` at fraction 0.5 for initial fleet position and `route[10]` for the incident. Current directed road IDs and coordinates can be read without creating data or credentials:
+Open the printed PRIVATE-TEST-access.json path in a private editor, never cat/paste it into logs/chat/URLs/screenshots. Use operator.token only in Control, crew.token in Crew (TEST-1), hospital.token only in Hospital (the exact seeded facility name is in that private file). Citizen reporting needs no credential. The Sign in form becomes compact after success; Switch TEST account reveals it again. Sign out is always outside that disclosure. No role link grants permission. Decline browser password saving. Credentials are cleared on reload/logout and scoped crew expires in 12 hours; restart the launcher for fresh credentials. No actual credential value is in this guide.
+
+## Complete shared-state demonstration
+
+1. Control: sign in and inspect the seeded available resources. Hospital: sign in, inspect fresh capacity/capabilities. Refresh the facility report if it expires; only explicit staff reports count.
+2. Citizen: choose a pin on a retained routable road; the private access file's demonstration.incident_coordinates/incident_edge give the repeatable seeded incident. Confirm location, choose TEST incident type and submit. Optional Use my location asks consent once, does not report automatically, and may be outside coverage. Edits clear confirmation. Keep the received private receipt privately.
+3. Control: select the report, verify, request resource recommendations, select TEST-1 and explicitly assign. Selection only focuses its actual map position; assignment transactionally rechecks availability. TEST-2 is a comparison resource and has no seeded crew session.
+4. Crew: refresh/receive TEST-1 assignment and request the incident route. If directed matching is ambiguous, inspect actual highlighted candidates, choose one for explicit retry, then retry manually. Control reviews and approves the exact current recommendation; crew explicitly starts navigation.
+5. Inspect approximate next maneuver, estimated time/distance, destination, active route, position/provenance and traffic state. Fit route frames it; Recenter uses actual current TEST position, never invented GPS. Polling keeps the camera stable. Device sharing is optional explicit consent; stop is always available. These directions are geometry-derived TEST guidance, not field validated.
+6. While parked, choose Manual TEST position, select a point along the approved route on the map or use its actual directed road/coordinates in the expandable recovery editor, then Update TEST mission position. Use the seeded incident point for first arrival. If direction is ambiguous, use the explicit candidate recovery. Forward progress retains exact approval; deviation may require review. At the road-level destination, check explicit arrival confirmation and confirm arrival; ETA never proves it. Persistent mission history/route evidence retains exact approved endpoint geometry for advanced recovery.
+7. Crew: enter non-identifying qualified TEST assessment (for the default exercise,2 patients, transport required, OXYGEN). Save, rank fresh suitable hospitals, select the seeded reachable facility and request an individual transport.
+8. Hospital: inspect that request's requirements and estimated-ETA provenance, attest TEST qualification and explicitly accept. General accepting status is not individual acceptance. Verify reserved capacity and incoming→accepted/history. Acceptance is never clinical admission.
+9. Crew: refresh accepted request, confirm destination, request the hospital leg from current position. Control reviews/approves exact route; crew starts. Use the same controlled disruption and explicit reapproval below. Progress manually along the approved route to its actual final endpoint, explicitly confirm hospital arrival and complete. Verify fleet available, reservation released and citizen completion timeline.
+10. Check status/Enter only reads the private receipt; Forget clears this tab, and role changes/leaving also clear it. Restore only with your privately retained copy. A lost submission response stays unknown; do not invent its receipt or assume success/failure. Reconnect, refresh authoritative state and explicitly acknowledge uncertain outcomes before any new write. No automatic replay. Newer unsent citizen/facility edits are labelled and are not silently submitted by an older success.
+11. Ctrl-C in the launch terminal deletes the disposable TEST session. Restart for a fresh scenario. Never delete original research or bypass a graph/store mismatch by editing metadata.
+
+## Controlled offline traffic disruption
+
+Control → selected mission → route review → Controlled offline disruption. Choose an actual upcoming road, apply Closed (CLOSURE), refresh and inspect a genuinely changed connected alternative or explicit unavailability. Crew cannot confirm arrival on a pending changed route. Control approves the exact replacement before continuing; confirmed hospital stays fixed. Choose the active TEST closure and Reopened (REOPEN), reassess and review again. Repeat on both legs. Not every road has an alternative. All observations remain SYNTHETIC_TEST and genuine HERE stays disabled.
+
+## Separate saved SUMO exercise
 
 ```sh
-venv/bin/python - <<'PY'
-import json
-from citybrain.chennai.network import PILOT
-from citybrain.live.service import LiveService
-s=LiveService()
-try:
-    route=next(iter(json.loads((PILOT/'network/metadata.json').read_text())['routes'].values()))
-    print({'ambulance_edge':route[0], 'ambulance_coordinates':s.graph.point_at(route[0],.5),
-           'incident_edge':route[10], 'incident_coordinates':s.graph.point_at(route[10],.5),
-           'hospital_id':s.directory[0]['id']})
-finally:
-    s.store.close()
-PY
+# Use a genuinely unused output outside the repository.
+venv/bin/python -m citybrain.signal_priority --matched-demo --enable-simulated-priority --output /tmp/UNUSED-v5-priority-demo
+venv/bin/python -m citybrain.live.test_launcher --signal-demo-recording /tmp/UNUSED-v5-priority-demo/comparison.json
 ```
 
-Only public TEST road/facility metadata is printed. Confirm a directed edge explicitly if matching is ambiguous; never treat the city overview outside the dashed pilot as routable.
+Control → Simulation plays actual saved synthetic three-junction SUMO recordings; choose normal/priority, scrub/play/pause and inspect signals/reasons/read-back/restoration. It is separate from Chennai geography and cannot control SUMO/physical signals from the browser. The matched example is70→51s ambulance travel, with background mean loss10.01→19.38s; no universal benefit/zero-stop claim. Cancellation/failure recordings are diagnostic, not valid comparisons. Original research is never regenerated.
 
-## Both legs and recovery
+## Automated evidence and advanced setup
 
-1. **Control:** register available `TEST-1` and optionally `TEST-2` using explicit manual coordinates/directed edge. Enroll the scoped crew alias and share its credential privately.
-2. **Hospital:** report TEST accepting state, beds and the capabilities needed by the planned crew assessment. Unknown/stale information is unavailable; general accepting status is not individual acceptance.
-3. **Citizen:** select a manual incident pin/coordinates, choose type and explicitly confirm TEST location before reporting. Optional one-shot device selection requires consent; cancel/manual edits invalidate late results. It never submits a report. Edits clear the confirmation checkbox.
-4. Keep the private receipt separately. Check/Enter reads recorded status/time only; Forget removes it from this tab. Sign-in/logout clears it, so shared-page users must re-enter their private copy. Failed/expired reads show no stale timeline, and retry never resubmits the report.
-5. **Control:** verify, rank reachable resources and explicitly assign. A conflicting choice reloads current state and requires a new human decision.
-6. **Crew:** request an incident route. **Control:** review and approve the exact current route. **Crew:** start the approved leg. A changed route requires a new approval.
-7. Progress with explicit MANUAL_TEST coordinate/edge updates while parked. The keyboard link from guidance reaches the shared coordinate editor; its return link reaches guidance again. Update position using the mission control. Move to the route's final road-level endpoint and explicitly confirm arrival; ETA is never arrival.
-8. Enter a qualified structured TEST assessment, including transport requirement/capabilities. Rank suitable fresh facilities, select one and request transport. **Hospital:** review the specific request, attest qualification and explicitly accept/decline. Incoming-card updates preserve focused request/history; expired/accepted cards cannot retain an actionable stale decision.
-9. **Crew:** wait for per-mission acceptance, confirm that facility, request the hospital leg. **Control:** review/approve; **crew:** start. Repeat manual progression and explicit final arrival to complete and release the owned TEST resource. Acceptance is not clinical admission. Refresh/re-request expired offers rather than treating old capacity as fresh.
-10. A lost action response is uncertain: reload authoritative state before repeating anything. The app never replays the write. An outage clears privileged views and stops sharing. Missing retained references block navigation; ask the operator to cancel/recover. Orphan cleanup leaves availability false and preserves the old position timestamp until a fresh manual update.
-
-## Controlled offline disruption
-
-In control, use the SYNTHETIC_TEST traffic panel on an upcoming edge from the selected mission's route. Apply **Closed** (`CLOSURE`), refresh and inspect either a valid alternative or explicit unavailability. Review/approve a changed route before continuing; the confirmed hospital stays pinned. Choose **Reopened** (`REOPEN`) to remove the test closure. No alternative is guaranteed. Provider outage/future-clock options are test fixtures, not genuine HERE responses.
-
-## Repeatable browser evidence
-
-Run repository checkers through `/workspace/citybrain-cloud/browser_test.py` with a fresh `/tmp` output directory. `check_crew_browser.py` covers four roles/both legs/acceptance; `check_mission_browser.py` covers same-hospital diversion. Citizen, location, retained-data and keyboard checkers cover current recovery paths. Each owns and closes a disposable local service, blocks external browser requests and never retains credentials. These tests do not replace complete accessibility, physical-device, clinical or field validation. The full pytest suite still includes the disclosed historical-integrity failure.
+Cloud adapter: `venv/bin/python /workspace/citybrain-cloud/browser_test.py tools/check_showcase_browser.py --output /tmp/UNUSED-v5-showcase`. Add `--quick` only to skip repetitive captures; add the profile/bundle flags for expanded. Each checker owns/closes its fresh local service, blocks external browser requests and excludes credentials from evidence. The full pytest suite still includes the disclosed frozen historical failure. See V5_DAILY_20261206.md for the actual command matrix, not assumed test counts. Advanced manually provisioned persistent sessions remain documented in V4_LIVE_DATA_SETUP.md; they are unnecessary for this launcher walkthrough.

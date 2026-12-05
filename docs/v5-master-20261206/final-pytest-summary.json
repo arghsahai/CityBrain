@@ -1,0 +1,20 @@
+{
+  "tested_code_sha": "a691b00dd19fbbc58b7e9c33401c7debf707deb8",
+  "command": "PATH=/workspace/CityBrain/venv/bin:$PATH venv/bin/python -m pytest -q",
+  "exit_code": 1,
+  "passed": 698,
+  "failed": 1,
+  "seconds": 144.3,
+  "failed_test": "tests/test_chennai.py::test_historical_integrity",
+  "historical": {
+    "expected": 2172,
+    "actual": 24,
+    "missing": 2148,
+    "extra": 0,
+    "hash_mismatches": 0,
+    "size_mismatches": 0,
+    "container_sha256": "1651c211117c5fc3a4c2cfa3ad7df47affe43dc9922ab7ccd9b604181d85d96e",
+    "manifest_sha256": "1bf2510c2b84d2f0373f2add1745d606905daa97239f990fbd87dba6ebe8459e"
+  },
+  "no_skip_or_xfail_changes": true
+}

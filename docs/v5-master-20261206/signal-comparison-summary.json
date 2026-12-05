@@ -1,0 +1,31 @@
+{
+  "source": "ACTUAL_ISOLATED_SUMO_TRACI",
+  "scope": "ISOLATED_SUMO_ONLY",
+  "scenario": "matched",
+  "valid_comparison": true,
+  "matched_seed": 17,
+  "network_sha256": "5a4b071b8bd068ee29460f231541e16fb04698ec2556ed1cbf9de40dedc910e3",
+  "demand_sha256": "3722e84cfd5db572c98dc160e289311dbc74a3195484f0c5c50d9024b6fdf0fd",
+  "travel_difference_seconds": 19.0,
+  "warning": "One synthetic matched pair, not Chennai/field evidence. No universal benefit or zero-stop guarantee.",
+  "normal": {
+    "terminal": "COMPLETED",
+    "ambulance_travel_seconds": 70.0,
+    "ambulance_stopped_seconds": 20,
+    "restoration_success": true,
+    "background_expected": 90,
+    "background_completed": 90,
+    "background_mean_time_loss_seconds": 10.010111111111112,
+    "simulation_aborted_on_failure": false
+  },
+  "priority": {
+    "terminal": "COMPLETED",
+    "ambulance_travel_seconds": 51.0,
+    "ambulance_stopped_seconds": 2,
+    "restoration_success": true,
+    "background_expected": 90,
+    "background_completed": 90,
+    "background_mean_time_loss_seconds": 19.380666666666666,
+    "simulation_aborted_on_failure": false
+  }
+}
