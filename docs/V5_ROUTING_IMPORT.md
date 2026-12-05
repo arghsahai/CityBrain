@@ -26,3 +26,8 @@ Three legal route pairs were sampled within the largest component, separated by 
 Eight regressions passed: finite/ordered bounds, directed component separation, full-long-segment spatial matching, output/license preservation, actual SUMO OSM import with one-way/private-access/no-left-turn checks, stable topology across separate imports and unchanged source/pilot bytes. The generated network/index are in the new temporary output; only sanitized audit/code/tests/docs are committed.
 
 Remaining gates: larger authorized ODbL-compatible extract covering the intended Chennai service boundary and all referenced restriction members; conditional/via-way/emergency-access review; entrances and facility access; geographically distributed independent routes and performance/concurrency budgets; parameterized PilotGraph integration and regression against the frozen 781-edge application graph; role UI coverage/ambiguity acceptance. This pipeline uses more retained geography but **does not expand the live application's routing coverage**, establish citywide service or authorize acquiring paid data.
+
+
+## 5 December integration follow-up
+
+The preceding importer-only limitation describes that original increment. [Explicit routing profiles](V5_ROUTING_PROFILES.md) now integrate the audited4,672-edge retained graph into a fresh disposable four-role TEST session with pinned semantics/geography/names and restriction/facility gates. The781-edge pilot remains default/selectable. Other inputs remain unreviewed; no citywide/field coverage claim.

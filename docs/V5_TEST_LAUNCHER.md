@@ -77,3 +77,8 @@ Only the explicit paired simulation flags authorize this owned synthetic SUMO fi
 
 
 Hospital defaults now separate incoming requests, accepted transports and request history. Use **Update reported availability and capabilities** to edit the facility report; **Facility source and access limitations** contains retained source metadata. Estimates distinguish request-time from remaining reviewed-route values; ETA never proves arrival. Acceptance still requires explicit qualified TEST attestation and is never clinical admission.
+
+
+## Optional expanded retained TEST area
+
+The pilot remains default. Follow [V5_ROUTING_PROFILES.md](V5_ROUTING_PROFILES.md) to build/review a new retained bundle and explicitly select the4,672-road disposable profile. `--check` also validates that selection. The expanded demonstration uses reachable Sri Meenachi Hospital; unmatched Tagore is excluded without widening road matching. Private credential/shutdown/provider rules above remain unchanged.

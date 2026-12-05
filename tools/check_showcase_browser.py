@@ -10,9 +10,9 @@ from citybrain.live.graph import LiveError
 
 def main():
  from playwright.sync_api import sync_playwright,expect
- parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--output',type=Path,required=True);parser.add_argument('--quick',action='store_true',help='Functional rehearsal at the default desktop viewport, without screenshot sweep');a=parser.parse_args();a.output.mkdir(parents=True,exist_ok=False)
+ parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--output',type=Path,required=True);parser.add_argument('--quick',action='store_true',help='Functional rehearsal at the default desktop viewport, without screenshot sweep');parser.add_argument('--routing-profile',choices=['pilot','retained-expanded-test'],default='pilot');parser.add_argument('--routing-bundle',type=Path);a=parser.parse_args();a.output.mkdir(parents=True,exist_ok=False)
  errors=[];external=[];captures=[];transitions=[];disruptions=[]
- with DemoSession(0) as demo:
+ with DemoSession(0,routing_profile=a.routing_profile,routing_bundle=a.routing_bundle) as demo:
   s=demo.service;m=Missions(s);access=json.loads(demo.credentials_file.read_text());point=access['demonstration']['incident_coordinates'];incident_edge=access['demonstration']['incident_edge'];hid=access['hospital']['facility_id']
   thread=threading.Thread(target=demo.server.serve_forever,daemon=True);thread.start();base=access['urls']['control'].rsplit('/',1)[0]
   try:
@@ -104,7 +104,7 @@ def main():
     citizen.click('#citizen-check');expect(citizen.locator('#citizen-state')).to_contain_text('COMPLETED');capture(citizen,'citizen-completed','#receipt-panel');expect(hospital.locator('#facility-reservations')).to_contain_text('0 beds reserved',timeout=10000)
     public=m.public_timeline(key);assert set(public)<=set(['id','state','test','updated_at','events','partial'])
     assert not errors and not external,(errors,external)
-    result=dict(shared_four_role_ui=True,transitions=transitions,both_leg_disruptions=disruptions,forward_progress_keeps_approval=True,explicit_arrivals=True,individual_hospital_acceptance=True,reservations_released=True,private_receipt_masked=True,screenshots=captures,widths=[1440] if a.quick else [390,430,800,1440],themes=['system-default'] if a.quick else ['light','dark'],page_errors=errors,external_requests=0,provider_requests=0)
+    result=dict(routing_profile=a.routing_profile,directed_edges=len(s.graph.edges),shared_four_role_ui=True,transitions=transitions,both_leg_disruptions=disruptions,forward_progress_keeps_approval=True,explicit_arrivals=True,individual_hospital_acceptance=True,reservations_released=True,private_receipt_masked=True,screenshots=captures,widths=[1440] if a.quick else [390,430,800,1440],themes=['system-default'] if a.quick else ['light','dark'],page_errors=errors,external_requests=0,provider_requests=0)
     (a.output/'result.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps({k:v for k,v in result.items() if k!='screenshots'},indent=2));browser.close()
   finally:demo.server.shutdown();thread.join()
 

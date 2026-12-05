@@ -42,8 +42,12 @@ def coordinate(value):
 
 
 class PilotGraph:
-    def __init__(self):
-        self.net = read_network()  # Data parser only: never starts SUMO.
+    def __init__(self,*,network=None,bounds=BOUNDS,profile=None):
+        self.bounds=tuple(bounds)
+        coordinate(self.bounds[:2]);coordinate(self.bounds[2:])
+        if not self.bounds[0]<self.bounds[2] or not self.bounds[1]<self.bounds[3]:raise LiveError('INVALID_ROUTING_BOUNDS')
+        self.profile=dict(profile or dict(id='pilot',label='Retained routing pilot'))
+        self.net = network if network is not None else read_network()  # Parser only; no SUMO process.
         self.edges, self.grid = {}, {}
         for edge in self.net.getEdges():
             coords = [list(self.net.convertXY2LonLat(*p)) for p in edge.getShape()]
@@ -64,14 +68,13 @@ class PilotGraph:
         self.next = {eid: sorted(e.getID() for e, cs in self.net.getEdge(eid).getOutgoing().items()
             if e.getID() in self.edges and any(c.allows('passenger') for c in cs)) for eid in self.edges}
 
-    @staticmethod
-    def in_bounds(p):
-        return BOUNDS[0] <= p[0] <= BOUNDS[2] and BOUNDS[1] <= p[1] <= BOUNDS[3]
+    def in_bounds(self,p):
+        return self.bounds[0] <= p[0] <= self.bounds[2] and self.bounds[1] <= p[1] <= self.bounds[3]
 
     def snap(self, point, selected_edge=None):
         point = coordinate(point)
         if not self.in_bounds(point):
-            raise LiveError('OUTSIDE_ROUTING_PILOT', list(BOUNDS))
+            raise LiveError('OUTSIDE_ROUTING_PILOT' if self.profile['id']=='pilot' else 'OUTSIDE_ROUTING_COVERAGE', list(self.bounds))
         xy = self.net.convertLonLat2XY(*point)
         candidates = {}
         for eid, part in self.grid.get((math.floor(xy[0]/50), math.floor(xy[1]/50)), []):
@@ -182,6 +185,6 @@ class PilotGraph:
             assumptions='Imported speed limits; no intersection delay on unobserved edges; road-level arrival only')
 
     def geography(self):
-        return dict(bounds=list(BOUNDS), roads={eid:{k:e[k] for k in ('coordinates','name')} for eid,e in self.edges.items()},
+        return dict(bounds=list(self.bounds), roads={eid:{k:e[k] for k in ('coordinates','name')} for eid,e in self.edges.items()},
                     attribution='© OpenStreetMap contributors · ODbL 1.0',
-                    display_coverage='Chennai-wide globe / optional OSM tiles',routing_coverage='BOUNDED PILOT ONLY')
+                    display_coverage='Chennai-wide globe / optional OSM tiles',routing_coverage='BOUNDED PILOT ONLY' if self.profile['id']=='pilot' else 'RETAINED EXPANDED TEST AREA ONLY',routing_profile=dict(self.profile,directed_edges=len(self.edges)))

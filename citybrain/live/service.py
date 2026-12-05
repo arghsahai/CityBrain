@@ -44,6 +44,14 @@ class LiveService:
             address=None,facility_type='OSM hospital tag',services='UNVERIFIED',source=h['location_source'],
             last_verified_at=None,destination_edge=h['destination_edge'],
             road_access='ROAD LEVEL ONLY — entrance and final driveway unverified') for h in raw]
+        if getattr(self.graph,'profile',{}).get('id')=='retained-expanded-test':
+            excluded=[]
+            for facility in self.directory:
+                try:self.graph.snap(facility['coordinates'],facility['destination_edge']);facility['routing_eligible']=True
+                except LiveError:
+                    facility.update(routing_eligible=False,road_access='NO VALIDATED ROAD MATCH in this TEST profile; entrance/access remains unverified')
+                    excluded.append(facility['id'])
+            self.graph.profile['unmatched_facility_ids']=excluded
 
     def record_history(self,action,reason,route=None):
         entry=dict(at=self.iso(),action=action,reason=reason)

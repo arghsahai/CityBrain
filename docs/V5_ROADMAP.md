@@ -144,3 +144,8 @@ Current work advances exact approved forward-progress guidance and arrival safet
 ### Product simplification and release target
 
 Read [V5_RELEASE_PLAN.md](V5_RELEASE_PLAN.md) for the dependency-aware 5–15 December plan, measurable role/visual/routing/startup gates and honest partial/blocked status. 15 December is a target, not a guarantee. Primary work now reduces engineering clutter and groups essential/current actions without removing safety, recovery or authorized research/advanced tools. No fixed milestone cap applies.
+
+
+## 5 December simplification and bounded routing acceptance
+
+Four-role primary/advanced simplification is implemented and verified with actual shared lifecycle, keyboard/recovery checks and inspected four-width/two-theme screenshots. Facility remaining ETA now follows matching approved progress. [Explicit retained routing profiles](V5_ROUTING_PROFILES.md) integrate the reviewed4,672-road network only by opt-in fresh TEST launcher session; default781 pilot preserved. Changed/unresolved inputs fail closed; one unmatched facility is explicitly excluded. These supersede prior pending statements only for these slices. Full product acceptance remains partial: role edge-case/accessibility polish, directed-road ambiguity usability, authorized native preview/device install, wider intended-boundary input/complex restrictions/entrances and operational gates remain. Current actual checks and next action: V5_PROGRESS.md;15 December is a planning target.

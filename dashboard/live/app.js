@@ -132,7 +132,7 @@ function draw(){
     for(const road of Object.values(geo.roads))svgLine(svg,road.coordinates,{class:'road'});
     for(const row of traffic){if(row.road_geometry?.length>1){svgLine(svg,row.road_geometry,{fill:'none',stroke:row.incident_type==='ROAD_CLOSURE'&&row.eligible_for_routing?'#ffcf70':'#b28bf0','stroke-width':4,'stroke-dasharray':row.freshness_status==='FRESH'?'':'6 4'});if(row.incident_type)marker(svg,row.road_geometry[0],trafficLabel(row),'incident',`${row.source_type} · ${row.provider} ${row.incident_type} · ${row.freshness_status}`);}}
     if(r&&!['UNAVAILABLE','CANCELLED'].includes(r.status))for(const edge of r.geometry)svgLine(svg,edge.coordinates,{class:'route'});
-    hospitals.forEach(h=>marker(svg,h.coordinates,h.name,'hospital'));incidents.forEach(i=>marker(svg,i.coordinates,'TEST incident','incident'));
+    hospitals.forEach(h=>marker(svg,h.coordinates,(h.routing_eligible===false?'No road match · ':'')+h.name,'hospital'));incidents.forEach(i=>marker(svg,i.coordinates,'TEST incident','incident'));
     if(typeof resourceFocus!=='undefined'&&resourceFocus)marker(svg,resourceFocus.coordinates,resourceFocus.id+' · '+resourceFocus.source,'ambulance');
     if(amb)marker(svg,amb.position.coordinates,amb.source||'USER_SELECTED','ambulance');if(pin)marker(svg,pin,'Selected pin','incident');
   }else if(viewer){
@@ -141,7 +141,7 @@ function draw(){
     for(const row of traffic)if(row.road_geometry?.length>1)dynamic.push(viewer.entities.add({polyline:{positions:mapLine(row.road_geometry,8),width:5,material:Cesium.Color.fromCssColorString(row.incident_type==='ROAD_CLOSURE'&&row.eligible_for_routing?'#ffcf70':'#b28bf0')}}));
     for(const row of traffic)if(row.incident_type&&row.road_geometry?.length)entityMarker(row.road_geometry[0],trafficLabel(row),'#ffcf70');
     if(typeof resourceFocus!=='undefined'&&resourceFocus)entityMarker(resourceFocus.coordinates,resourceFocus.id+' · '+resourceFocus.source,'#145edb');
-    hospitals.forEach(h=>entityMarker(h.coordinates,h.name,'#79dfad'));incidents.forEach(i=>entityMarker(i.coordinates,'TEST INCIDENT','#ff8a7b'));
+    hospitals.forEach(h=>entityMarker(h.coordinates,(h.routing_eligible===false?'No road match · ':'')+h.name,'#79dfad'));incidents.forEach(i=>entityMarker(i.coordinates,'TEST INCIDENT','#ff8a7b'));
     if(amb)entityMarker(amb.position.coordinates,amb.source||'USER_SELECTED','#ffd570');if(pin)entityMarker(pin,'Selected pin','#ff8a7b');viewer.scene.requestRender();
   }
 }
@@ -284,7 +284,7 @@ $('fallback').onclick=e=>{
   selectPoint([x*360-180,Math.atan(Math.sinh(Math.PI*(1-2*y)))*180/Math.PI]);
 };
 $('flat').onclick=fallback;
-$('pilot').onclick=()=>{if(viewer)viewer.camera.flyTo({destination:Cesium.Rectangle.fromDegrees(...geo.bounds),duration:1});else{viewBounds=[...geo.bounds];draw();say('Bounded routing pilot view. Outside the dashed boundary is display only.');}};
+$('pilot').onclick=()=>{if(viewer)viewer.camera.flyTo({destination:Cesium.Rectangle.fromDegrees(...geo.bounds),duration:1});else{viewBounds=[...geo.bounds];draw();say((geo.routing_profile?.id==='retained-expanded-test'?'Expanded retained TEST routing area. ':'Bounded routing pilot view. ')+'Outside the dashed boundary is display only.');}};
 $('city').onclick=()=>{if(viewer)viewer.camera.flyTo({destination:Cesium.Rectangle.fromDegrees(80.02,12.75,80.35,13.25),duration:1});else{viewBounds=[80.02,12.75,80.35,13.25];draw();say('Chennai-wide DISPLAY ONLY. Enable optional OSM basemap for city roads. Only the dashed pilot is routable.');}};
 $('tiles').onclick=()=>{
   tilesEnabled=!tilesEnabled;
