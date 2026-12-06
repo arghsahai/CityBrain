@@ -2,7 +2,7 @@
 // Presentation only: existing controls, scoped API and mutation/session gates remain authoritative.
 if(workspace==='control'){
  const panel=$('mission-panel'),aside=$('workspace-actions');
- panel.querySelector('h2').textContent='Selected TEST mission';
+ $('mission-title').textContent='Selected TEST mission';
  const intro=panel.querySelector('p');intro.textContent='Choose a mission, review the next decision, then explicitly confirm each TEST action.';
  const next=element('div','mission-summary');next.id='control-next';next.append($('mission-state'),$('driver-next'));panel.insertBefore(next,$('mission-refresh'));
  const empty=element('p','empty-state');empty.id='control-empty';panel.insertBefore(empty,missionSheet);

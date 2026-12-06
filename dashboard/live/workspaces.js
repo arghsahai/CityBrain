@@ -22,7 +22,7 @@ function renderWorkspace(){
  if(['crew','control'].includes(workspace)&&coordinates.parentElement!==editor)editor.append(coordinates);
  if(['crew','control'].includes(workspace)&&!$('position-return')){const back=document.createElement('a');back.id='position-return';back.href='#driver-guidance';back.textContent='Return to TEST journey guidance';editor.append(back);}
  editor.classList.toggle('workspace-hidden',!authorized||!['crew','control'].includes(workspace));
- if(workspace==='crew'&&authorized){const mission=$('mission-panel');mission.querySelector('h2').textContent='Current TEST mission';if(document.querySelector('aside').firstElementChild!==mission)document.querySelector('aside').prepend(mission);}
+ if(workspace==='crew'&&authorized){const mission=$('mission-panel');$('mission-title').textContent='Current TEST mission';if(document.querySelector('aside').firstElementChild!==mission)document.querySelector('aside').prepend(mission);}
  if(workspace==='hospital'&&authorized){const current=state?.hospitals.find(h=>h.id===facility);syncHospitalForm(current);$('facility').textContent=current?current.name+' · '+current.id+' · '+current.freshness+(current.status?' · report expires '+new Date((current.status.updated_epoch+900)*1000).toLocaleString():' · no fresh capacity report'):facility;for(const row of $('hospitals').children)row.classList.toggle('workspace-hidden',row.dataset.facility!==facility);}
  for(const link of $('workspace-nav').querySelectorAll('a')){if(link.pathname===location.pathname)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');}
 }
