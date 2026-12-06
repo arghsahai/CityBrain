@@ -15,8 +15,8 @@ import tempfile
 def dependencies():
     errors=[]
     if sys.version_info<(3,10):errors.append('Python 3.10 or newer is required')
-    for name in ('sumolib','traci','pyproj'):
-        if importlib.util.find_spec(name) is None:errors.append('Missing '+name+'; install requirements-chennai.txt into your virtual environment')
+    for name in ('sumolib','pyproj'):
+        if importlib.util.find_spec(name) is None:errors.append('Missing '+name+'; install requirements-live.txt into your virtual environment')
     return errors
 
 

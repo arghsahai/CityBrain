@@ -36,21 +36,69 @@ Verified in this session: the managed Cloud instance advertises **SSH port 22 on
 
 For native authenticated Cloud preview, the environment owner can add **HTTP Previews → app port** in **Edit Environment**, apply to this chat and recheck the supplied private URL. The current server deliberately accepts loopback only with strict Host/Origin guards; a hosted preview needs a separately reviewed trusted-proxy/host integration, not weakening guards or public binding. On a supported Codex desktop client with the native forwarding tool, forward the running loopback app port and use the exact returned local URL. This tool is absent in this chat, so no forwarding success is claimed. The Cloud desktop is another supported private viewer when available; it does not create a transferable app URL. An actual shared-Chrome attempt in this session failed before loading the app with “the gaas-browser node_repl sandbox cannot be disabled”; no interactive browser success is claimed.
 
-Reproducible local alternative for a new user on Apple Silicon macOS (instructions only; **not executed on a Mac in this Cloud-only session**):
+## Apple Silicon MacBook Air M4 setup
+
+Verified: a clean Cloud/Linux Python3.12 environment installed from `requirements-live.txt` starts all four roles and saved-recording playback **without TraCI, SUMO binaries, pytest or Playwright**. macOS package installation, Safari/Chrome behavior and actual device installation have **not** been executed here. These are instructions for the user; development continues exclusively in Cloud.
+
+### New checkout (simplest)
+
+Use an unused directory; Git refuses to clone into an existing nonempty directory. Do not overwrite your current CityBrain checkout. Install a native Apple Silicon Python3.12 with your trusted installer. If Homebrew is already installed, `brew install python@3.12` is an option; no Homebrew installation or paid service is required by the application.
 
 ```sh
-# Install an Apple Silicon Python 3.12 using your normal trusted Python installer.
-# Use an already authorized GitHub login; do not paste tokens into command arguments.
-git clone --branch feature/citybrain-v5-showcase https://github.com/arghsahai/CityBrain.git
-cd CityBrain
+cd ~
+git clone --single-branch --branch feature/citybrain-v5-showcase https://github.com/arghsahai/CityBrain.git CityBrain-V5-TEST
+cd CityBrain-V5-TEST
 python3.12 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements-chennai.txt
+python -m pip install -r requirements-live.txt
 python -m citybrain.live.test_launcher --check
 python -m citybrain.live.test_launcher
 ```
 
-Open the printed `/control`, `/citizen`, `/crew`, `/hospital` loopback URLs in Safari/Chrome. Open the private access JSON in a private editor through Finder; do not `cat` it into terminal logs. Python dependency installation, launcher lifecycle, scoped API access and browser workflow were executed on Linux Cloud; Apple Silicon package installation, macOS browser behavior and native forwarding remain untested. This is optional user-run local testing, not authorization for the development agent to use a local worktree. No paid hosting/multi-device deployment or public exposure is configured.
+Use an existing authorized GitHub sign-in if Git requests it. Never put access tokens in clone URLs or shell arguments. Python3.10+ is supported by the launcher;3.12 is the verified/recommended version. `uname -m` and `python3.12 -c "import platform; print(platform.machine())"` should show `arm64` for a native M4 setup; Rosetta/x86 package behavior is not verified.
+
+### Existing checkout (only when clean)
+
+First inspect `git status --short --branch`. If it lists edits, an unfamiliar branch or work you need to keep, leave it alone and use the separate clone above. For a clean checkout intended for this TEST branch:
+
+```sh
+git fetch origin
+git switch feature/citybrain-v5-showcase
+git pull --ff-only origin feature/citybrain-v5-showcase
+source .venv/bin/activate
+python -m pip install -r requirements-live.txt
+python -m citybrain.live.test_launcher --check
+python -m citybrain.live.test_launcher
+```
+
+Stop on branch-switch/fast-forward conflicts; do not reset, force-push or automatically stash someone else's work. If `.venv` does not exist, create it with the Python3.12 command above.
+
+### Open and stop
+
+Open `http://127.0.0.1:8784/control` first, then `/citizen`, `/crew`, `/hospital`; `/start` is the first-use guide. These URLs work on the **Mac running the launcher**. The identical address on Cloud is not remotely reachable from your Mac. In Finder, Go → Go to Folder can open the exact printed private access-file directory; open PRIVATE-TEST-access.json in a private editor. Copy only the matching operator/crew/hospital token into that workspace; Citizen needs none. Do not print the file or paste it in chat, screenshots, logs or URLs. Ctrl-C cleanly stops the process and deletes only its disposable session. Each restart needs the new tokens.
+
+The pilot781 profile and its retained data are already in the checkout; do not build/regenerate research or prepare a wider graph to open the app. The optional expanded profile has separate instructions in V5_ROUTING_PROFILES.md and needs SUMO's netconvert only to build a new bundle, not to open the default application.
+
+### Dependency boundaries
+
+| Purpose | Needed | Not needed |
+| --- | --- | --- |
+| Four-role TEST app and existing saved SUMO JSON playback | Python3.10+ (3.12 recommended), `requirements-live.txt`: sumolib1.27.1 and pyproj3.6–<4; retained repository assets | TraCI, SUMO executable/netconvert, pytest, Playwright, HERE keys |
+| Generate a new owned synthetic SUMO recording / expanded import | Applicable `requirements-chennai.txt`, SUMO1.27.1 executable + netconvert on PATH, TraCI1.27.1 for simulation; paired explicit simulation flags | Paid APIs, physical signals, original research regeneration |
+| Python regression suite | `requirements-chennai.txt` adds pytest and TraCI; SUMO/netconvert for owned integration tests | Genuine providers |
+| Automated browser checks | Developer Python environment plus Playwright and compatible Chromium/Chrome; Cloud uses its restored offline adapter | Browser automation packages for ordinary app users |
+
+### Troubleshooting
+
+- `python3.12: command not found`: install a trusted Python3.12 and open a new terminal. Do not install an unverified Codex CLI/tunnel to run the app.
+- Missing module: activate this checkout's `.venv`, check `python -m pip --version`, then install `requirements-live.txt`. A pyproj build/architecture error requires compatible native Python/wheel; macOS package behavior is untested. Do not disable TLS verification.
+- Port8784 busy: keep the other service intact; use `python -m citybrain.live.test_launcher --port 0` and use its exact printed URLs.
+- Cannot reach page: keep the launch terminal running and use the printed loopback URL on the same computer. Phone/Mac access to Cloud needs a separately supported private connection; localhost is not remote access.
+- Invalid role credential after restart/reload: open the current private file and use the matching token. A workspace link never grants authority. Facility reports expire after15minutes; update them before a long rehearsal.
+- Device location outside Chennai coverage: use the supplied manual TEST incident location and map, not physical driving. A Mac/iPhone location outside the routing area is correctly rejected.
+- Ambiguous road: use actual highlighted directed-road candidates, select one and explicitly retry. An unavailable route may have no legal alternative; never invent a road or force an approval.
+- Unknown action outcome: reconnect, refresh authoritative state and explicitly acknowledge it; no automatic resubmission. Restart a disposable session only when deliberately abandoning that scenario.
+
 
 
 ## PWA/offline behavior

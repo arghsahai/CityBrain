@@ -1,0 +1,4 @@
+# Four-role offline application and saved-recording playback only.
+# No SUMO executable, TraCI client, pytest or browser automation required.
+sumolib==1.27.1
+pyproj>=3.6,<4

@@ -59,3 +59,17 @@ def test_launcher_cli_logs_no_tokens_and_terminates_cleanly(tmp_path):
         assert not private.parent.exists()
     finally:
         if proc.poll() is None:proc.kill();proc.communicate()
+
+
+def test_live_launcher_does_not_require_simulation_client(monkeypatch):
+    """A live-only install must start without probing/importing the TraCI client."""
+    from citybrain.live import test_launcher
+    original=test_launcher.importlib.util.find_spec
+    def live_only(name,*args,**kwargs):
+        if name=='traci':return None
+        return original(name,*args,**kwargs)
+    monkeypatch.setattr(test_launcher.importlib.util,'find_spec',live_only)
+    assert dependencies()==[]
+    with DemoSession(0) as demo:
+        assert demo.service.traffic.snapshot()['provider_access']=='DISABLED'
+        assert len(demo.service.store.rows('fleet'))==2
