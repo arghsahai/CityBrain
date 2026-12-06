@@ -1,0 +1,12 @@
+{
+  "ambulance_agent": 0,
+  "emergency_planner": 0,
+  "hospital_agent": 0,
+  "models": 0,
+  "plan_validator": 0,
+  "police_agent": 0,
+  "replanner": 0,
+  "route_scorer": 0,
+  "signal_agent": 0,
+  "traffic_agent": 0
+}

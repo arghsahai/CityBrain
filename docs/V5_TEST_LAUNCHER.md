@@ -38,11 +38,11 @@ For native authenticated Cloud preview, the environment owner can add **HTTP Pre
 
 ## Apple Silicon MacBook Air M4 setup
 
-Verified: a clean Cloud/Linux Python3.12 environment installed from `requirements-live.txt` starts all four roles and saved-recording playback **without TraCI, SUMO binaries, pytest or Playwright**. macOS package installation, Safari/Chrome behavior and actual device installation have **not** been executed here. These are instructions for the user; development continues exclusively in Cloud.
+Verified: a clean Cloud/Linux Python 3.12 environment installed from `requirements-live.txt` starts all four roles and saved-recording playback **without TraCI, SUMO binaries, pytest or Playwright**. macOS package installation, Safari/Chrome behavior and actual device installation have **not** been executed here. These are instructions for the user; development continues exclusively in Cloud.
 
 ### New checkout (simplest)
 
-Use an unused directory; Git refuses to clone into an existing nonempty directory. Do not overwrite your current CityBrain checkout. Install a native Apple Silicon Python3.12 with your trusted installer. If Homebrew is already installed, `brew install python@3.12` is an option; no Homebrew installation or paid service is required by the application.
+Use an unused directory; Git refuses to clone into an existing nonempty directory. Do not overwrite your current CityBrain checkout. Install a native Apple Silicon Python 3.12 with your trusted installer. If Homebrew is already installed, `brew install python@3.12` is an option; no Homebrew installation or paid service is required by the application.
 
 ```sh
 cd ~
@@ -55,7 +55,7 @@ python -m citybrain.live.test_launcher --check
 python -m citybrain.live.test_launcher
 ```
 
-Use an existing authorized GitHub sign-in if Git requests it. Never put access tokens in clone URLs or shell arguments. Python3.10+ is supported by the launcher;3.12 is the verified/recommended version. `uname -m` and `python3.12 -c "import platform; print(platform.machine())"` should show `arm64` for a native M4 setup; Rosetta/x86 package behavior is not verified.
+Use an existing authorized GitHub sign-in if Git requests it. Never put access tokens in clone URLs or shell arguments. Python 3.10+ is supported by the launcher;3.12 is the verified/recommended version. `uname -m` and `python3.12 -c "import platform; print(platform.machine())"` should show `arm64` for a native M4 setup; Rosetta/x86 package behavior is not verified.
 
 ### Existing checkout (only when clean)
 
@@ -71,7 +71,7 @@ python -m citybrain.live.test_launcher --check
 python -m citybrain.live.test_launcher
 ```
 
-Stop on branch-switch/fast-forward conflicts; do not reset, force-push or automatically stash someone else's work. If `.venv` does not exist, create it with the Python3.12 command above.
+Stop on branch-switch/fast-forward conflicts; do not reset, force-push or automatically stash someone else's work. If `.venv` does not exist, create it with the Python 3.12 command above.
 
 ### Open and stop
 
@@ -83,18 +83,18 @@ The pilot781 profile and its retained data are already in the checkout; do not b
 
 | Purpose | Needed | Not needed |
 | --- | --- | --- |
-| Four-role TEST app and existing saved SUMO JSON playback | Python3.10+ (3.12 recommended), `requirements-live.txt`: sumolib1.27.1 and pyproj3.6–<4; retained repository assets | TraCI, SUMO executable/netconvert, pytest, Playwright, HERE keys |
-| Generate a new owned synthetic SUMO recording / expanded import | Applicable `requirements-chennai.txt`, SUMO1.27.1 executable + netconvert on PATH, TraCI1.27.1 for simulation; paired explicit simulation flags | Paid APIs, physical signals, original research regeneration |
+| Four-role TEST app and existing saved SUMO JSON playback | Python 3.10+ (3.12 recommended), `requirements-live.txt`: sumolib 1.27.1 and pyproj 3.6–<4; retained repository assets | TraCI, SUMO executable/netconvert, pytest, Playwright, HERE keys |
+| Generate a new owned synthetic SUMO recording / expanded import | Applicable `requirements-chennai.txt`, SUMO 1.27.1 executable + netconvert on PATH, TraCI 1.27.1 for simulation; paired explicit simulation flags | Paid APIs, physical signals, original research regeneration |
 | Python regression suite | `requirements-chennai.txt` adds pytest and TraCI; SUMO/netconvert for owned integration tests | Genuine providers |
 | Automated browser checks | Developer Python environment plus Playwright and compatible Chromium/Chrome; Cloud uses its restored offline adapter | Browser automation packages for ordinary app users |
 
 ### Troubleshooting
 
-- `python3.12: command not found`: install a trusted Python3.12 and open a new terminal. Do not install an unverified Codex CLI/tunnel to run the app.
+- `python3.12: command not found`: install a trusted Python 3.12 and open a new terminal. Do not install an unverified Codex CLI/tunnel to run the app.
 - Missing module: activate this checkout's `.venv`, check `python -m pip --version`, then install `requirements-live.txt`. A pyproj build/architecture error requires compatible native Python/wheel; macOS package behavior is untested. Do not disable TLS verification.
 - Port8784 busy: keep the other service intact; use `python -m citybrain.live.test_launcher --port 0` and use its exact printed URLs.
 - Cannot reach page: keep the launch terminal running and use the printed loopback URL on the same computer. Phone/Mac access to Cloud needs a separately supported private connection; localhost is not remote access.
-- Invalid role credential after restart/reload: open the current private file and use the matching token. A workspace link never grants authority. Facility reports expire after15minutes; update them before a long rehearsal.
+- Invalid role credential after restart/reload: open the current private file and use the matching token. A workspace link never grants authority. Facility reports expire after 15 minutes; update them before a long rehearsal.
 - Device location outside Chennai coverage: use the supplied manual TEST incident location and map, not physical driving. A Mac/iPhone location outside the routing area is correctly rejected.
 - Ambiguous road: use actual highlighted directed-road candidates, select one and explicitly retry. An unavailable route may have no legal alternative; never invent a road or force an approval.
 - Unknown action outcome: reconnect, refresh authoritative state and explicitly acknowledge it; no automatic resubmission. Restart a disposable session only when deliberately abandoning that scenario.
@@ -149,3 +149,14 @@ Facility availability saving shows pending confirmation and blocks a duplicate s
 
 
 Leaving/reloading a crew page starts a best-effort scoped GPS stop early in navigation, with pagehide fallback; the browser watch stops and sharing never resumes automatically. Offline delivery or a killed browser cannot guarantee immediate server confirmation. Last fixes still expire under the existing freshness/session limits; explicitly start again with consent when appropriate. This is browser-tested TEST behavior, not verified background/mobile fleet tracking.
+
+
+## Ready-to-run faculty recording and device sign-off
+
+After the minimal install, the same launcher can include the packaged actual synthetic recording without SUMO/TraCI:
+
+```sh
+python -m citybrain.live.test_launcher --signal-demo-recording docs/v5-release-qa-20261206/sumo-matched-recording.json
+```
+
+It is a validated declared **saved** matched record, not live/physical telemetry. [Faculty expected-results script and offline backup](V5_FACULTY_DEMO.md), [physical-device checklist](V5_DEVICE_ACCEPTANCE.md), [current independent QA](V5_RELEASE_QA_20261206.md). Normal Cloud Chromium reports no installability prerequisites missing and decodes both 192/512 icons; this is not actual macOS/iPhone/Android installation. Private/incognito installability denial is expected. A Mac running this launcher needs no Cloud tunnel; a phone cannot use the Mac's localhost without separately supported secure private access and guard review.

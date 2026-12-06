@@ -1,0 +1,54 @@
+{
+  "routing_profile": "pilot",
+  "directed_edges": 781,
+  "shared_four_role_ui": true,
+  "transitions": [
+    "REPORTED",
+    "VERIFIED",
+    "ASSIGNED",
+    "ASSIGNED",
+    "EN_ROUTE_TO_INCIDENT",
+    "EN_ROUTE_TO_INCIDENT",
+    "EN_ROUTE_TO_INCIDENT",
+    "AT_INCIDENT",
+    "ASSESSED",
+    "ASSESSED",
+    "HOSPITAL_CONFIRMED",
+    "HOSPITAL_CONFIRMED",
+    "EN_ROUTE_TO_HOSPITAL",
+    "EN_ROUTE_TO_HOSPITAL",
+    "EN_ROUTE_TO_HOSPITAL",
+    "COMPLETED"
+  ],
+  "both_leg_disruptions": [
+    {
+      "leg": "incident",
+      "closure_changes_geometry": true,
+      "stale_id_rejected": true,
+      "reopening_reviewed": true,
+      "hospital_preserved": true
+    },
+    {
+      "leg": "hospital",
+      "closure_changes_geometry": true,
+      "stale_id_rejected": true,
+      "reopening_reviewed": true,
+      "hospital_preserved": true
+    }
+  ],
+  "forward_progress_keeps_approval": true,
+  "explicit_arrivals": true,
+  "individual_hospital_acceptance": true,
+  "reservations_released": true,
+  "private_receipt_masked": true,
+  "screenshots": [],
+  "widths": [
+    1440
+  ],
+  "themes": [
+    "system-default"
+  ],
+  "page_errors": [],
+  "external_requests": 0,
+  "provider_requests": 0
+}

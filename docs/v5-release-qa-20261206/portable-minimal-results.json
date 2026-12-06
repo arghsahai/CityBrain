@@ -1,0 +1,31 @@
+{
+  "platform": "Cloud Linux; not macOS",
+  "python": "3.12.14",
+  "requirements": "requirements-live.txt",
+  "checks": [
+    {
+      "mode": "application",
+      "all_four_role_pages": true,
+      "private_scoped_auth": true,
+      "cross_role_and_public_privacy": true,
+      "origin_guard": true,
+      "providers_disabled": true,
+      "private_file_and_cleanup": true,
+      "traci_absent": true,
+      "simulation_binaries_unavailable_in_PATH": true,
+      "no_secret_output": true
+    },
+    {
+      "mode": "saved-SUMO-replay",
+      "all_four_role_pages": true,
+      "private_scoped_auth": true,
+      "cross_role_and_public_privacy": true,
+      "origin_guard": true,
+      "providers_disabled": true,
+      "private_file_and_cleanup": true,
+      "traci_absent": true,
+      "simulation_binaries_unavailable_in_PATH": true,
+      "no_secret_output": true
+    }
+  ]
+}

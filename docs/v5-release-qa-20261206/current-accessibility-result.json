@@ -1,0 +1,30 @@
+{
+  "visible_control_counts": {
+    "citizen": 37,
+    "crew": 30,
+    "hospital": 34,
+    "control": 82
+  },
+  "missing_accessible_names": [],
+  "computed_theme_text_contrast": {
+    "light": {
+      "ink/surface": 14.941,
+      "muted/surface": 5.798,
+      "blue/surface": 5.748,
+      "ink/soft": 13.274,
+      "muted/soft": 5.151,
+      "blue/blue-soft": 4.969,
+      "muted/blue-soft": 5.013
+    },
+    "dark": {
+      "ink/surface": 14.079,
+      "muted/surface": 8.025,
+      "blue/surface": 6.673,
+      "ink/soft": 11.854,
+      "muted/soft": 6.757,
+      "blue/blue-soft": 4.718,
+      "muted/blue-soft": 5.674
+    }
+  },
+  "bounded_audit_not_certification": true
+}

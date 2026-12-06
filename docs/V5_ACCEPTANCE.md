@@ -26,3 +26,17 @@ Statuses: VERIFIED, PARTIAL, PENDING, BLOCKED_EXTERNAL. This is a bounded offlin
 | Historical integrity | Authentic complete frozen evidence | BLOCKED_EXTERNAL | Final actual failure2172/24/2148, zero extra/hash/size; unchanged original fingerprints | Original authentic files/separate authorization; no regeneration/extraction-to-disk/xfail |
 | Genuine operations | Authorized providers/citywide/fleet/institutional/clinical/field/signal contracts | BLOCKED_EXTERNAL | Explicit disabled defaults and provenance gates | Separate licensed input/validation/permissions; no paid/physical actions |
 | M7 final offline checkpoint | Current full/legacy/browser/visual evidence, exact commits and final user guide/status | VERIFIED | Final 698 passes/known failure; current 26/26 jobs; ten legacy and two extra SUMO diagnostics from unchanged Python/controller stage; inspected visuals | Containing docs checkpoint SHA verified in task report after push; no release publication/PR/merge. User-access/native gates stay separate |
+
+
+## Independent release QA addendum —6December2026
+
+Final production23c58c2; fresh699pytest passes plus historical failure,24current browser workflows+both profiles26/26, ten legacy pass. Full backend result on f715c34 is unchanged thereafter; current browser/tool evidence is in V5_RELEASE_QA_20261206.md. Earlier rows retain their original evidence and are not silently represented as new executions.
+
+| ID / criterion | Status | Actual new evidence / remaining action |
+| --- | --- | --- |
+| F-START-02 minimal app install | VERIFIED | Clean Linux sumolib+pyproj-only actual CLI/scoped four roles/saved replay/private cleanup; no TraCI/SUMO/pytest/Playwright required. Mac execution PENDING |
+| F-UX-05 Crew heading scope | VERIFIED | Actual ambiguous400 title overwrite reproduced; stable mission-title fix23c58c2; both-profile control/Crew/no-replay/refresh/focus checks and8 inspected changed states |
+| PWA normal-profile prerequisites | VERIFIED (browser only) | No Chromium installability errors, actual decoded192/512 icons, exact public cache/privacy/no POST; actual native install stays PENDING |
+| Faculty reproducible/backup package | VERIFIED within Cloud | Actual saved recording/hash/metrics + minimal CLI playback,17-step expected-results script, self-contained real screenshot backup rendered fully offline; no live telemetry claim |
+| Mac user execution / physical devices | PENDING | Exact new-clone/safe-update/minimal install and device checklist prepared; no actual Mac/iPhone/Android execution |
+| Private Cloud / secure multi-device access | BLOCKED_EXTERNAL | No new capability: SSH22only/no HTTP portal; supported authenticated secure endpoint + reviewed Host/Origin/proxy integration required, never public bind/guessed tunnel |

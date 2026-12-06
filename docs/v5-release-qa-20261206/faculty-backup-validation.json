@@ -1,0 +1,22 @@
+{
+  "rendered_cloud_chromium": true,
+  "network_disabled": true,
+  "network_requests": 0,
+  "scripts_forms_credentials": false,
+  "saved_not_live_label": true,
+  "macos_file_open_not_tested": true,
+  "layouts": [
+    {
+      "width": 390,
+      "theme": "light",
+      "decoded_embedded_images": 8,
+      "no_horizontal_overflow": true
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "decoded_embedded_images": 8,
+      "no_horizontal_overflow": true
+    }
+  ]
+}

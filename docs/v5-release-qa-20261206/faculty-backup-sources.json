@@ -1,0 +1,42 @@
+[
+  {
+    "title": "Citizen: choose and confirm a TEST location",
+    "source": "docs/v5-master-20261206/citizen-report-390-light.png",
+    "caption": "Actual sanitized screenshot from verified6fa5c8d primary-state sweep; saved, not interactive."
+  },
+  {
+    "title": "Citizen: private response timeline",
+    "source": "docs/v5-master-20261206/citizen-completed-430-dark.png",
+    "caption": "Actual sanitized completion screenshot, receipt masked; saved status, not live dispatch."
+  },
+  {
+    "title": "Control: reachable resource recommendations",
+    "source": "docs/v5-master-20261206/control-resources-800-light.png",
+    "caption": "Actual TEST resources and explicit assignment control; saved screenshot."
+  },
+  {
+    "title": "Control: exact route review",
+    "source": "docs/v5-master-20261206/control-route-review-1440-dark.png",
+    "caption": "Actual review-required state; saved screenshot."
+  },
+  {
+    "title": "Crew: approximate active navigation",
+    "source": "docs/v5-master-20261206/crew-incident-navigation-390-light.png",
+    "caption": "Actual navigation screenshot from6fa5c8d; legacy mission heading was corrected in23c58c2. Guidance remains approximate TEST geometry."
+  },
+  {
+    "title": "Crew: corrected road recovery",
+    "source": "docs/v5-release-qa-20261206/crew-recovery-after-390.png",
+    "caption": "Actual corrected recovery on23c58c2; selection only prepares explicit retry."
+  },
+  {
+    "title": "Hospital: individual TEST acceptance",
+    "source": "docs/v5-master-20261206/hospital-acceptance-800-light.png",
+    "caption": "Actual scoped decision and reported capacity; not clinical admission."
+  },
+  {
+    "title": "Separate saved SUMO recording",
+    "source": "docs/v5-master-20261206/signal-matched-430-dark.png",
+    "caption": "Actual synthetic saved motion/signal frame, not live Chennai telemetry;70\u219251s and background loss10.01\u219219.38s."
+  }
+]

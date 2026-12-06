@@ -1,0 +1,17 @@
+{
+  "sha256": "d683d576fccb1f73a7056f6cae51c1989ca7521ba47453c226d39d8ef6ab81ec",
+  "bytes": 338527,
+  "source": "Actual owned synthetic recording retained from the prior verified master session, copied byte-for-byte; no historical research extraction/regeneration",
+  "scenario": "matched",
+  "seed": 17,
+  "normal_seconds": 70,
+  "priority_seconds": 51,
+  "background_mean_loss_seconds": {
+    "normal": 10.010111111111112,
+    "priority": 19.380666666666666
+  },
+  "display_source": "DECLARED_LOCAL_SIMULATION_REPLAY",
+  "provenance_verified": false,
+  "network_sha256": "5a4b071b8bd068ee29460f231541e16fb04698ec2556ed1cbf9de40dedc910e3",
+  "demand_sha256": "3722e84cfd5db572c98dc160e289311dbc74a3195484f0c5c50d9024b6fdf0fd"
+}

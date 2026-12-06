@@ -48,3 +48,6 @@ Control → Simulation plays actual saved synthetic three-junction SUMO recordin
 ## Automated evidence and advanced setup
 
 Cloud adapter: `venv/bin/python /workspace/citybrain-cloud/browser_test.py tools/check_showcase_browser.py --output /tmp/UNUSED-v5-showcase`. Add `--quick` only to skip repetitive captures; add the profile/bundle flags for expanded. Each checker owns/closes its fresh local service, blocks external browser requests and excludes credentials from evidence. The full pytest suite still includes the disclosed frozen historical failure. See V5_DAILY_20261206.md for the actual command matrix, not assumed test counts. Advanced manually provisioned persistent sessions remain documented in V4_LIVE_DATA_SETUP.md; they are unnecessary for this launcher walkthrough.
+
+
+For a new faculty/user session, follow V5_FACULTY_DEMO.md for a concise17-step expected-results script, minimal Mac setup link, portable saved SUMO command, recovery and an explicitly saved offline screenshot backup. Physical-device install/GPS/access remains pending under V5_DEVICE_ACCEPTANCE.md. Current independent verification: V5_RELEASE_QA_20261206.md.

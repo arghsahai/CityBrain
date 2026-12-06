@@ -1,5 +1,5 @@
 """Real offline public-shell test: no private cache or automatic submission."""
-import argparse,json,secrets,sys,threading
+import argparse,json,secrets,sys,threading,tempfile,shutil
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from citybrain.live.service import LiveService
@@ -29,8 +29,24 @@ def main():
    assert page.evaluate("async()=>{try{await fetch('/api/live/state');return false;}catch{return true;}}")
    page.screenshot(path=str(args.output/'offline-shell-390.png'))
    context.set_offline(False);page.goto(base+'/control?fallback=1');page.wait_for_function('()=>state!==null');expect(page.locator('#role')).to_contain_text('PUBLIC')
+   # Ordinary Playwright contexts are incognito: their installability denial
+   # does not diagnose the app. Check actual prerequisites in a disposable
+   # regular profile using an installed Chromium/Chrome, then remove it.
+   with tempfile.TemporaryDirectory(prefix='citybrain-pwa-check-') as profile:
+    binary=shutil.which('chromium') or shutil.which('chromium-browser')
+    options={'executable_path':binary} if binary else {'channel':'chrome'}
+    regular=p.chromium.launch_persistent_context(profile,**options,headless=True,viewport={'width':390,'height':900})
+    try:
+     regular.route('**/*',restrict);regular.on('request',lambda r:posts.append(r.url) if r.method=='POST' else None)
+     installed=regular.new_page();installed.on('pageerror',lambda e:errors.append(str(e)));installed.goto(base+'/citizen?fallback=1');installed.wait_for_function('()=>state!==null');installed.evaluate('()=>navigator.serviceWorker.ready');installed.reload();installed.wait_for_function('()=>navigator.serviceWorker.controller!==null&&state!==null')
+     prerequisites=regular.new_cdp_session(installed).send('Page.getInstallabilityErrors')['installabilityErrors']
+     assert prerequisites==[], 'Regular Chromium profile reports installability errors: '+json.dumps(prerequisites)
+     dimensions=installed.evaluate("""async icons=>Promise.all(icons.map(icon=>new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve({src:icon.src,width:image.naturalWidth,height:image.naturalHeight});image.onerror=()=>reject(new Error('App icon unavailable'));image.src=icon.src;})))""",manifest['icons'])
+     assert [(x['width'],x['height']) for x in dimensions]==[(192,192),(512,512)]
+     assert installed.evaluate('()=>localStorage.length===0&&sessionStorage.length===0')
+    finally:regular.close()
    assert not posts and not external and not errors,(posts,external,errors)
-   result=dict(public_cache_paths=entries,private_api_not_cached=True,credentials_not_stored=True,offline_navigation_truthful=True,automatic_post_requests=0,reauthentication_required=True,external_requests=0,page_errors=errors,native_os_install_not_tested=True)
+   result=dict(public_cache_paths=entries,private_api_not_cached=True,credentials_not_stored=True,offline_navigation_truthful=True,automatic_post_requests=0,reauthentication_required=True,external_requests=0,page_errors=errors,normal_chromium_installability_errors=prerequisites,decoded_icon_dimensions=dimensions,temporary_regular_profile_removed=True,native_os_install_not_tested=True)
    (args.output/'result.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps(result,indent=2));browser.close()
  finally:server.shutdown();server.server_close();thread.join();service.store.close()
 
