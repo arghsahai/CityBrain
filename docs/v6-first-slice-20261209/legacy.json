@@ -1,0 +1,42 @@
+[
+  {
+    "script": "test_ambulance_agent.py",
+    "exit": 0
+  },
+  {
+    "script": "test_emergency_planner.py",
+    "exit": 0
+  },
+  {
+    "script": "test_hospital_agent.py",
+    "exit": 0
+  },
+  {
+    "script": "test_models.py",
+    "exit": 0
+  },
+  {
+    "script": "test_plan_validator.py",
+    "exit": 0
+  },
+  {
+    "script": "test_police_agent.py",
+    "exit": 0
+  },
+  {
+    "script": "test_replanner.py",
+    "exit": 0
+  },
+  {
+    "script": "test_route_scorer.py",
+    "exit": 0
+  },
+  {
+    "script": "test_signal_agent.py",
+    "exit": 0
+  },
+  {
+    "script": "test_traffic_agent.py",
+    "exit": 0
+  }
+]

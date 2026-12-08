@@ -9,7 +9,7 @@ from .simulation import Simulation
 from .server import make_server
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--local-test',action='store_true',required=True);p.add_argument('--port',type=int,default=8786);p.add_argument('--speed',type=float,default=5);p.add_argument('--offer-seconds',type=float,default=120);a=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--local-test',action='store_true',required=True);p.add_argument('--port',type=int,default=8786);p.add_argument('--speed',type=float,default=1);p.add_argument('--offer-seconds',type=float,default=120);a=p.parse_args()
     if not 0<=a.port<=65535:p.error('Invalid loopback port')
     if not shutil.which('sumo'):p.error('SUMO executable missing. See docs/V6_LOCAL_TEST.md; no simulation is fabricated.')
     def stop(*_):raise KeyboardInterrupt

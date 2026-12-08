@@ -1,0 +1,18 @@
+[
+  {
+    "workflow": "mission",
+    "exit": 0
+  },
+  {
+    "workflow": "crew",
+    "exit": 0
+  },
+  {
+    "workflow": "auth",
+    "exit": 0
+  },
+  {
+    "workflow": "here",
+    "exit": 0
+  }
+]

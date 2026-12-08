@@ -1,0 +1,38 @@
+{
+  "status": "PASS",
+  "workflows": [
+    {
+      "workflow": "15-step actual SUMO journey, shared citizen/crew state, reconnect, responsive and terminal failure",
+      "passed": true,
+      "route_verified": true,
+      "distinct_measured_positions": 5,
+      "arrival": "SUMO_ARRIVED_ID",
+      "clock": 168.5
+    },
+    {
+      "workflow": "Fresh restart and lost committed accept response requires refreshed-state acknowledgment before arrival write",
+      "passed": true
+    },
+    {
+      "workflow": "Actual SUMO clock offer timeout, second-resource notification, decline exhaustion, offline 2D renderer",
+      "passed": true
+    },
+    {
+      "workflow": "Consented location, outside-coverage rejection, directed recovery, navigation clears private report selection",
+      "passed": true
+    }
+  ],
+  "page_errors": [],
+  "external_requests": [],
+  "screenshots": [
+    "01-citizen-map-mobile.png",
+    "02-citizen-pin-mobile.png",
+    "03-crew-offer-mobile.png",
+    "04-citizen-tracking-mobile.png",
+    "05-crew-navigation-mobile.png",
+    "06-crew-navigation-desktop.png",
+    "07-citizen-tracking-desktop.png",
+    "08-crew-arrival-mobile.png",
+    "09-crew-confirmed-dark.png"
+  ]
+}

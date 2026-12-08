@@ -45,7 +45,7 @@ def make_server(c,port=8786):
                     return
                 if path in ['/','/citizen','/crew','/control','/hospital']:path='/index.html'
                 # Static allowlist, never arbitrary filesystem access.
-                files={'/index.html':'text/html','/app.js':'text/javascript','/style.css':'text/css','/maplibre-gl.mjs':'text/javascript','/maplibre-gl-worker.mjs':'text/javascript','/MAPLIBRE_LICENSE.txt':'text/plain','/maplibre-gl.css':'text/css'}
+                files={'/index.html':'text/html','/app.js':'text/javascript','/style.css':'text/css'}
                 if path not in files:return self.reply({'error':'NOT_FOUND'},404)
                 target=ASSETS/path[1:]
                 if not target.exists():return self.reply({'error':'ASSET_UNAVAILABLE'},404)

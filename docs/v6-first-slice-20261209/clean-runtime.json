@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "clean_linux_runtime": true,
+  "speed": 1,
+  "fleet": 2,
+  "workspace_http": {
+    "citizen": 200,
+    "crew": 200,
+    "control": 200,
+    "hospital": 200
+  },
+  "clean_shutdown": true,
+  "current_svg_assets": true
+}
