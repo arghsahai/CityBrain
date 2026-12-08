@@ -1,0 +1,5 @@
+# Local-only V6 first slice. No paid/provider clients or ML frameworks.
+eclipse-sumo==1.27.1
+sumolib==1.27.1
+traci==1.27.1
+pyproj>=3.6,<4

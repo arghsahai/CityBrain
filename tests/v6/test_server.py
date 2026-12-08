@@ -1,0 +1,42 @@
+import http.client,json,threading
+from pathlib import Path
+import pytest
+from citybrain.live.graph import PilotGraph
+from citybrain.v6.coordinator import Coordinator
+from citybrain.v6.server import make_server
+
+@pytest.fixture
+def service(tmp_path):
+ c=Coordinator(PilotGraph(),tmp_path/'test.sqlite')
+ with c.change():c.state['simulation']='RUNNING';c.emit('SIMULATION_STARTED')
+ server=make_server(c,0);thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+ yield c,server.server_port
+ server.closing.set();server.shutdown();server.server_close();thread.join();c.db.close()
+def request(port,path,method='GET',body=None,headers=None):
+ conn=http.client.HTTPConnection('127.0.0.1',port,timeout=3);conn.request(method,path,body=body,headers=headers or {});r=conn.getresponse();result=(r.status,dict(r.getheaders()),r.read());conn.close();return result
+
+def test_host_origin_json_guards_and_v5_not_served(service):
+ c,p=service
+ for headers in [{'Host':'attacker.test'},{'Origin':'https://attacker.test'},{'Sec-Fetch-Site':'cross-site'}]:
+  assert request(p,'/api/v6/state',headers=headers)[0]==403
+ assert request(p,'/api/v6/report','POST','{}',{'Content-Type':'application/json'})[0]==400
+ headers={'Content-Type':'application/json','X-CityBrain-Test':'local-only'}
+ assert request(p,'/api/v6/report','POST','[1]',headers)[0]==400
+ assert request(p,'/api/v6/report','POST','a'*4097,headers)[0]==400
+ assert not c.state['missions']
+ assert request(p,'/api/state')[0]==404
+ assert request(p,'/../AGENTS.md')[0]==404
+
+def test_idempotent_http_write_and_sse_reconnect_authoritative_snapshot(service):
+ c,p=service;body=json.dumps(dict(command='unique_browser_request',coordinates=c.example,confirmed=True));headers={'Content-Type':'application/json','X-CityBrain-Test':'local-only'}
+ first=json.loads(request(p,'/api/v6/report','POST',body,headers)[2]);second=json.loads(request(p,'/api/v6/report','POST',body,headers)[2]);assert first['id']==second['id'];assert len(c.state['missions'])==1
+ def snapshot(last):
+  conn=http.client.HTTPConnection('127.0.0.1',p,timeout=3);conn.request('GET','/api/v6/events',headers={'Last-Event-ID':str(last)});r=conn.getresponse();assert r.status==200;assert r.getheader('Cache-Control')=='no-store'
+  assert r.readline().startswith(b'id: ');s=json.loads(r.readline().decode().removeprefix('data: '));conn.close();return s
+ a=snapshot(999999);c.action(first['id'],dict(action='DECLINE',offer=first['offer']['id'],ambulance=first['offer']['ambulance']));b=snapshot(a['version'])
+ assert b['version']>a['version'];assert b['missions'][first['id']]['offer']['ambulance']!=first['offer']['ambulance'];assert len(b['missions'])==1
+
+def test_existing_database_is_preserved(tmp_path):
+ path=tmp_path/'old.sqlite';c=Coordinator(PilotGraph(),path);c.db.close();before=path.read_bytes()
+ with pytest.raises(ValueError):Coordinator(PilotGraph(),path)
+ assert path.read_bytes()==before
