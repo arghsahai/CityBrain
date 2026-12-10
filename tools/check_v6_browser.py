@@ -45,6 +45,22 @@ async def main(output):
    citizen_ctx=await context();crew_ctx=await context();citizen=await citizen_ctx.new_page();crew=await crew_ctx.new_page();await citizen.goto(url+'/citizen');await crew.goto(url+'/crew')
    await citizen.get_by_role('button',name='Try the suggested TEST location').wait_for();await crew.get_by_role('heading',name='Ready when needed.').wait_for();await citizen.get_by_text('· offline 2D map',exact=True).wait_for()
    await shot(citizen,'01-citizen-map-mobile')
+   await citizen.get_by_role('button',name='Try the suggested TEST location').click()
+   selected=citizen.get_by_role('img',name='Selected TEST incident',exact=True);box=await selected.bounding_box();x=box['x']+box['width']/2;y=box['y']+box['height']/2;scene=await citizen.locator('#fallback').inner_html()
+   await citizen.mouse.move(x,y);await citizen.mouse.wheel(0,-400);await citizen.wait_for_timeout(100)
+   assert await citizen.locator('#fallback').inner_html()!=scene,'Wheel must zoom the map'
+   box2=await selected.bounding_box();assert abs(box2['x']-box['x'])<1 and abs(box2['y']-box['y'])<1,'Wheel zoom must retain its geographic cursor anchor'
+   await citizen.get_by_role('button',name='Recenter map').click();box=await selected.bounding_box();x=box['x']+box['width']/2;y=box['y']+box['height']/2;scene=await citizen.locator('#fallback').inner_html()
+   touch=await citizen_ctx.new_cdp_session(citizen);await touch.send('Emulation.setTouchEmulationEnabled',dict(enabled=True,maxTouchPoints=2))
+   def touches(distance):return [dict(x=x-distance,y=y,id=1),dict(x=x+distance,y=y,id=2)]
+   await touch.send('Input.dispatchTouchEvent',dict(type='touchStart',touchPoints=touches(35)));await touch.send('Input.dispatchTouchEvent',dict(type='touchMove',touchPoints=touches(65)));await touch.send('Input.dispatchTouchEvent',dict(type='touchEnd',touchPoints=[]));await citizen.wait_for_timeout(100)
+   assert await citizen.locator('#fallback').inner_html()!=scene,'Emulated two-finger pinch must zoom'
+   assert await selected.count()==1,'Pinch must not create or erase incident pins'
+   box2=await selected.bounding_box();assert abs(box2['x']-box['x'])<2 and abs(box2['y']-box['y'])<2,'Pinch midpoint anchor moved'
+   await touch.send('Emulation.setTouchEmulationEnabled',dict(enabled=False));await touch.detach();await citizen.get_by_role('button',name='Recenter map').click()
+   assert not c.snapshot()['missions'];results.append(dict(workflow='Wheel cursor anchoring, emulated two-finger pinch, recenter and no accidental reports',passed=True))
+   await citizen.reload();await citizen.get_by_role('button',name='Try the suggested TEST location').wait_for()
+   # Begin the independent physical map-click/report journey after resetting page-local selection.
    await citizen.get_by_role('button',name='Try the suggested TEST location').click();marker=citizen.get_by_role('img',name='Selected TEST incident',exact=True);await marker.wait_for();await citizen.wait_for_timeout(700);box=await marker.bounding_box();await citizen.mouse.click(box['x']+box['width']/2+18,box['y']+box['height']/2)
    await citizen.get_by_role('heading',name='Is this the right place?').wait_for();await shot(citizen,'02-citizen-pin-mobile');await citizen.get_by_role('button',name='Confirm this location').click();await citizen.get_by_role('button',name='Send TEST report').click()
    await until(lambda:len(c.snapshot()['missions'])==1);m=next(iter(c.snapshot()['missions'].values()));key=m['id'];assert m['state']=='OFFERED';assert m['coordinates']!=c.example,'Manual map click did not move the pin'
