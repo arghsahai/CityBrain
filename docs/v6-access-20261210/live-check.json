@@ -1,0 +1,24 @@
+{
+  "http": {
+    "citizen": 200,
+    "crew": 200,
+    "control": 200,
+    "hospital": 200,
+    "host_guard": 403,
+    "origin_guard": 403
+  },
+  "sse": [
+    {
+      "clock": 316.5,
+      "version": 634,
+      "simulation": "RUNNING"
+    },
+    {
+      "clock": 317.0,
+      "version": 635,
+      "simulation": "RUNNING"
+    }
+  ],
+  "bind": "127.0.0.1:8786",
+  "preview_480_reproduced": false
+}

@@ -2,6 +2,18 @@
 
 This is a new V6 citizen/crew experience, separate from V5. It ends at confirmed incident arrival. Hospital/assessment/priority phases require your approval. No login or credentials are needed **only in this explicit, disposable loopback TEST mode**. Do not expose this server publicly or change its Host/Origin guards.
 
+## Fastest personal test: extracted ZIP + double-click
+
+Download **CityBrain-V6-TEST.zip** from this session, extract it completely into a new folder, then double-click **Start-CityBrain-V6.command**. No Git, Codex CLI, access token, map key or Cloud tunnel is required to run the extracted folder. Do not run the script from inside the ZIP viewer.
+
+Prerequisite: **native Python3.12**, Apple Silicon and macOS14+. If Python3.12 is absent, install it once; with an existing Homebrew installation: `brew install python@3.12`. Verify native architecture with `python3.12 -c "import platform; print(platform.machine())"` (Apple Silicon should print `arm64`, not a Rosetta `x86_64` interpreter). The declared SUMO1.27.1 ARM64 wheel targets macOS14+.
+
+The script creates only the dedicated `.venv-v6`, installs `requirements-v6.txt` from public PyPI on first setup, starts the **existing** `python -m citybrain.v6 --local-test` command, waits for actual running SUMO/server state, then opens Citizen and Crew in the default browser. Use current Chrome for supported testing. Keep Terminal open; Ctrl-C shuts down the owned child and its disposable state. Later launches reuse matching dependencies. There is no automatic Git update and no credentials are printed or stored.
+
+If Finder blocks a downloaded script, inspect it and use the normal Finder Open control, or run `bash Start-CityBrain-V6.command` from the extracted folder. Do not disable macOS security globally. A non-venv `.venv-v6`, symlink or incompatible Python environment is preserved/refused rather than overwritten. Use a new extracted folder if necessary.
+
+**Verification limit:** this extracted package, first setup, paths containing spaces, actual SUMO citizen/crew journey and shutdown are tested on Linux. Native macOS/automatic browser opening have not been executed here. This Cloud session never controls or modifies your Mac.
+
 ## Apple Silicon MacBook setup
 
 macOS execution has **not** been tested here. The following dependency/launch procedure was verified in a fresh Linux virtual environment in the published Cloud. PyPI was checked: Eclipse SUMO 1.27.1 publishes a `macosx_14_0_arm64` wheel; this recipe targets Apple Silicon with macOS 14 or newer and Python 3.12. Older macOS needs a separately verified compatible SUMO installation; do not assume the wheel works there.
@@ -20,7 +32,18 @@ python -c "import traci, sumolib, pyproj; print('V6 dependencies imported')"
 
 Install Python 3.12 first if it is absent (for an existing Homebrew installation: `brew install python@3.12`). Do not place GitHub tokens in commands, repository files or logs. Network access is needed for authorized clone/dependency installation; application operation uses locally retained geography and owned SUMO, without HERE or map tile requests.
 
-## One-command startup, after setup
+## Safely update an existing V6 clone
+
+Check `git status --short` first. If there are local changes, preserve them before updating; these instructions do not reset or stash your work. In a clean V6 clone:
+
+```bash
+git fetch origin feature/citybrain-v6-intelligent-emergency-navigation
+git switch feature/citybrain-v6-intelligent-emergency-navigation
+git merge --ff-only origin/feature/citybrain-v6-intelligent-emergency-navigation
+bash Start-CityBrain-V6.command
+```
+
+## One-command startup, after manual setup
 
 ```bash
 python -m citybrain.v6 --local-test
@@ -35,7 +58,7 @@ Use current Chrome/Chromium for the documented browser workflow. Chromium was te
 | Monitor | http://127.0.0.1:8786/control | Read-only synthetic fleet/event monitor, not the future full control centre |
 | Hospital | http://127.0.0.1:8786/hospital | Explicit future-phase gate, no hospital workflow in M1 |
 
-These URLs refer to the machine running the command. They are **not Cloud preview links**. This Cloud instance currently advertises SSH22 only, with no supported private HTTP portal verified. No working tunnel or native preview is claimed and no unsupported `codex tcp-tunnel` instruction is provided. The server is not publicly exposed. Your Mac must remain running for a demonstration you launch on it; no work has been executed on your Mac by this session.
+These URLs refer to the machine running the command. They are **not Cloud preview links**. This Cloud instance currently advertises SSH22 only, with no supported private HTTP portal verified. In the access session, shared Cloud browser startup failed twice with “the gaas-browser node_repl sandbox cannot be disabled”; no forwarding tool was offered. No working tunnel/private preview is claimed and no unsupported CLI tunnel instruction is provided. The Cloud service is left running on loopback for this testing session, but that does not make its Cloud-local URL reachable from your Mac. If your Codex right panel offers New tab (+) → Desktop and the viewer opens, you can try those URLs **inside that Cloud desktop’s Chrome**, not your Mac browser; viewer/user access is not yet verified. For an owner-only hosted preview, an owner would need to add the exact HTTP preview port8786 under Edit Environment → HTTP Previews → Apply to this chat; a supported connection and safe Host/Origin integration would still need verification. Neither public binding nor a guessed URL is a remedy. The server is not publicly exposed. Your Mac must remain running for a demonstration you launch on it; no work has been executed on your Mac by this session.
 
 ## Manual demonstration
 
@@ -45,7 +68,7 @@ These URLs refer to the machine running the command. They are **not Cloud previe
 4. **Confirm this location → Send TEST report**. This creates an actual backend incident. Duplicate commands/near-identical recent pins reuse a report; no disconnected automatic resubmission.
 5. CityBrain chooses a free ambulance by estimated legal road travel time. Citizen identifies the resource awaiting a response. Crew receives its offer automatically, with no refresh. If another resource was chosen, select that fictional ambulance in Crew while idle.
 6. **Accept & navigate**. The server reserves the ambulance transactionally. The route appears; the owned SUMO process inserts a vehicle and verifies its actual route by read-back. The marker starts moving only from TraCI measurements. ETA is an estimate, including free-flow assumptions where offline traffic observations are absent; signal delays are not predicted. No background traffic or green-priority intervention is introduced in M1.
-7. Switch between Citizen and Crew. Both show the same mission and simulator clock. Crew shows approximate geometry-derived next maneuver, remaining distance, destination and estimate. Recenter resumes follow after dragging the map. Zoom controls remain available. This is road-level, passenger-access-proxy TEST navigation, not lane guidance or a real driving aid.
+7. Switch between Citizen and Crew. Both show the same mission and simulator clock. Crew shows approximate geometry-derived next maneuver, remaining distance, destination and estimate. Recenter resumes follow after dragging the map. Zoom controls, cursor-anchored wheel/trackpad scrolling and two-finger pinch are available; map arrow keys pan and +/− zoom. Gestures change the camera, never simulator positions. This is road-level, passenger-access-proxy TEST navigation, not lane guidance or a real driving aid.
 8. Wait for **SUMO arrival detected**, then press **Confirm incident arrival** in Crew. ETA reaching zero alone cannot authorize arrival. Citizen then shows crew-confirmed arrival. The resource stays reserved at the site; there is no unimplemented hospital completion claim.
 9. Try fallback in a **fresh** run: decline the first offer, select the other ambulance and observe the next offer. Alternatively let the default 120 **simulation** seconds expire; at ×1 this is about two wall minutes. After both decline/time out, the report explicitly shows no available supported route.
 10. Test disconnect using browser offline tools, then reconnect. Updates resume from authoritative state; writes pause offline. If a write response was lost, review and acknowledge the refreshed mission before another mutation. Nothing automatically replays a report/acceptance. No receipt, credential, GPS or mission data is stored in browser storage. Navigating away clears the citizen's page-local report selection; this first slice has no persistent receipt-recovery system.
@@ -60,3 +83,15 @@ PYTHONPATH=. python tools/check_v6_browser.py --output /tmp/NEW-v6-browser
 ```
 
 The browser check additionally needs Playwright/Chromium (the Cloud has both). Choose a new output directory. It launches its own disposable SUMO and local service, inspects actual motion/arrival and tests reconnect/lost responses/timeout/decline. It never regenerates historical experiments. The known historical integrity failure remains visible in a full `python -m pytest -q` run; the full suite is not green.
+
+## Troubleshooting access and startup
+
+- **“480” in a Cloud preview:** no application480response was reproduced. Initial internal checks found no listener/server/SUMO and connection refusal (HTTP000). After starting, all four routes return200; invalid Host/Origin still returns403. Without the user's preview UI/network trace and a functioning private connection, the specific meaning of480is unestablished. Do not confuse a Cloud proxy/UI output with an app HTTP status.
+- **Connection refused on your Mac:** the command must be running **on that Mac**; Cloud localhost is another machine. Keep the terminal open and wait for READY. This session's Cloud server is not a hosted link.
+- **Port already in use:** stop your previous TEST terminal or use `bash Start-CityBrain-V6.command --port 8787`; use8787in all URLs. The helper never kills another listener.
+- **SUMO cannot start / no matching distribution:** check native ARM64 Python3.12 and macOS14+; read the printed installation/runtime error. Do not regenerate the retained network/research. Retry from a complete new extracted folder.
+- **HTTP403:** use the exact printed `http://127.0.0.1:PORT` URL, no reverse proxy/custom hostname. Guards are intentional; do not disable them.
+- **Simulation failed:** stop and restart a fresh TEST session, then reopen both URLs. No restoration of the old mission is claimed.
+- **App stops after closing Terminal:** expected for a local disposable demo. The double-click helper owns the app and shuts it down; it is not a background production service. Cloud lifetime/suspension after task idle remains platform-controlled, not guaranteed by a detached process.
+
+M2 is planned in [V6_M2_PLAN.md](V6_M2_PLAN.md) only; personal testing and explicit approval are still required.

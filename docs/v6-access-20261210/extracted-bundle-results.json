@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "source_commit": "282438fdbbacc82ef1e1b7f37a35cb082bbedf6e",
+  "source_dirty": true,
+  "platform": "Linux (not macOS)",
+  "fresh_extracted_install": true,
+  "folder_with_spaces": true,
+  "default_clock_speed": 1,
+  "actual_sumo_route_motion_arrival": true,
+  "shared_citizen_crew": true,
+  "clean_shutdown": true,
+  "page_errors": []
+}
