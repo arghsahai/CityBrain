@@ -1,4 +1,29 @@
-# V6 checkpoint — 9 December 2026 IST
+# CityBrain V6 — current shared review checkpoint
+
+**Runtime/product release remains `c26e11fcbf09922836eab7223fe4ab1c842c33c1`. No new application increment or personal acceptance is claimed. M2 is NOT AUTHORIZED.** This scheduled run explicitly targets V6, irrespective of the Cloud environment's V5 name. The current schedule permits reproduced M1 fixes and planning; it does not remove the user's evaluation gate. Earlier references below to an old V5 task are historical. Neither automation was edited by this run.
+
+| Stable finding | Status | Published evidence / exact next action |
+| --- | --- | --- |
+| M1-UX-001 map input | FIXED / preserve | `eaaab1e27d584d26e0d79c8d1c8cfd7f31bcc686`: anchored wheel/pinch/recenter, no fabricated movement. Prior five V6 browser scenarios pass; not rerun in this status-only review |
+| M1-START-001 personal startup | VERIFIED ON LINUX / MAC PENDING | `c26e11f`: one-click source TEST bundle, extracted fresh environment/path with spaces, default×1 actual SUMO journey and cleanup. Native Mac/default-browser behavior still untested |
+| M1-ACCESS-001 private Cloud preview / reported480 | BLOCKED / UNVERIFIED | No advertised HTTP portal/forward tool; last observed shared-browser startup error remains unresolved and was not retried without new evidence. Current loopback server works internally, which is not proof of owner preview access. Exact480meaning remains unestablished. Only retry a private access method when capability or user evidence changes; never weaken guards/public-bind |
+| M1-APPROVAL-001 user evaluation | PENDING_USER | User must personally open/test M1 and explicitly approve/revise the bounded [M2 plan](V6_M2_PLAN.md). A schedule, source-code tests or “?” is not approval. No injury/hospital/reservation/second-leg/priority implementation is authorized now |
+
+## Latest read-only observations and review scope
+
+- Origin fetched; starting V6 head `c26e11f` matches remote; local worktree was clean. No new open GitHub issues or comments on the latest two fix commits were found. No findings or approval were imported from another chat or inferred from another automation.
+- The **same detached V6 process1001 and owned SUMO1002/1003** from the manual access session are still running across completed task/response boundaries (about14hours observed). This rules out unconditional turn-end termination for this observed session, not future Cloud idle/suspension. Do not claim persistent hosting or that a preview was fixed.
+- Fresh internal HTTP: citizen/crew/control/hospital all200. SSE actual clock50132.0→50132.5, version100265→100266, simulationRUNNING, no missions; no mutation or reset performed. Binding remains127.0.0.1:8786. Hospital remains a future-gate page.
+- Existing download `CityBrain-V6-TEST-c26e11fc.zip` CRC and SHA256 verified: `1e798bf9d59a2fe8237675c2d6f66270e2dbf3fe65bebe238a0d8998e60ecd0e`; clean source-commit manifest is c26e11f. The source ZIP remains the tested release; this checkpoint changes documentation only and does not require rebuilding it.
+- These are **current service/stream/package checks only**. No pytest/browser/visual/legacy/full matrix or historical validation was rerun; earlier15focused/5browser/extracted-package results below retain their original revision/date. No changed runtime release is being validated. The known2148missing historical limitation remains documented, not a new green-suite or restoration claim.
+
+## Exact next checkpoint / stop
+
+Use the [personal setup/walkthrough](V6_LOCAL_TEST.md) or the already delivered source ZIP. Obtain actual user Mac/Cloud-viewer feedback. If a concrete M1 defect is reported, reproduce and fix within M1 with regression evidence. If the user explicitly approves M2, record the exact authorization before implementing that bounded plan. Otherwise stop; do not invent new work or repeatedly retry unchanged access/provider/device gates. No partial code work remains. Future unchanged runs should use chat reports, not append clock-only checkpoint commits. This status-only checkpoint keeps the independent review aligned with the actual published runtime and unresolved approval/access findings.
+
+## Historical implementation checkpoints
+
+### Initial first-slice checkpoint — 9 December 2026 IST
 
 **M1 VERIFIED in bounded Cloud TEST execution; user evaluation/approval pending. STOP adding features.** The complete V6 project is not complete. See [actual acceptance/visual report](V6_ACCEPTANCE_20261209.md), [Mac setup/walkthrough](V6_LOCAL_TEST.md), [roadmap](V6_ROADMAP.md), [complete user requirements](V6_USER_REQUIREMENTS_20261209.md).
 
