@@ -55,6 +55,7 @@ def make_server(c,port=8786):
             try:
                 self.boundary()
                 if self.headers.get('X-CityBrain-Test')!='local-only' or self.headers.get('Content-Type','').split(';')[0]!='application/json':raise LiveError('LOCAL_TEST_JSON_REQUIRED')
+                if self.headers.get('X-CityBrain-Session')!=c.state['session_id']:return self.reply({'error':'TEST_SESSION_CHANGED'},409)
                 if not limits.check('writes',90):return self.reply({'error':'RATE_LIMITED'},429)
                 size=int(self.headers.get('Content-Length','0'))
                 if not 0<size<=4096:raise LiveError('BODY_SIZE_LIMIT')

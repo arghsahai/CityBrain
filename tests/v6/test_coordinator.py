@@ -12,6 +12,18 @@ def coordinator(tmp_path):
  yield c
  c.db.close()
 def body(c,key='request_0001'):return dict(command=key,coordinates=c.example,confirmed=True)
+
+def test_disposable_session_identity_is_stable_and_changes_on_replacement(coordinator,tmp_path):
+ c=coordinator;identity=c.snapshot()['session_id']
+ assert len(identity)==24
+ with c.change():c.emit('TEST_ACTIVITY')
+ assert c.snapshot()['session_id']==identity
+ replacement=Coordinator(c.graph,tmp_path/'replacement.sqlite')
+ try:
+  assert replacement.snapshot()['session_id']!=identity
+  assert replacement.snapshot()['version']<c.snapshot()['version']
+ finally:replacement.db.close()
+
 def accept(c,m):
  o=m['offer'];return c.action(m['id'],dict(action='ACCEPT',offer=o['id'],ambulance=o['ambulance']))
 def test_idempotent_report_and_transactional_accept(coordinator):

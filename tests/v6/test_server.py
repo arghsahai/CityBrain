@@ -20,7 +20,7 @@ def test_host_origin_json_guards_and_v5_not_served(service):
  for headers in [{'Host':'attacker.test'},{'Origin':'https://attacker.test'},{'Sec-Fetch-Site':'cross-site'}]:
   assert request(p,'/api/v6/state',headers=headers)[0]==403
  assert request(p,'/api/v6/report','POST','{}',{'Content-Type':'application/json'})[0]==400
- headers={'Content-Type':'application/json','X-CityBrain-Test':'local-only'}
+ headers={'Content-Type':'application/json','X-CityBrain-Test':'local-only','X-CityBrain-Session':c.snapshot()['session_id']}
  assert request(p,'/api/v6/report','POST','[1]',headers)[0]==400
  assert request(p,'/api/v6/report','POST','a'*4097,headers)[0]==400
  assert not c.state['missions']
@@ -28,7 +28,7 @@ def test_host_origin_json_guards_and_v5_not_served(service):
  assert request(p,'/../AGENTS.md')[0]==404
 
 def test_idempotent_http_write_and_sse_reconnect_authoritative_snapshot(service):
- c,p=service;body=json.dumps(dict(command='unique_browser_request',coordinates=c.example,confirmed=True));headers={'Content-Type':'application/json','X-CityBrain-Test':'local-only'}
+ c,p=service;body=json.dumps(dict(command='unique_browser_request',coordinates=c.example,confirmed=True));headers={'Content-Type':'application/json','X-CityBrain-Test':'local-only','X-CityBrain-Session':c.snapshot()['session_id']}
  first=json.loads(request(p,'/api/v6/report','POST',body,headers)[2]);second=json.loads(request(p,'/api/v6/report','POST',body,headers)[2]);assert first['id']==second['id'];assert len(c.state['missions'])==1
  def snapshot(last):
   conn=http.client.HTTPConnection('127.0.0.1',p,timeout=3);conn.request('GET','/api/v6/events',headers={'Last-Event-ID':str(last)});r=conn.getresponse();assert r.status==200;assert r.getheader('Cache-Control')=='no-store'
@@ -40,3 +40,11 @@ def test_existing_database_is_preserved(tmp_path):
  path=tmp_path/'old.sqlite';c=Coordinator(PilotGraph(),path);c.db.close();before=path.read_bytes()
  with pytest.raises(ValueError):Coordinator(PilotGraph(),path)
  assert path.read_bytes()==before
+
+@pytest.mark.parametrize('session',[None,'a'*24])
+def test_missing_or_replaced_session_cannot_write_into_fresh_server(service,session):
+ c,p=service;headers={'Content-Type':'application/json','X-CityBrain-Test':'local-only'}
+ if session is not None:headers['X-CityBrain-Session']=session
+ code,_,data=request(p,'/api/v6/report','POST',json.dumps(dict(command='stale_request_001',coordinates=c.example,confirmed=True)),headers)
+ assert code==409 and json.loads(data)['error']=='TEST_SESSION_CHANGED'
+ assert not c.state['missions'] and not c.state['commands']

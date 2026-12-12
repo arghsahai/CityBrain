@@ -1,0 +1,25 @@
+{
+  "bind": "127.0.0.1:8786",
+  "routes": {
+    "citizen": 200,
+    "crew": 200,
+    "control": 200,
+    "hospital": 200
+  },
+  "simulation": "RUNNING",
+  "clock": [
+    0.5,
+    1.0
+  ],
+  "version": [
+    2,
+    3
+  ],
+  "stable_session_identity": true,
+  "missions": 0,
+  "guards": {
+    "bad_host": 403,
+    "bad_origin": 403
+  },
+  "private_preview_verified": false
+}

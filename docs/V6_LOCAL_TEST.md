@@ -73,7 +73,7 @@ These URLs refer to the machine running the command. They are **not Cloud previe
 9. Try fallback in a **fresh** run: decline the first offer, select the other ambulance and observe the next offer. Alternatively let the default 120 **simulation** seconds expire; at ×1 this is about two wall minutes. After both decline/time out, the report explicitly shows no available supported route.
 10. Test disconnect using browser offline tools, then reconnect. Updates resume from authoritative state; writes pause offline. If a write response was lost, review and acknowledge the refreshed mission before another mutation. Nothing automatically replays a report/acceptance. No receipt, credential, GPS or mission data is stored in browser storage. Navigating away clears the citizen's page-local report selection; this first slice has no persistent receipt-recovery system.
 
-**Clean shutdown:** Ctrl-C in the launcher terminal stops its owned SUMO process and removes its disposable database and demand files. It never touches historical research. Start the command again for clean resources. Simulator failure is terminal and clearly labelled; automatic reconnection must not pretend the old mission was restored. Restarting a fresh TEST session and reopening both workspace URLs is the supported recovery; the old mission is not restored.
+**Clean shutdown:** Ctrl-C in the launcher terminal stops its owned SUMO process and removes its disposable database and demand files. It never touches historical research. Start the command again for clean resources. Simulator failure is terminal and clearly labelled; automatic reconnection must not pretend the old mission was restored. Restarting a fresh TEST session and reopening both workspace URLs is the supported recovery; the old mission is not restored. An already-open updated tab detects the replacement server, clears its previous report/route and shows **TEST session restarted → Open fresh TEST session**. Press that button to reload explicitly; no old report or acceptance is replayed.
 
 ## Repeatable engineering checks
 
@@ -91,6 +91,7 @@ The browser check additionally needs Playwright/Chromium (the Cloud has both). C
 - **Port already in use:** stop your previous TEST terminal or use `bash Start-CityBrain-V6.command --port 8787`; use8787in all URLs. The helper never kills another listener.
 - **SUMO cannot start / no matching distribution:** check native ARM64 Python3.12 and macOS14+; read the printed installation/runtime error. Do not regenerate the retained network/research. Retry from a complete new extracted folder.
 - **HTTP403:** use the exact printed `http://127.0.0.1:PORT` URL, no reverse proxy/custom hostname. Guards are intentional; do not disable them.
+- **TEST session restarted:** the server/database was replaced. Press **Open fresh TEST session** in each tab, then begin a new report/crew session. Previous missions are not restored or resubmitted.
 - **Simulation failed:** stop and restart a fresh TEST session, then reopen both URLs. No restoration of the old mission is claimed.
 - **App stops after closing Terminal:** expected for a local disposable demo. The double-click helper owns the app and shuts it down; it is not a background production service. Cloud lifetime/suspension after task idle remains platform-controlled, not guaranteed by a detached process.
 

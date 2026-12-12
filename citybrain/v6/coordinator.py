@@ -19,7 +19,7 @@ class Coordinator:
         fleet={}
         for number,fraction in [(1,.5),(2,.1)]:
             key=f'TEST-{number}';fleet[key]=dict(id=key,name=f'Ambulance {number}',available=True,offer=None,mission=None,position=graph.snap(graph.point_at(roads[0],fraction),roads[0]),source='STAGED_SYNTHETIC_TEST')
-        self.state=dict(version=0,time=0.,simulation='STARTING',failure=None,fleet=fleet,missions={},commands={})
+        self.state=dict(session_id=secrets.token_hex(12),version=0,time=0.,simulation='STARTING',failure=None,fleet=fleet,missions={},commands={})
         self.db.execute('INSERT INTO state VALUES (?)',(json.dumps(self.state),))
     @contextmanager
     def change(self):

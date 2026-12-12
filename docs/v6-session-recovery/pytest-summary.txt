@@ -1,0 +1,5 @@
+Focused V6: 18 passed in 5.95s
+Full pytest: 1 failed, 717 passed in 167.13s
+Failure: tests/test_chennai.py::test_historical_integrity
+Known baseline independently rerun: expected2172 / actual24 / missing2148 / extra0 / hash_mismatches0 / size_mismatches0.
+No skips, xfails, validator/manifest changes or research regeneration.

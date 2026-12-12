@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "actual_owned_sumo": true,
+  "high_old_version": 1007,
+  "lower_new_version_detected": true,
+  "old_report_cleared": true,
+  "late_committed_response_ignored": true,
+  "no_write_replay": true,
+  "stale_session_write_rejected": true,
+  "explicit_reload_required": true,
+  "new_report_only_after_user_action": true,
+  "page_errors": [],
+  "external_requests": []
+}
