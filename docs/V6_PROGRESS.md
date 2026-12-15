@@ -1,26 +1,32 @@
-# Bounded M2 delivery checkpoint —15December2026 IST
+# Final bounded M2 checkpoint —15December2026 IST
 
-M1 review fixes published/independently verified at f497f08b4eb037ee48620eed500b129e2eaec868 from starting73f133322f007be0483546c970c2d53dd52f93da. Bounded M2 is implemented and verified in Cloud/Linux in the containing runtime commit, under the explicit user authorization exception. Personal M1 testing/acceptance remains PENDING_USER. No M3–M5 implementation authorized. [Actual M2 scope, results, inspected screenshots and limits](V6_M2_ACCEPTANCE_20261215.md).
+**M2 VERIFIED in bounded Cloud/Linux, including the exact clean source archive. Personal M1 testing/acceptance is still PENDING_USER. Stop before M3.** User's15December authorization exception is recorded verbatim in V6_USER_HANDOFF_20261215.md; it authorizes bounded M2 without claiming personal acceptance.
 
-| Stable finding | Current result / exact next action |
+Starting remote73f133322f007be0483546c970c2d53dd52f93da. M1 review fixes f497f08b4eb037ee48620eed500b129e2eaec868 and M2 runtime99adf232d530ea04caa3a4695e6563199f9a18a1 were committed/pushed separately and independently verified by ls-remote/fetch. The containing commit publishes post-runtime package QA/docs only. Download source remains the clean99adf23 runtime; original73f13332/c26e11fc packages are preserved.
+
+| Stable finding | Current status / evidence / exact remaining action |
 | --- | --- |
-| M1-RECOVERY-001 | VERIFIED/PRESERVED by final restart, stale identity, late response/no-replay check |
-| M1-RECOVERY-002 | FIXED f497f08; initialization/replacement controls guarded, both-role restart PASS |
-| M1-STATE-001 | FIXED f497f08; eight committed damaged report/accept replies require refreshed state+ack; M2 confirmation corruption also PASS |
-| M1-UX-001 | PRESERVED; original five map/navigation/fallback/privacy workflows PASS |
-| M1-START-001 | Existing launcher retained; final clean M2 ZIP build/extracted installation/journey/shutdown next, result published in release checkpoint after source commit. Native Mac pending |
-| M1-ACCESS-001 | Private preview/480 still UNVERIFIED. Runtime restored with source equal to latest published config; SSH22only/no forward tool. Unchanged failed browser mechanism not retried; no public bind/guard weakening |
-| M1-APPROVAL-001 | Personal M1 testing PENDING_USER. Explicit15December bounded M2 exception is authorization, not personal acceptance |
-| M2-OBS-001 | VERIFIED bounded local English/chips,1–4anonymous TEST patients, negation/uncertainty/contradiction/unknown wording, explicit editable crew requirements/no inferred ventilator |
-| M2-STATE-001 | VERIFIED arrival+crew gate, assigned TEST resource, revision CAS, concurrent retained draft/reconciliation, damaged confirmation ack, edit invalidation |
-| M2-MATCH-001 | VERIFIED3fictional fresh/resource-aware/reachable profiles, combined demand, offline legal ETA/provenance/exclusions, selection revalidation/H marker; advisory only/no resource changes or second leg |
-| M2-PRIVACY-001 | VERIFIED default tracking/Monitor/duplicate-report redaction, selected crew presentation scope, generic event payloads, no browser storage/URL free text. Trusted loopback TEST only, not production authentication |
+| M1-RECOVERY-001 | VERIFIED/PRESERVED; fresh session identity, stale-write rejection, late-response fence/no replay |
+| M1-RECOVERY-002 | FIXED f497f08; reproduced null state/view errors, disabled/guarded initial and replacement controls; actual both-role restart PASS |
+| M1-STATE-001 | FIXED f497f08; reproduced unreadable committed responses bypassing acknowledgment. Eight final report/accept cases PASS; M2 corrupt confirmation also blocks writes pending refresh+ack |
+| M1-UX-001 | PRESERVED; original five map/navigation/shared-state/fallback/privacy workflows PASS |
+| M1-START-001 | VERIFIED Linux exact clean99adf23 ZIP, fresh venv/path with spaces/default×1actual M1+M2/cleanup PASS. Native Mac/default-browser execution PENDING_USER |
+| M1-ACCESS-001 | Private preview/480 UNVERIFIED; no changed supported portal/forward capability, unchanged browser blocker not retried. Internal current service/guards PASS; no public binding/guaranteed lifetime |
+| M1-APPROVAL-001 | Personal M1 testing PENDING_USER; bounded M2 exception is authorization only, not acceptance |
+| M2-OBS-001 | VERIFIED1–4anonymous TEST patients, bounded English/chips, negation/uncertainty/contradictions/unsupported warnings, explicit editable crew confirmation; no inferred ventilator |
+| M2-STATE-001 | VERIFIED arrival+crew gate, assigned TEST ambulance, revision CAS, concurrent retained draft/reconciliation, uncertain writes, edit invalidation |
+| M2-MATCH-001 | VERIFIED3fictional functional/resource/freshness/reachability profiles, combined demand, legal offline cost/provenance, exclusions, advisory revalidated selection/H focus; no reservation/acceptance/second leg |
+| M2-PRIVACY-001 | VERIFIED default HTTP/SSE/Monitor/duplicate-report redaction, assigned-crew presentation scope and generic events; no browser storage/URL free text. Explicit loopback TEST only, not production authentication |
 
-Actual final source results:46focused V6 passed; integrated actual-SUMO M1→M2 journey PASS with four measured positions, real arrival, concurrent second-tab handling and390/430/800/1440 light/dark screenshots; five original workflows PASS; extended restart PASS; eight response-damage cases PASS; tenlegacy exit0. Full pytest745passed+1known historical failure in220.15s. Independent integrity2172expected/24present/2148missing, zeroextra/hash/size differences; prior604archive-path matches/1544notfound partition retained as documented baseline, not restored evidence. No skip/xfail, validator/manifest/research changes. See docs/v6-m2-20261215.
+Actual changed-release validation:46focused V6 passed; full pytest745passed+1known historical-integrity failure in220.15s. Integrated actual-SUMO M1→M2 PASS, four measured positions/SUMO_ARRIVED_ID, real second crew tab, damaged confirmation and390/430/800/1440 light/dark evidence; original5browser PASS; extended restart PASS;8damaged report/accept cases PASS; tenlegacy exit0. Independent integrity2172expected/24present/2148missing, zeroextra/hash/size differences. Prior604archive-path matches/1544notfound remains documented baseline; no extraction/regeneration/skip/xfail/validator/manifest changes. [M1 findings](V6_REVIEW_20261215.md), [M2 acceptance/screenshots/limits](V6_M2_ACCEPTANCE_20261215.md).
 
-Reproduced development issues and limits are recorded in the acceptance report: duplicate pytest basename corrected to test_v6_assessment.py; preliminary no-offer setup aborts without established root cause, followed by clean integrated/release checks. Native Mac/default-browser and personal Cloud viewer are not verified. Saved-config catalog lookup did not return before cancellation; actual runtime status confirms the selected environment and matching latest published source version. No config/environment/automation mutation or local-computer fallback.
+Exact clean package: CityBrain-V6-M2-TEST-99adf23.zip,443996bytes,107hashed files, source99adf232d530ea04caa3a4695e6563199f9a18a1,dirtyfalse, CRC/all file hashes PASS. SHA256 d080049bf6412bed1d06c361c71f0a8b9a7445e377a546e323d69c619d6293fe. [Verification](v6-m2-20261215/package-verification.json) and [actual extracted Linux M1+M2/default×1/shutdown result](v6-m2-20261215/extracted-clean-package.json). Exact source ZIP itself was tested after extraction, not merely a similar working-tree archive. No credentials/runtime/private patient data/venv/research archives included. Mac native execution remains untested.
 
-No partial M2 feature work remains. Exact next action: commit/push/independently verify this runtime increment, build the clean source ZIP from that SHA, verify its manifest/hashes/CRC and actually extract/install/run M1+M2 at default×1 in a path containing spaces, check clean shutdown, publish the download/checksum and durable QA checkpoint. Then stop before M3. Keep M1 personal testing open and obtain user feedback on the bounded release. No reservation, hospital acceptance, transport leg, signal-priority behavior, providers, clinical claims or research extension.
+Primary loopback service was freshly started with zero missions and3fictional facilities; four routes200, actual SSE clock0.5→1.0/version2→3, invalid Host/Origin403. [Service check](v6-m2-20261215/cloud-service.json). Process lifetime after Cloud suspension is not guaranteed. No personal/private preview success or explanation of480claimed. The actual selected runtime was running/connected with source equal to latest published version; optional saved-config catalog lookup did not return before cancellation. No environment/config/automation/account migration occurred.
+
+No partial implementation remains. Development check interruptions are documented in acceptance: duplicate test basename corrected; preliminary no-offer checker setup aborts without established cause, followed by clean final integrated/release/archive checks. No duplicate dispatch or field/clinical result is claimed.
+
+**Exact next checkpoint:** deliver/download/extract the clean TEST ZIP, native Python3.12 on Apple Silicon/macOS14+, bash Start-CityBrain-V6.command; personally evaluate Citizen→actual navigation→arrival and Crew assessment→confirmed requirements→fictional advisory choice via V6_LOCAL_TEST.md. Keep M1 acceptance open, collect user feedback on M1/M2, and wait for explicit next scoped authorization before M3. Do not implement hospital reservations/notifications/second-leg/handover, priority, experiments or optional features from the schedule alone. Both automations, main/V5/PRs/history/original research remain preserved. No additional productive authorized increment remains after verified bounded M2.
 
 ## Previous session checkpoints (historical)
 

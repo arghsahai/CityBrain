@@ -1,0 +1,13 @@
+{
+  "source_commit": "99adf232d530ea04caa3a4695e6563199f9a18a1",
+  "source_dirty": false,
+  "bundle_name": "CityBrain-V6-M2-TEST-99adf23.zip",
+  "bytes": 443996,
+  "sha256": "d080049bf6412bed1d06c361c71f0a8b9a7445e377a546e323d69c619d6293fe",
+  "crc": "PASS",
+  "all_107_file_hashes_match_clean_source": true,
+  "exact_clean_archive_extracted_and_executed": true,
+  "platform": "Linux (not macOS)",
+  "native_mac_verified": false,
+  "private_cloud_preview_verified": false
+}

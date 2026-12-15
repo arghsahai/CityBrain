@@ -26,3 +26,5 @@ Only confirmed human requirements become hard matching constraints. Handle combi
 - Integrated actual UI acceptance: M1 arrival → assessment quick replies/text → reviewed per-patient proposal → crew confirmation → explainable fresh/reachable fictional facility candidates. Inspect meaningful mobile/desktop screens. Compare actual results with user feedback rather than equating backend tests with usability.
 
 Exact next checkpoint: resolve/verify the explicit M1 findings, implement and verify only this bounded M2, publish an updated TEST package and stop before M3. Keep M1 personal evaluation pending and solicit actual feedback through the delivered walkthrough.
+
+Delivered bounded M2 runtime99adf232d530ea04caa3a4695e6563199f9a18a1 with actual integrated and exact clean archive Linux verification. See V6_M2_ACCEPTANCE_20261215.md/V6_PROGRESS.md. Personal M1 acceptance remains pending. The plan is no longer unimplemented; stop before M3 and obtain explicit next scope.

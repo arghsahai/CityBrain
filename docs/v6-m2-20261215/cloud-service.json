@@ -1,0 +1,27 @@
+{
+  "source_commit": "99adf232d530ea04caa3a4695e6563199f9a18a1",
+  "bind": "127.0.0.1:8786",
+  "routes": {
+    "citizen": 200,
+    "crew": 200,
+    "control": 200,
+    "hospital": 200
+  },
+  "simulation": "RUNNING",
+  "clock": [
+    0.5,
+    1.0
+  ],
+  "versions": [
+    2,
+    3
+  ],
+  "missions": 0,
+  "fictional_facilities": 3,
+  "guards": {
+    "Host": 403,
+    "Origin": 403
+  },
+  "private_preview_verified": false,
+  "lifetime_guaranteed": false
+}

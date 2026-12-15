@@ -26,7 +26,7 @@ Default HTTP/SSE tracking, Monitor and duplicate-report responses omit assessmen
 
 Development checks caught a duplicate pytest basename (renamed to test_v6_assessment.py) and an initial M2 browser setup abort with no offer; that abort lacked sufficient state to establish a product root cause. A diagnostic assertion was added; clean integrated executions including concurrent-tab coverage passed. These are not hidden skips, duplicate dispatch claims or a diagnosis of the Cloud480 issue.
 
-Commands: python -m pytest -q tests/v6; python -m pytest -q; PYTHONPATH=. python tools/check_v6_m2_browser.py --output NEW_DIR; same for check_v6_browser.py/check_v6_restart_browser.py/check_v6_response_browser.py; python tools/build_v6_test_bundle.py --output /outside/repo/NEW.zip; python tools/check_v6_bundle.py --bundle ZIP --output NEW_DIR. Package checker now also completes actual M2 on the extracted runtime. Final clean archive is built/tested after source publication; exact commit/checksum/platform/QA result follow in the release checkpoint/chat. Native Mac/default-browser and private Cloud preview remain unverified.
+Commands: python -m pytest -q tests/v6; python -m pytest -q; PYTHONPATH=. python tools/check_v6_m2_browser.py --output NEW_DIR; same for check_v6_browser.py/check_v6_restart_browser.py/check_v6_response_browser.py; python tools/build_v6_test_bundle.py --output /outside/repo/NEW.zip; python tools/check_v6_bundle.py --bundle ZIP --output NEW_DIR. Package checker now also completes actual M2 on the extracted runtime. Exact clean99adf232d530ea04caa3a4695e6563199f9a18a1 archive was extracted into a path with spaces, freshly installed and ran default×1actual M1 plus M2 review/matching/advisory choice and clean shutdown:PASS on Linux. CRC/all107file hashes PASS. [Extracted result](v6-m2-20261215/extracted-clean-package.json), [checksum/source verification](v6-m2-20261215/package-verification.json), [actual extracted screen](v6-m2-20261215/extracted-m2-matching.png). Native Mac/default-browser and private Cloud preview remain unverified.
 
 ## Inspected application evidence
 
@@ -40,4 +40,4 @@ Actual screenshots inspected individually at390/430/800/1440 widths, including l
 
 ![Desktop dark matching](v6-m2-20261215/facilities-1440-dark.png)
 
-Exact next checkpoint: finish changed-release validation, publish M2 independently, build and test the exact clean source ZIP from that commit, deliver its checksum and startup walkthrough. Keep M1 personal testing open. Stop before M3; no reservation/acceptance/second-leg/priority/research extension is authorized.
+Changed release and exact clean ZIP validation are complete. Exact next checkpoint: user downloads the99adf23 TEST archive, follows V6_LOCAL_TEST.md and provides actual M1/M2 feedback. Keep M1 personal testing open. Stop before M3; no reservation/acceptance/second-leg/priority/research extension is authorized.
