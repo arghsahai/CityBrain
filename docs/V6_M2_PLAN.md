@@ -1,6 +1,6 @@
-# M2 implementation plan — NOT AUTHORIZED YET
+# Bounded M2 implementation plan — AUTHORIZED BY EXCEPTION
 
-Prepared for the manual access/unblock request of 10 December 2026 IST. This is a plan only. First the user must personally open and test the V6 citizen→offer→actual navigation→confirmed incident-arrival journey and explicitly approve the next scope. Existing V5 automations do not authorize M2. No injury processing, hospital recommendation/reservation, second leg or new signal behavior is implemented by this document.
+Prepared10December2026 IST. On15December2026 IST the user explicitly authorized this bounded implementation after reproducing/resolving M1-RECOVERY-002 and M1-STATE-001, even while personal M1 testing remains pending. This is an authorization exception, not proof of personal acceptance; see V6_USER_HANDOFF_20261215.md. M3 reservations/acceptance/second leg and M4/M5 remain unauthorized. This document itself remains a plan, with actual implementation/evidence tracked in V6_PROGRESS.md.
 
 ## Proposed bounded increment
 
@@ -25,4 +25,4 @@ Only confirmed human requirements become hard matching constraints. Handle combi
 - Regressions: no arrival bypass; negation, uncertainty, contradictory/unsupported terms; multiple patients/count mismatch; no inferred ventilator; explicit confirmation/edit invalidation; stale/insufficient/nonfunctional/unknown resources; unreachable closer facilities; deterministic ties; simultaneous edits/reconnect/stale events; no reservation/second-leg/signal/provider effects.
 - Integrated actual UI acceptance: M1 arrival → assessment quick replies/text → reviewed per-patient proposal → crew confirmation → explainable fresh/reachable fictional facility candidates. Inspect meaningful mobile/desktop screens. Compare actual results with user feedback rather than equating backend tests with usability.
 
-Exact next checkpoint: user runs the delivered first-slice package in current Chrome, confirms usable map/offer/navigation/arrival, reports concrete issues, then explicitly approves or revises this bounded M2 plan. Do not begin implementation automatically.
+Exact next checkpoint: resolve/verify the explicit M1 findings, implement and verify only this bounded M2, publish an updated TEST package and stop before M3. Keep M1 personal evaluation pending and solicit actual feedback through the delivered walkthrough.

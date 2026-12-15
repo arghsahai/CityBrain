@@ -1,3 +1,24 @@
+# Current session checkpoint —15December2026 IST
+
+Starting73f133322f007be0483546c970c2d53dd52f93da, clean/fetched. Cloud restored, connected/running on latest published config revision2; Python/SUMO/TraCI/Chromium/Git verified. Explicit review handoff and authorization exception archived in V6_USER_HANDOFF_20261215.md. M1 personal acceptance remains PENDING_USER; bounded M2 authorized after these fixes; M3–M5 remain unauthorized.
+
+| Stable finding | Current status / evidence / next action |
+| --- | --- |
+| M1-RECOVERY-001 | VERIFIED/PRESERVED; actual session identity, stale-write rejection, late committed response/no replay still pass |
+| M1-RECOVERY-002 | REPRODUCED/FIXED in containing commit; null view/state errors after replacement. Guards/initial disabled controls, both-role restart/initialization regression PASS |
+| M1-STATE-001 | REPRODUCED/FIXED in containing commit; headers were mistaken for decoded authoritative result. Eight actual committed report/accept damaged-body cases now require authoritative refresh+explicit acknowledgment; no duplicate dispatch demonstrated |
+| M1-UX-001 | PRESERVED; original five map/SUMO browser scenarios pass |
+| M1-START-001 | Linux launcher verified previously; updated final package will be built/tested after M2. Native Mac remains pending |
+| M1-ACCESS-001 | Private preview/480 still UNVERIFIED; no changed supported capability, no repeated browser attempt; no public binding/guard weakening |
+| M1-APPROVAL-001 | Personal testing still PENDING_USER; explicit bounded M2 authorization exception15December2026 is not acceptance |
+| M2 implementation | AUTHORIZED/IN_PROGRESS; isolated assessment.py prepared but not yet wired or validated; exact next action below |
+
+Actual M1 changed-release checks:18focused passed; original5browser PASS; extended restart/initialization/both-role regression PASS; final8damaged-response cases PASS; tenlegacy exit0. Full pytest717passed+1known historical failure in246.96s. Independent integrity audit2172expected/24present/2148missing, zeroextra/hash/size differences. No skipped/xfail/manifest/validator/research edits. [Reproduction and inspected screenshot](V6_REVIEW_20261215.md). One preliminary response checker setup aborted with an absent offer; clean repeated final eight-case check passed; no product root cause was inferred.
+
+M1 runtime fixes are the containing commit and are published independently before M2 runtime integration. M2 partial file: citybrain/v6/assessment.py, not yet connected to coordinator/server/UI. Next: local deterministic extraction with negation/uncertainty/contradictions and up to4anonymous TEST patients; explicit version-fenced crew requirements;3fictional fresh/resource-aware/reachable facility candidates using legal pilot/offline traffic estimates; no reservation/acceptance/second leg/signal effects. Add meaningful unit/concurrency/privacy tests and actual M1→M2 UI journey/screenshots, rerun release checks, commit/push/verify M2 and build/test exact final clean source ZIP. Stop before M3. Both automations/configuration unchanged.
+
+## Prior checkpoint, superseded where the authorization exception applies
+
 # CityBrain V6 — current shared review checkpoint
 
 **M1-RECOVERY-001 VERIFIED; personal evaluation/M2 approval remains PENDING_USER.** This increment starts from `1355b3e9ee55eb39ac066d7e6d5ec04f1996a798`; the containing fix commit is the updated runtime release. It replaces the earlier c26e11f runtime without expanding M1 scope. Work remains exclusively on the V6 feature branch in published CityBrain-V5-Cloud. Neither automation nor Cloud configuration was changed. No reviewer findings/approval were imported from another chat.

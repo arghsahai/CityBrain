@@ -69,6 +69,9 @@ async def main(output):
             await ctx.route('**/*', boundary)
             page = await ctx.new_page()
             page.on('pageerror', lambda e: errors.append(str(e)))
+            crew=await ctx.new_page();crew.on('pageerror',lambda e:errors.append(str(e)))
+            await crew.goto(base+'/crew')
+            await crew.get_by_role('heading',name='Ready when needed.').wait_for()
             async def delayed(route):
                 response = await route.fetch()
                 assert response.status == 200
@@ -95,6 +98,21 @@ async def main(output):
             assert not new.c.snapshot()['missions']
             assert await page.get_by_role('img', name='Reported TEST incident', exact=True).count() == 0
             assert await page.get_by_role('button', name='Send TEST report').count() == 0
+            # Exercise controls/gestures while view/state are absent, on both roles.
+            await crew.get_by_role('heading',name='TEST session restarted.').wait_for(timeout=12000)
+            for target in [page,crew]:
+                for name in ['Zoom in','Zoom out','Recenter map']:assert await target.get_by_role('button',name=name,exact=True).is_disabled()
+                await target.evaluate("""() => {
+                for (const id of ['zoom-in','zoom-out','recenter']) document.getElementById(id).click();
+                const svg=document.getElementById('fallback');
+                for (const key of ['ArrowLeft','+','-']) svg.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true}));
+                svg.dispatchEvent(new PointerEvent('pointerdown',{pointerId:42,button:0,clientX:100,clientY:200}));
+                svg.dispatchEvent(new PointerEvent('pointermove',{pointerId:42,clientX:120,clientY:230}));
+                svg.dispatchEvent(new PointerEvent('pointercancel',{pointerId:42}));
+                svg.dispatchEvent(new WheelEvent('wheel',{deltaY:-100,bubbles:true}));
+            }""")
+            await page.wait_for_timeout(100)
+            assert not errors, ('M1-RECOVERY-002', errors)
             await page.screenshot(path=str(output / 'restart-recovery.png'))
             release.set()
             await asyncio.wait_for(delivered.wait(), 3)
@@ -105,7 +123,21 @@ async def main(output):
             await page.get_by_role('button', name='Open fresh TEST session').click()
             await page.get_by_role('heading', name='Where is help needed?').wait_for()
             assert not new.c.snapshot()['missions']
+            await page.get_by_role('button',name='Zoom in',exact=True).wait_for()
+            assert await page.get_by_role('button',name='Zoom in',exact=True).is_enabled()
+            await page.get_by_role('button',name='Zoom in',exact=True).click()
             await page.screenshot(path=str(output / 'fresh-session.png'))
+            # Initial page load keeps map controls inactive while geography is pending.
+            init=await ctx.new_page();init.on('pageerror',lambda e:errors.append(str(e)))
+            ready=asyncio.Event()
+            async def geography(route):
+                await ready.wait();await route.continue_()
+            await init.route('**/api/v6/geography',geography)
+            await init.goto(base+'/citizen',wait_until='commit')
+            await init.get_by_role('button',name='Zoom in',exact=True).wait_for()
+            assert await init.get_by_role('button',name='Zoom in',exact=True).is_disabled()
+            await init.evaluate("document.getElementById('fallback').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowLeft'}))")
+            ready.set();await init.get_by_role('heading',name='Where is help needed?').wait_for();await init.close()
             # A new report is created only after explicit recovery and a new user action.
             await page.get_by_role('button', name='Try the suggested TEST location').click()
             await page.get_by_role('button', name='Confirm this location').click()
@@ -114,7 +146,7 @@ async def main(output):
             assert len(new.c.snapshot()['missions']) == 1
             assert not errors and not external, (errors, external)
             await browser.close()
-        result = dict(status='PASS',actual_owned_sumo=True,high_old_version=old_version,lower_new_version_detected=True,old_report_cleared=True,late_committed_response_ignored=True,no_write_replay=True,stale_session_write_rejected=True,explicit_reload_required=True,new_report_only_after_user_action=True,page_errors=errors,external_requests=external)
+        result = dict(status='PASS',actual_owned_sumo=True,inactive_map_controls_guarded=True,citizen_and_crew_recovery=True,initialization_guarded=True,high_old_version=old_version,lower_new_version_detected=True,old_report_cleared=True,late_committed_response_ignored=True,no_write_replay=True,stale_session_write_rejected=True,explicit_reload_required=True,new_report_only_after_user_action=True,page_errors=errors,external_requests=external)
         (output / 'result.json').write_text(json.dumps(result, indent=2) + '\n')
         print(json.dumps(result, indent=2))
     finally:

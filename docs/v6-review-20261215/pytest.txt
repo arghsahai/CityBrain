@@ -1,0 +1,3 @@
+18 focused V6 passed in16.55s
+Full suite:1failed,717passed in246.96s
+Failure: tests/test_chennai.py::test_historical_integrity (unchanged baseline2148missing).

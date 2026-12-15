@@ -1,0 +1,1 @@
+Actual M1-RECOVERY-002 reproduction before guard fix: zoom/recenter/keyboard after actual server replacement caused JavaScript TypeErrors reading null view.zoom, state.example and view.center. No duplicate dispatch was demonstrated.
