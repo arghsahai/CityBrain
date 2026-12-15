@@ -1,0 +1,42 @@
+[
+  {
+    "script": "ambulance_agent",
+    "exit": 0
+  },
+  {
+    "script": "emergency_planner",
+    "exit": 0
+  },
+  {
+    "script": "hospital_agent",
+    "exit": 0
+  },
+  {
+    "script": "models",
+    "exit": 0
+  },
+  {
+    "script": "plan_validator",
+    "exit": 0
+  },
+  {
+    "script": "police_agent",
+    "exit": 0
+  },
+  {
+    "script": "replanner",
+    "exit": 0
+  },
+  {
+    "script": "route_scorer",
+    "exit": 0
+  },
+  {
+    "script": "signal_agent",
+    "exit": 0
+  },
+  {
+    "script": "traffic_agent",
+    "exit": 0
+  }
+]

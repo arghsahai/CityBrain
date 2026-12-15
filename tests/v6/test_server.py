@@ -48,3 +48,15 @@ def test_missing_or_replaced_session_cannot_write_into_fresh_server(service,sess
  code,_,data=request(p,'/api/v6/report','POST',json.dumps(dict(command='stale_request_001',coordinates=c.example,confirmed=True)),headers)
  assert code==409 and json.loads(data)['error']=='TEST_SESSION_CHANGED'
  assert not c.state['missions'] and not c.state['commands']
+
+def test_assessment_http_arrival_scope_and_duplicate_report_privacy(service):
+ c,p=service;headers={'Content-Type':'application/json','X-CityBrain-Test':'local-only','X-CityBrain-Session':c.snapshot()['session_id']}
+ body=dict(command='private_report_command',coordinates=c.example,confirmed=True)
+ m=c.report(body);offer=m['offer'];c.action(m['id'],dict(action='ACCEPT',offer=offer['id'],ambulance=offer['ambulance']))
+ payload=dict(mission=m['id'],ambulance=offer['ambulance'],revision=0,action='PROPOSE',patients=[dict(text='possible fracture')])
+ assert request(p,'/api/v6/assessment','POST',json.dumps(payload),headers)[0]==400
+ with c.change():c.state['missions'][m['id']].update(state='AT_INCIDENT',arrival=dict(route_verified=True,source='UNIT_FIXTURE'))
+ assert request(p,'/api/v6/assessment','POST',json.dumps(payload),headers)[0]==200
+ public=json.loads(request(p,'/api/v6/state')[2]);assert 'assessment' not in public['missions'][m['id']]
+ crew=json.loads(request(p,'/api/v6/state?workspace=crew&ambulance='+offer['ambulance'])[2]);assert crew['missions'][m['id']]['assessment']['patients'][0]['text']=='possible fracture'
+ code,_,raw=request(p,'/api/v6/report','POST',json.dumps(body),headers);assert code==200 and 'assessment' not in json.loads(raw)

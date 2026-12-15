@@ -1,3 +1,29 @@
+# Bounded M2 delivery checkpoint —15December2026 IST
+
+M1 review fixes published/independently verified at f497f08b4eb037ee48620eed500b129e2eaec868 from starting73f133322f007be0483546c970c2d53dd52f93da. Bounded M2 is implemented and verified in Cloud/Linux in the containing runtime commit, under the explicit user authorization exception. Personal M1 testing/acceptance remains PENDING_USER. No M3–M5 implementation authorized. [Actual M2 scope, results, inspected screenshots and limits](V6_M2_ACCEPTANCE_20261215.md).
+
+| Stable finding | Current result / exact next action |
+| --- | --- |
+| M1-RECOVERY-001 | VERIFIED/PRESERVED by final restart, stale identity, late response/no-replay check |
+| M1-RECOVERY-002 | FIXED f497f08; initialization/replacement controls guarded, both-role restart PASS |
+| M1-STATE-001 | FIXED f497f08; eight committed damaged report/accept replies require refreshed state+ack; M2 confirmation corruption also PASS |
+| M1-UX-001 | PRESERVED; original five map/navigation/fallback/privacy workflows PASS |
+| M1-START-001 | Existing launcher retained; final clean M2 ZIP build/extracted installation/journey/shutdown next, result published in release checkpoint after source commit. Native Mac pending |
+| M1-ACCESS-001 | Private preview/480 still UNVERIFIED. Runtime restored with source equal to latest published config; SSH22only/no forward tool. Unchanged failed browser mechanism not retried; no public bind/guard weakening |
+| M1-APPROVAL-001 | Personal M1 testing PENDING_USER. Explicit15December bounded M2 exception is authorization, not personal acceptance |
+| M2-OBS-001 | VERIFIED bounded local English/chips,1–4anonymous TEST patients, negation/uncertainty/contradiction/unknown wording, explicit editable crew requirements/no inferred ventilator |
+| M2-STATE-001 | VERIFIED arrival+crew gate, assigned TEST resource, revision CAS, concurrent retained draft/reconciliation, damaged confirmation ack, edit invalidation |
+| M2-MATCH-001 | VERIFIED3fictional fresh/resource-aware/reachable profiles, combined demand, offline legal ETA/provenance/exclusions, selection revalidation/H marker; advisory only/no resource changes or second leg |
+| M2-PRIVACY-001 | VERIFIED default tracking/Monitor/duplicate-report redaction, selected crew presentation scope, generic event payloads, no browser storage/URL free text. Trusted loopback TEST only, not production authentication |
+
+Actual final source results:46focused V6 passed; integrated actual-SUMO M1→M2 journey PASS with four measured positions, real arrival, concurrent second-tab handling and390/430/800/1440 light/dark screenshots; five original workflows PASS; extended restart PASS; eight response-damage cases PASS; tenlegacy exit0. Full pytest745passed+1known historical failure in220.15s. Independent integrity2172expected/24present/2148missing, zeroextra/hash/size differences; prior604archive-path matches/1544notfound partition retained as documented baseline, not restored evidence. No skip/xfail, validator/manifest/research changes. See docs/v6-m2-20261215.
+
+Reproduced development issues and limits are recorded in the acceptance report: duplicate pytest basename corrected to test_v6_assessment.py; preliminary no-offer setup aborts without established root cause, followed by clean integrated/release checks. Native Mac/default-browser and personal Cloud viewer are not verified. Saved-config catalog lookup did not return before cancellation; actual runtime status confirms the selected environment and matching latest published source version. No config/environment/automation mutation or local-computer fallback.
+
+No partial M2 feature work remains. Exact next action: commit/push/independently verify this runtime increment, build the clean source ZIP from that SHA, verify its manifest/hashes/CRC and actually extract/install/run M1+M2 at default×1 in a path containing spaces, check clean shutdown, publish the download/checksum and durable QA checkpoint. Then stop before M3. Keep M1 personal testing open and obtain user feedback on the bounded release. No reservation, hospital acceptance, transport leg, signal-priority behavior, providers, clinical claims or research extension.
+
+## Previous session checkpoints (historical)
+
 # Current session checkpoint —15December2026 IST
 
 Starting73f133322f007be0483546c970c2d53dd52f93da, clean/fetched. Cloud restored, connected/running on latest published config revision2; Python/SUMO/TraCI/Chromium/Git verified. Explicit review handoff and authorization exception archived in V6_USER_HANDOFF_20261215.md. M1 personal acceptance remains PENDING_USER; bounded M2 authorized after these fixes; M3–M5 remain unauthorized.

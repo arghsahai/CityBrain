@@ -2,7 +2,7 @@
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
 import json,threading,time
-from urllib.parse import urlparse
+from urllib.parse import urlparse,parse_qs
 from citybrain.live.graph import LiveError
 from citybrain.live.server import Limits
 ASSETS=Path(__file__).resolve().parents[2]/'dashboard/v6'
@@ -27,8 +27,9 @@ def make_server(c,port=8786):
             except (BrokenPipeError,ConnectionResetError):pass
         def do_GET(self):
             try:
-                self.boundary();path=urlparse(self.path).path
-                if path=='/api/v6/state':return self.reply(c.snapshot())
+                self.boundary();parsed=urlparse(self.path);path=parsed.path;query=parse_qs(parsed.query)
+                workspace=query.get('workspace',['citizen'])[0];ambulance=query.get('ambulance',[''])[0]
+                if path=='/api/v6/state':return self.reply(c.snapshot(workspace,ambulance))
                 if path=='/api/v6/geography':return self.reply(c.graph.geography())
                 if path=='/api/v6/events':
                     if not streams.acquire(False):return self.reply({'error':'STREAM_LIMIT'},503)
@@ -38,14 +39,14 @@ def make_server(c,port=8786):
                             with c.changed:
                                 if c.state['version']==version:c.changed.wait(1)
                                 if self.server.closing.is_set():break
-                                state=c.snapshot()
+                                state=c.snapshot(workspace,ambulance)
                             version=state['version'];self.wfile.write(('id: '+str(version)+'\ndata: '+json.dumps(state,allow_nan=False)+'\n\n').encode());self.wfile.flush()
                     except (BrokenPipeError,ConnectionResetError,TimeoutError):pass
                     finally:streams.release()
                     return
                 if path in ['/','/citizen','/crew','/control','/hospital']:path='/index.html'
                 # Static allowlist, never arbitrary filesystem access.
-                files={'/index.html':'text/html','/app.js':'text/javascript','/style.css':'text/css'}
+                files={'/index.html':'text/html','/app.js':'text/javascript','/style.css':'text/css','/assessment.js':'text/javascript'}
                 if path not in files:return self.reply({'error':'NOT_FOUND'},404)
                 target=ASSETS/path[1:]
                 if not target.exists():return self.reply({'error':'ASSET_UNAVAILABLE'},404)
@@ -61,7 +62,9 @@ def make_server(c,port=8786):
                 if not 0<size<=4096:raise LiveError('BODY_SIZE_LIMIT')
                 body=json.loads(self.rfile.read(size))
                 if not isinstance(body,dict):raise LiveError('JSON_OBJECT_REQUIRED')
-                if self.path=='/api/v6/report':return self.reply(c.report(body))
+                if self.path=='/api/v6/report':
+                    mission=c.report(body);mission.pop('assessment',None);return self.reply(mission)
+                if self.path=='/api/v6/assessment':return self.reply(c.assess(body.get('mission'),body))
                 if self.path=='/api/v6/action':return self.reply(c.action(body.get('mission'),body))
                 self.reply({'error':'NOT_FOUND'},404)
             except LiveError as e:self.reply({'error':e.code},400)

@@ -4,6 +4,7 @@ from copy import deepcopy
 import json,math,re,secrets,sqlite3,threading
 from citybrain.live.graph import LiveError
 from citybrain.chennai.network import PILOT
+from .assessment import propose, confirmed_requirements, seed_facilities, rank_facilities, RESOURCES, LABELS
 
 class Coordinator:
     def __init__(self,graph,path,offer_seconds=120,costs=None):
@@ -19,7 +20,7 @@ class Coordinator:
         fleet={}
         for number,fraction in [(1,.5),(2,.1)]:
             key=f'TEST-{number}';fleet[key]=dict(id=key,name=f'Ambulance {number}',available=True,offer=None,mission=None,position=graph.snap(graph.point_at(roads[0],fraction),roads[0]),source='STAGED_SYNTHETIC_TEST')
-        self.state=dict(session_id=secrets.token_hex(12),version=0,time=0.,simulation='STARTING',failure=None,fleet=fleet,missions={},commands={})
+        self.state=dict(session_id=secrets.token_hex(12),version=0,time=0.,simulation='STARTING',failure=None,fleet=fleet,missions={},commands={},facilities=seed_facilities(graph,roads))
         self.db.execute('INSERT INTO state VALUES (?)',(json.dumps(self.state),))
     @contextmanager
     def change(self):
@@ -34,10 +35,14 @@ class Coordinator:
         row=self.db.execute('INSERT INTO events(clock,type,payload) VALUES (?,?,?)',(self.state['time'],kind,json.dumps(payload)))
         self.state['version']=row.lastrowid
         self.db.execute('DELETE FROM events WHERE id<?',(max(0,row.lastrowid-2000),))
-    def snapshot(self):
+    def snapshot(self,workspace=None,ambulance=None):
         with self.lock:
             result=deepcopy(self.state);result.pop('commands');result['events']=[dict(id=i,time=t,type=k,**json.loads(p)) for i,t,k,p in self.db.execute('SELECT * FROM events ORDER BY id DESC LIMIT 20')][::-1]
             result.update(test=True,position_source='ACTUAL_SUMO for moving vehicles; synthetic staging otherwise',example=self.example)
+            result['assessment_options']=dict(resources=RESOURCES,observations=LABELS)
+            if workspace is not None:
+                for m in result['missions'].values():
+                    if workspace!='crew' or m['ambulance']!=ambulance:m.pop('assessment',None)
             return result
     def destinations(self,point):
         try:return [self.graph.snap(point)]
@@ -108,3 +113,40 @@ class Coordinator:
             for m in self.state['missions'].values():
                 if m['state'] not in {'AT_INCIDENT','UNAVAILABLE'}:m.update(state='FAILED',offer=None)
             self.emit('MISSION_FAILED',reason='SUMO_CONNECTION_OR_EXECUTION_FAILURE')
+
+    def assess(self,key,body):
+        with self.change():
+            m=self.state['missions'].get(key)
+            if not m:raise LiveError('MISSION_NOT_FOUND')
+            if self.state['simulation']!='RUNNING':raise LiveError('SIMULATION_NOT_READY')
+            if m['state']!='AT_INCIDENT' or not m.get('arrival') or not m['arrival'].get('route_verified'):
+                raise LiveError('CONFIRMED_INCIDENT_ARRIVAL_REQUIRED')
+            if body.get('ambulance')!=m['ambulance']:raise LiveError('ASSIGNED_TEST_CREW_REQUIRED')
+            previous=m.get('assessment') or dict(revision=0)
+            if type(body.get('revision')) is not int or body['revision']!=previous['revision']:
+                raise LiveError('ASSESSMENT_CHANGED')
+            kind=body.get('action')
+            if kind=='PROPOSE':
+                a=dict(revision=previous['revision']+1,phase='REVIEW',patients=propose(body.get('patients')),confirmed=None,recommendations=None,selected=None)
+            else:
+                if not m.get('assessment'):raise LiveError('ASSESSMENT_REQUIRED')
+                a=deepcopy(previous);a['revision']+=1
+                if kind=='EDIT':a.update(phase='DRAFT',confirmed=None,recommendations=None,selected=None)
+                elif kind=='CONFIRM':
+                    if a['phase']!='REVIEW':raise LiveError('REVIEW_PROPOSAL_REQUIRED')
+                    a['confirmed']=confirmed_requirements(a['patients'],body.get('requirements'),body.get('reviewed'))
+                    a.update(phase='MATCHED',selected=None)
+                    a['recommendations']=rank_facilities(self.graph,m['end'],self.state['facilities'],a['confirmed'],self.state['time'],self.costs())
+                elif kind in {'RANK','SELECT'}:
+                    if not a.get('confirmed'):raise LiveError('CREW_REVIEW_REQUIRED')
+                    ranking=rank_facilities(self.graph,m['end'],self.state['facilities'],a['confirmed'],self.state['time'],self.costs())
+                    if kind=='SELECT':
+                        candidate=next((f for f in ranking['candidates'] if f['id']==body.get('facility')),None)
+                        if candidate is None:raise LiveError('FACILITY_CHANGED_REVIEW_AGAIN')
+                        a['selected']=dict(id=candidate['id'],name=candidate['name'],selected_at=self.state['time'],advisory_only=True)
+                    else:a['selected']=None
+                    a['recommendations']=ranking
+                else:raise LiveError('INVALID_ASSESSMENT_ACTION')
+            m['assessment']=a
+            self.emit('TEST_ASSESSMENT_'+kind,mission=key,revision=a['revision'])
+            return deepcopy(m)

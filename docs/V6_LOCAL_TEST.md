@@ -1,6 +1,6 @@
-# Run the first CityBrain V6 TEST journey
+# Run CityBrain V6 M1 and bounded M2 TEST
 
-This is a new V6 citizen/crew experience, separate from V5. It ends at confirmed incident arrival. Hospital/assessment/priority phases require your approval. No login or credentials are needed **only in this explicit, disposable loopback TEST mode**. Do not expose this server publicly or change its Host/Origin guards.
+This is a new V6 citizen/crew experience, separate from V5. It includes confirmed incident arrival, anonymous TEST observation processing, crew-confirmed requirements and fictional facility matching. M2 was authorized by an explicit exception15December2026 while personal M1 acceptance remains pending. Hospital reservations/acceptance, second-leg transport and priority remain outside this release. No login or credentials are needed **only in this explicit, disposable loopback TEST mode**. Do not expose this server publicly or change its Host/Origin guards.
 
 ## Fastest personal test: extracted ZIP + double-click
 
@@ -54,7 +54,7 @@ Use current Chrome/Chromium for the documented browser workflow. Chromium was te
 | Workspace | URL | First-slice status |
 | --- | --- | --- |
 | Citizen | http://127.0.0.1:8786/citizen | Map pin, confirmation, actual report, response tracking |
-| Crew | http://127.0.0.1:8786/crew | Offer, accept/decline, actual SUMO navigation, arrival confirmation |
+| Crew | http://127.0.0.1:8786/crew | Offer, actual SUMO navigation, arrival confirmation, anonymous TEST assessment and fictional facility advisory choice |
 | Monitor | http://127.0.0.1:8786/control | Read-only synthetic fleet/event monitor, not the future full control centre |
 | Hospital | http://127.0.0.1:8786/hospital | Explicit future-phase gate, no hospital workflow in M1 |
 
@@ -70,6 +70,10 @@ These URLs refer to the machine running the command. They are **not Cloud previe
 6. **Accept & navigate**. The server reserves the ambulance transactionally. The route appears; the owned SUMO process inserts a vehicle and verifies its actual route by read-back. The marker starts moving only from TraCI measurements. ETA is an estimate, including free-flow assumptions where offline traffic observations are absent; signal delays are not predicted. No background traffic or green-priority intervention is introduced in M1.
 7. Switch between Citizen and Crew. Both show the same mission and simulator clock. Crew shows approximate geometry-derived next maneuver, remaining distance, destination and estimate. Recenter resumes follow after dragging the map. Zoom controls, cursor-anchored wheel/trackpad scrolling and two-finger pinch are available; map arrow keys pan and +/− zoom. Gestures change the camera, never simulator positions. This is road-level, passenger-access-proxy TEST navigation, not lane guidance or a real driving aid.
 8. Wait for **SUMO arrival detected**, then press **Confirm incident arrival** in Crew. ETA reaching zero alone cannot authorize arrival. Citizen then shows crew-confirmed arrival. The resource stays reserved at the site; there is no unimplemented hospital completion claim.
+8a. In Crew, choose1–4anonymous TEST patients. Enter observations or use the quick selections. Try **No bleeding; possible fracture**: bleeding is absent and fracture uncertain, so neither becomes an automatic hard capability. Unknown/contradictory wording asks for qualified review. Supported English terms are bleeding, breathing difficulty/shortness of breath, reported fracture/broken arm/leg/bone, head injury, burns and unresponsive/unconscious. This is a limited deterministic TEST vocabulary, not diagnosis or treatment. Generic injuries never infer a ventilator.
+8b. **Review proposed requirements**. Review every patient and warning, explicitly edit resource needs and check the crew-review acknowledgment. One bed per patient is mandatory in this fictional model. **Confirm requirements & match** filters three fictional facilities by fresh reported functional resources, patient counts and legal reachability, then orders eligible options by estimated offline traffic-aware travel time. Expand exclusions/resources for explanations. At normal launch without observations, ETAs are labelled free-flow estimates.
+8c. Make an **advisory choice** and focus its H marker. This reserves no capacity, sends no hospital notification and starts no transport. The ambulance remains at the incident. Editing invalidates confirmation/recommendations/choice; refreshing options clears the advisory choice explicitly. Reports expire at1800simulation seconds from launch; restart a fresh TEST session for fresh seeded profiles. No real institution/capacity is claimed.
+8d. If another crew tab updates the same assessment, unsent observations are retained with an explicit reconciliation choice. No automatic merge/replay occurs. The default Citizen/Monitor feeds and duplicate report responses omit observations/requirements; crew access is only a trusted loopback TEST workspace selector, not production authentication. No observations are written to browser storage or URLs.
 9. Try fallback in a **fresh** run: decline the first offer, select the other ambulance and observe the next offer. Alternatively let the default 120 **simulation** seconds expire; at ×1 this is about two wall minutes. After both decline/time out, the report explicitly shows no available supported route.
 10. Test disconnect using browser offline tools, then reconnect. Updates resume from authoritative state; writes pause offline. If a write response was lost, review and acknowledge the refreshed mission before another mutation. Nothing automatically replays a report/acceptance. No receipt, credential, GPS or mission data is stored in browser storage. Navigating away clears the citizen's page-local report selection; this first slice has no persistent receipt-recovery system.
 
@@ -95,4 +99,4 @@ The browser check additionally needs Playwright/Chromium (the Cloud has both). C
 - **Simulation failed:** stop and restart a fresh TEST session, then reopen both URLs. No restoration of the old mission is claimed.
 - **App stops after closing Terminal:** expected for a local disposable demo. The double-click helper owns the app and shuts it down; it is not a background production service. Cloud lifetime/suspension after task idle remains platform-controlled, not guaranteed by a detached process.
 
-M2 is planned in [V6_M2_PLAN.md](V6_M2_PLAN.md) only; personal testing and explicit approval are still required.
+Bounded M2 is implemented under the [authorization exception](V6_USER_HANDOFF_20261215.md); personal M1 acceptance remains open. Stop after M2 advisory matching. M3–M5 are not authorized. See [M2 plan](V6_M2_PLAN.md) and current V6_PROGRESS for actual verification.

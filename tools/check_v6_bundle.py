@@ -92,6 +92,20 @@ async def verify(bundle, output):
                 s = state(base)
                 m = next(iter(s['missions'].values()))
                 assert m['arrival']['source'] == 'SUMO_ARRIVED_ID' and m['route_verified']
+                # The exact extracted runtime also completes bounded M2.
+                await crew.locator('textarea[data-patient="0"]').fill('bleeding')
+                await crew.get_by_role('button',name='Review proposed requirements').click()
+                await crew.get_by_role('heading',name='Review TEST requirements').wait_for()
+                await crew.locator('#crew-review').check()
+                await crew.get_by_role('button',name='Confirm requirements & match').click()
+                await crew.get_by_role('heading',name='Fictional facility options').wait_for()
+                assert await crew.locator('[data-facility]').count()==2
+                await crew.get_by_role('button',name='Choose TEST Trauma B for review').click()
+                await crew.get_by_text('Advisory choice: TEST Trauma B',exact=True).wait_for()
+                s=state(base);m=next(iter(s['missions'].values()))
+                assert m['state']=='AT_INCIDENT' and 'assessment' not in m
+                assert all(r['reserved']==0 for f in s['facilities'].values() for r in f['resources'].values())
+                await crew.screenshot(path=str(output/'extracted-m2-matching.png'))
                 assert not errors
                 await browser.close()
         finally:
@@ -105,7 +119,7 @@ async def verify(bundle, output):
     else:
         raise AssertionError('Owned server still listening after launcher shutdown')
     assert 'V6 TEST stopped; owned simulation and disposable state removed.' in (output / 'launcher.log').read_text()
-    result = dict(status='PASS',source_commit=manifest['source_commit'],source_dirty=manifest['uncommitted_changes'],platform='Linux (not macOS)',fresh_extracted_install=True,folder_with_spaces=True,default_clock_speed=1,actual_sumo_route_motion_arrival=True,shared_citizen_crew=True,clean_shutdown=True,page_errors=errors)
+    result = dict(status='PASS',source_commit=manifest['source_commit'],source_dirty=manifest['uncommitted_changes'],platform='Linux (not macOS)',fresh_extracted_install=True,folder_with_spaces=True,default_clock_speed=1,actual_sumo_route_motion_arrival=True,shared_citizen_crew=True,bounded_m2_review_matching_advisory_choice=True,no_reservation_or_second_leg=True,clean_shutdown=True,page_errors=errors)
     (output / 'result.json').write_text(json.dumps(result,indent=2)+'\n')
     print(json.dumps(result,indent=2))
 

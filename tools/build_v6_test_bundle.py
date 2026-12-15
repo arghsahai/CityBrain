@@ -17,7 +17,7 @@ def build(output):
         raise ValueError('Output already exists; preserved. Choose a new filename.')
     tracked = subprocess.check_output(['git', 'ls-files', '-z', 'citybrain'], cwd=ROOT).decode().split('\0')
     files = [name for name in tracked if name.endswith(('.py', '.json'))]
-    files += ['dashboard/v6/index.html', 'dashboard/v6/app.js', 'dashboard/v6/style.css', 'requirements-v6.txt', 'Start-CityBrain-V6.command', 'tools/start_v6_local.py', 'docs/V6_LOCAL_TEST.md', 'simulation/chennai/network/chennai.net.xml', 'simulation/chennai/network/metadata.json', 'simulation/chennai/network/provenance.json']
+    files += ['dashboard/v6/index.html', 'dashboard/v6/app.js', 'dashboard/v6/assessment.js', 'dashboard/v6/style.css', 'requirements-v6.txt', 'Start-CityBrain-V6.command', 'tools/start_v6_local.py', 'docs/V6_LOCAL_TEST.md', 'simulation/chennai/network/chennai.net.xml', 'simulation/chennai/network/metadata.json', 'simulation/chennai/network/provenance.json']
     source = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
     manifest = dict(source_commit=source,uncommitted_changes=bool(subprocess.check_output(['git','status','--porcelain'],cwd=ROOT)),files={name:hashlib.sha256((ROOT/name).read_bytes()).hexdigest() for name in sorted(set(files))})
     with zipfile.ZipFile(output, 'x', zipfile.ZIP_DEFLATED) as archive:
@@ -39,6 +39,9 @@ def build(output):
    Keep Terminal open. Ctrl-C stops the disposable TEST session.
 5. Citizen: suggested TEST location → confirm → report.
    Crew: Accept & Navigate → actual SUMO movement → confirm detected arrival.
+6. At incident: anonymous TEST observations → review proposed requirements →
+   explicit crew confirmation → fictional facility options/advisory choice.
+   No reservation, hospital acceptance, second leg or priority is implemented.
 
 No Git, Codex CLI, API key or Cloud tunnel is needed to run this folder.
 Native macOS/browser opening has NOT been tested in Cloud. The extracted
