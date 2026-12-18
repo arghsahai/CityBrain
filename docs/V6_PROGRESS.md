@@ -1,3 +1,13 @@
+# V6 active checkpoint · 18 December 2026
+
+**Standing authorization, 18 December 2026.** [Owner instruction](V6_USER_AUTHORIZATION_20261218.md) supersedes all earlier intermediate approval holds below, including the 9 and 15 December scopes. Continue M3, M4 and M5 in sequence with independent verification. Personal testing remains pending. Neither Mac execution nor production readiness is established.
+
+**AUTH-018** · Starting clean b3fe962 (GitHub verified), published Cloud revision 2. No recent issue/PR updates or commit comments found. V5, automation configuration, main and original research remain separate. Both scheduled roles should use this checkpoint. All older stop instructions below are historical.
+
+**M3-ALLOC-001 / M3-LEG-001 / M3-UI-001** · Plan in progress. Extend the existing serialized transaction and simulator clock for provisional holds, freshness and version checks, explicit or simulated acceptance, failover and handover accounting. Verify concurrent last-unit contention, duplicate decisions and no release of occupied capacity. Start the second leg at the first verified endpoint, verify actual SUMO read-back and arrival, then crew confirmation, preparation and handover before reuse. Add scoped structured hospital summaries, resource reporting, real map and browser journey. Keep the M2 advisory path available. Next review M4 movement safety before enabling priority, then M5 integration and matched evaluation. No new milestone verification claimed here.
+
+## Historical checkpoints
+
 # Final bounded M2 checkpoint —15December2026 IST
 
 **M2 VERIFIED in bounded Cloud/Linux, including the exact clean source archive. Personal M1 testing/acceptance is still PENDING_USER. Stop before M3.** User's15December authorization exception is recorded verbatim in V6_USER_HANDOFF_20261215.md; it authorizes bounded M2 without claiming personal acceptance.

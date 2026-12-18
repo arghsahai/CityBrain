@@ -1,3 +1,7 @@
+**Standing authorization, 18 December 2026.** [Owner instruction](docs/V6_USER_AUTHORIZATION_20261218.md) supersedes all earlier intermediate approval holds below, including the 9 and 15 December scopes. Continue M3, M4 and M5 in sequence with independent verification. Personal testing remains pending. Neither Mac execution nor production readiness is established.
+
+Read the current V6_PROGRESS checkpoint first. Continue the next unfinished TEST work without waiting for personal evaluation. Review conflict and clearance contracts before any priority writes in owned disposable SUMO. Keep all safety, research, branch and verification rules below. The narrower milestone scopes and stop instructions are historical.
+
 # CityBrain V6 branch contract
 
 Applies to feature/citybrain-v6-intelligent-emergency-navigation only. Preserve V5 at0158b926d9db012cae64d5a9d1cf86d40c4f7cb9 and its instructions in docs/V5_AGENTS_REFERENCE.md. Work exclusively in published CityBrain-V5-Cloud, /workspace/CityBrain. Inspect changes/fetch safely; never reset/discard/force-push/merge/main/PR or automation changes. Contribution identity krishnaverma2025-byte; existing CLI fallback remains authorized, migration/persistence unverified.

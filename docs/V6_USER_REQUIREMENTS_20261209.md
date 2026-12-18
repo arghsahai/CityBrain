@@ -1,3 +1,5 @@
+**Standing authorization, 18 December 2026.** [Owner instruction](V6_USER_AUTHORIZATION_20261218.md) supersedes all earlier intermediate approval holds below, including the 9 and 15 December scopes. Continue M3, M4 and M5 in sequence with independent verification. Personal testing remains pending. Neither Mac execution nor production readiness is established.
+
 <!-- User-provided V6 specification, preserved verbatim below. First-slice authorization and later approval gate are in sections25/31. No later phases authorized by this archival copy. -->
 
 # CITYBRAIN V6 — INTELLIGENT EMERGENCY NAVIGATION AND AUTONOMOUS COORDINATION

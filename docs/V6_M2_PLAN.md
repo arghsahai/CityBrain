@@ -1,3 +1,5 @@
+**Standing authorization, 18 December 2026.** [Owner instruction](V6_USER_AUTHORIZATION_20261218.md) supersedes all earlier intermediate approval holds below, including the 9 and 15 December scopes. Continue M3, M4 and M5 in sequence with independent verification. Personal testing remains pending. Neither Mac execution nor production readiness is established.
+
 # Bounded M2 implementation plan — AUTHORIZED BY EXCEPTION
 
 Prepared10December2026 IST. On15December2026 IST the user explicitly authorized this bounded implementation after reproducing/resolving M1-RECOVERY-002 and M1-STATE-001, even while personal M1 testing remains pending. This is an authorization exception, not proof of personal acceptance; see V6_USER_HANDOFF_20261215.md. M3 reservations/acceptance/second leg and M4/M5 remain unauthorized. This document itself remains a plan, with actual implementation/evidence tracked in V6_PROGRESS.md.

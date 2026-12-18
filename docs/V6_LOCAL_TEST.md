@@ -1,3 +1,5 @@
+**Standing authorization, 18 December 2026.** [Owner instruction](V6_USER_AUTHORIZATION_20261218.md) supersedes all earlier intermediate approval holds below, including the 9 and 15 December scopes. Continue M3, M4 and M5 in sequence with independent verification. Personal testing remains pending. Neither Mac execution nor production readiness is established.
+
 # Run CityBrain V6 M1 and bounded M2 TEST
 
 This is a new V6 citizen/crew experience, separate from V5. It includes confirmed incident arrival, anonymous TEST observation processing, crew-confirmed requirements and fictional facility matching. M2 was authorized by an explicit exception15December2026 while personal M1 acceptance remains pending. Hospital reservations/acceptance, second-leg transport and priority remain outside this release. No login or credentials are needed **only in this explicit, disposable loopback TEST mode**. Do not expose this server publicly or change its Host/Origin guards.

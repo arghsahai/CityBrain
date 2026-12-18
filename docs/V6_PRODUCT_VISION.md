@@ -1,3 +1,5 @@
+**Standing authorization, 18 December 2026.** [Owner instruction](V6_USER_AUTHORIZATION_20261218.md) supersedes all earlier intermediate approval holds below, including the 9 and 15 December scopes. Continue M3, M4 and M5 in sequence with independent verification. Personal testing remains pending. Neither Mac execution nor production readiness is established.
+
 # V6 product vision —9December2026 IST
 
 User acceptance replaces V5 dashboard-oriented acceptance. Build four original, simple map applications: citizen report/track; crew accept/navigate/confirm/assess; hospital resources/incoming preparation; control monitoring/exceptions. Shared authoritative state and backend intelligence minimize simulated incident-to-appropriate-care time, considering legal traffic-aware travel, dispatch suitability, crew-confirmed injuries, fresh capability/resources, reservations/handover, junction queues/priority and background impact. No ordinary user configures coordinates, IDs, scoring, ranking, approvals, agent/signal parameters or raw data. Diagnostics are separate.
