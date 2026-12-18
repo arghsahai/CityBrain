@@ -29,7 +29,7 @@ def make_server(c,port=8786):
             try:
                 self.boundary();parsed=urlparse(self.path);path=parsed.path;query=parse_qs(parsed.query)
                 workspace=query.get('workspace',['citizen'])[0];ambulance=query.get('ambulance',[''])[0]
-                if path=='/api/v6/state':return self.reply(c.snapshot(workspace,ambulance))
+                if path=='/api/v6/state':return self.reply(c.snapshot(workspace,ambulance,query.get('facility',[''])[0]))
                 if path=='/api/v6/geography':return self.reply(c.graph.geography())
                 if path=='/api/v6/events':
                     if not streams.acquire(False):return self.reply({'error':'STREAM_LIMIT'},503)
@@ -39,7 +39,7 @@ def make_server(c,port=8786):
                             with c.changed:
                                 if c.state['version']==version:c.changed.wait(1)
                                 if self.server.closing.is_set():break
-                                state=c.snapshot(workspace,ambulance)
+                                state=c.snapshot(workspace,ambulance,query.get('facility',[''])[0])
                             version=state['version'];self.wfile.write(('id: '+str(version)+'\ndata: '+json.dumps(state,allow_nan=False)+'\n\n').encode());self.wfile.flush()
                     except (BrokenPipeError,ConnectionResetError,TimeoutError):pass
                     finally:streams.release()
@@ -63,7 +63,8 @@ def make_server(c,port=8786):
                 body=json.loads(self.rfile.read(size))
                 if not isinstance(body,dict):raise LiveError('JSON_OBJECT_REQUIRED')
                 if self.path=='/api/v6/report':
-                    mission=c.report(body);mission.pop('assessment',None);return self.reply(mission)
+                    mission=c.report(body);mission.pop('assessment',None);mission.pop('transport',None);mission.pop('attempted',None);return self.reply(mission)
+                if self.path=='/api/v6/hospital':return self.reply(c.hospital(body))
                 if self.path=='/api/v6/assessment':return self.reply(c.assess(body.get('mission'),body))
                 if self.path=='/api/v6/action':return self.reply(c.action(body.get('mission'),body))
                 self.reply({'error':'NOT_FOUND'},404)

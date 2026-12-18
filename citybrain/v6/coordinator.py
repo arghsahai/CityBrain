@@ -4,6 +4,7 @@ from copy import deepcopy
 import json,math,re,secrets,sqlite3,threading
 from citybrain.live.graph import LiveError
 from citybrain.chennai.network import PILOT
+from . import transport
 from .assessment import propose, confirmed_requirements, seed_facilities, rank_facilities, RESOURCES, LABELS
 
 class Coordinator:
@@ -35,14 +36,29 @@ class Coordinator:
         row=self.db.execute('INSERT INTO events(clock,type,payload) VALUES (?,?,?)',(self.state['time'],kind,json.dumps(payload)))
         self.state['version']=row.lastrowid
         self.db.execute('DELETE FROM events WHERE id<?',(max(0,row.lastrowid-2000),))
-    def snapshot(self,workspace=None,ambulance=None):
+    def snapshot(self,workspace=None,ambulance=None,facility=None):
         with self.lock:
             result=deepcopy(self.state);result.pop('commands');result['events']=[dict(id=i,time=t,type=k,**json.loads(p)) for i,t,k,p in self.db.execute('SELECT * FROM events ORDER BY id DESC LIMIT 20')][::-1]
             result.update(test=True,position_source='ACTUAL_SUMO for moving vehicles; synthetic staging otherwise',example=self.example)
             result['assessment_options']=dict(resources=RESOURCES,observations=LABELS)
             if workspace is not None:
-                for m in result['missions'].values():
-                    if workspace!='crew' or m['ambulance']!=ambulance:m.pop('assessment',None)
+                for m in list(result['missions'].values()):
+                    assigned = workspace=='crew' and m['ambulance']==ambulance
+                    t = m.get('transport')
+                    receiving = workspace=='hospital' and t and t['facility']==facility
+                    if receiving and m['state'] not in ('COMPLETED','FAILED'):
+                        m['summary'] = [p['observations'] for p in m['assessment']['patients']]
+                    if not assigned:
+                        m.pop('assessment',None)
+                    if not assigned and not receiving:
+                        m.pop('transport',None)
+                        m.pop('attempted',None)
+                    if workspace=='hospital' and not receiving:
+                        del result['missions'][m['id']]
+                if workspace=='hospital':
+                    visible={v['ambulance'] for v in result['missions'].values() if v['state']!='COMPLETED'}
+                    result['fleet']={k:v for k,v in result['fleet'].items() if k in visible}
+                    result['events']=[]
             return result
     def destinations(self,point):
         try:return [self.graph.snap(point)]
@@ -75,7 +91,7 @@ class Coordinator:
             if command in self.state['commands']:return deepcopy(self.state['missions'][self.state['commands'][command]])
             if self.state['simulation']!='RUNNING':raise LiveError('SIMULATION_NOT_READY')
             for m in self.state['missions'].values():
-                if self.state['time']-m['created']<300 and sum((a-b)**2 for a,b in zip(point,m['coordinates']))<1e-10:
+                if m['state']!='COMPLETED' and self.state['time']-m['created']<300 and sum((a-b)**2 for a,b in zip(point,m['coordinates']))<1e-10:
                     self.state['commands'][command]=m['id'];return deepcopy(m)
             if len(self.state['missions'])>=100:raise LiveError('TEST_SESSION_FULL')
             key=secrets.token_hex(12);m=dict(id=key,command=command,coordinates=point,created=self.state['time'],state='REPORTED',excluded=[],offer=None,ambulance=None,route=None,arrival=None)
@@ -88,6 +104,7 @@ class Coordinator:
             if self.state['simulation']!='RUNNING':raise LiveError('SIMULATION_NOT_READY')
             action=body.get('action')
             if action=='CONFIRM_ARRIVAL':
+                if m.get('leg')=='hospital':raise LiveError('HOSPITAL_CONFIRMATION_REQUIRED')
                 if m['state']!='ARRIVAL_DETECTED' or not m['arrival']:raise LiveError('ACTUAL_ARRIVAL_REQUIRED')
                 m['state']='AT_INCIDENT';self.emit('INCIDENT_ARRIVAL_CONFIRMED',mission=key);return deepcopy(m)
             offer=m.get('offer')
@@ -104,6 +121,7 @@ class Coordinator:
             return deepcopy(m)
     def expire(self):
         for m in self.state['missions'].values():
+            if m['state']=='REQUESTED':transport.expire(self,m)
             o=m.get('offer')
             if m['state']=='OFFERED' and self.state['time']>=o['expires']:
                 self.state['fleet'][o['ambulance']]['offer']=None;m['excluded'].append(o['ambulance']);self.emit('OFFER_EXPIRED',mission=m['id']);self.offer(m)
@@ -111,7 +129,7 @@ class Coordinator:
         with self.change():
             self.state.update(simulation='FAILED_SAFE',failure='Simulator stopped. No further movement/arrival is inferred. Restart a fresh TEST session.')
             for m in self.state['missions'].values():
-                if m['state'] not in {'AT_INCIDENT','UNAVAILABLE'}:m.update(state='FAILED',offer=None)
+                if m['state'] not in {'AT_INCIDENT','UNAVAILABLE','COMPLETED'}:m.update(state='FAILED',offer=None)
             self.emit('MISSION_FAILED',reason='SUMO_CONNECTION_OR_EXECUTION_FAILURE')
 
     def assess(self,key,body):
@@ -119,7 +137,7 @@ class Coordinator:
             m=self.state['missions'].get(key)
             if not m:raise LiveError('MISSION_NOT_FOUND')
             if self.state['simulation']!='RUNNING':raise LiveError('SIMULATION_NOT_READY')
-            if m['state']!='AT_INCIDENT' or not m.get('arrival') or not m['arrival'].get('route_verified'):
+            if m['state'] not in ('AT_INCIDENT','NO_CAPACITY') or not m.get('arrival') or not m['arrival'].get('route_verified'):
                 raise LiveError('CONFIRMED_INCIDENT_ARRIVAL_REQUIRED')
             if body.get('ambulance')!=m['ambulance']:raise LiveError('ASSIGNED_TEST_CREW_REQUIRED')
             previous=m.get('assessment') or dict(revision=0)
@@ -148,5 +166,19 @@ class Coordinator:
                     a['recommendations']=ranking
                 else:raise LiveError('INVALID_ASSESSMENT_ACTION')
             m['assessment']=a
+            m['state']='AT_INCIDENT'
+            if kind in ('CONFIRM','RANK') and body.get('transport') is True:
+                if m['arrival'].get('source')!='SUMO_ARRIVED_ID':
+                    raise LiveError('ACTUAL_ARRIVAL_REQUIRED')
+                m['attempted']=[]
+                m.pop('last_outcome',None)
+                transport.allocate(self,m)
             self.emit('TEST_ASSESSMENT_'+kind,mission=key,revision=a['revision'])
             return deepcopy(m)
+
+    def hospital(self, body):
+        with self.change():
+            if self.state['simulation']!='RUNNING':
+                raise LiveError('SIMULATION_NOT_READY')
+            transport.decide(self, body)
+            return dict(applied=True, version=self.state['version'], action=body['action'])

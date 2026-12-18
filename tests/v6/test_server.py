@@ -60,3 +60,21 @@ def test_assessment_http_arrival_scope_and_duplicate_report_privacy(service):
  public=json.loads(request(p,'/api/v6/state')[2]);assert 'assessment' not in public['missions'][m['id']]
  crew=json.loads(request(p,'/api/v6/state?workspace=crew&ambulance='+offer['ambulance'])[2]);assert crew['missions'][m['id']]['assessment']['patients'][0]['text']=='possible fracture'
  code,_,raw=request(p,'/api/v6/report','POST',json.dumps(body),headers);assert code==200 and 'assessment' not in json.loads(raw)
+
+
+def test_hospital_report_session_cas_and_no_inventory_injection(service):
+ c,p=service
+ headers={'Content-Type':'application/json','X-CityBrain-Test':'local-only','X-CityBrain-Session':c.state['session_id']}
+ f=c.state['facilities']['F-1']
+ body=dict(action='REPORT',facility='F-1',revision=0,accepting=False,automatic=False,
+           resources={k:dict(available=0,functional=True) for k in f['resources']})
+ def send(data,h=headers):
+  return request(p,'/api/v6/hospital','POST',json.dumps(data),h)[0]
+ assert send(body,{**headers,'X-CityBrain-Session':'wrong'})==409
+ assert send(body,{**headers,'Origin':'https://external.invalid'})==400
+ body['resources']['bed']['reserved']=1
+ assert send(body)==400
+ del body['resources']['bed']['reserved']
+ assert send(body)==200 and send(body)==400
+ assert c.state['facilities']['F-1']['revision']==1
+ assert c.state['facilities']['F-1']['resources']['bed']['reserved']==0

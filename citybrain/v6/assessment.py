@@ -93,7 +93,7 @@ def seed_facilities(graph, roads):
         ('F-2','TEST Trauma B',20,dict(bed=6,icu=2,functional_ventilator=1,oxygen=4,trauma=3,orthopaedics=2,imaging=2,respiratory_specialist=2,emergency_surgery=1,supplies=4)),
         ('F-3','TEST Critical C',28,dict(bed=8,icu=3,functional_ventilator=2,oxygen=5,trauma=3,orthopaedics=2,imaging=2,respiratory_specialist=2,emergency_surgery=2,supplies=5)),
     ]
-    return {key:dict(id=key,name=name,position=graph.snap(graph.point_at(roads[index],.6),roads[index]),source='FICTIONAL_TEST_PROFILE',reported_at=0.,expires_at=1800.,accepting=True,
+    return {key:dict(id=key,name=name,position=graph.snap(graph.point_at(roads[index],.6),roads[index]),source='FICTIONAL_TEST_PROFILE',reported_at=0.,expires_at=1800.,accepting=True,revision=0,automatic=False,
         resources={r:dict(available=capacity.get(r,0),reserved=0,occupied=0,functional=True) for r in RESOURCES}) for key,name,index,capacity in profiles}
 
 
@@ -113,6 +113,8 @@ def rank_facilities(graph, start, facilities, requirements, now, costs):
         except LiveError:route=None;reasons.append('No legal supported directed route')
         identity=dict(id=f['id'],name=f['name'],source=f['source'],reported_at=f.get('reported_at'),expires_at=f.get('expires_at'),resources=deepcopy(f['resources']),position=deepcopy(f['position']))
         if reasons:excluded.append(dict(**identity,reasons=reasons));continue
-        candidates.append(dict(**identity,eta_seconds=route['eta_seconds'],distance_m=sum(c['distance_m'] for c in route['components']),provenance=deepcopy(route['eta_provenance']),reason='Meets every crew-confirmed TEST resource count; ordered by estimated legal directed travel time.'))
-    candidates.sort(key=lambda x:(x['eta_seconds'],x['id']));excluded.sort(key=lambda x:x['id'])
+        # Fictional intake delay: one minute plus 30s per committed bed.
+        handover = 60 + 30 * sum(f['resources']['bed'][k] for k in ('reserved','occupied'))
+        candidates.append(dict(**identity,handover_seconds=handover,eta_seconds=route['eta_seconds'],distance_m=sum(c['distance_m'] for c in route['components']),provenance=deepcopy(route['eta_provenance']),reason='Meets every crew-confirmed TEST resource count; ordered by legal travel plus fictional intake delay.'))
+    candidates.sort(key=lambda x:(x['eta_seconds']+x['handover_seconds'],x['id']));excluded.sort(key=lambda x:x['id'])
     return dict(candidates=candidates,excluded=excluded,demand=dict(demand),ranked_at=now,advisory_only=True,field_validated=False)

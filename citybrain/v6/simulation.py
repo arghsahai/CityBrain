@@ -29,8 +29,9 @@ class Simulation:
                 conn=self.connection
                 for m in self.c.state['missions'].values():
                     if m['state']=='STARTING' and m['id'] not in self.active:
-                        a=self.c.state['fleet'][m['ambulance']];path=m['route']['route'];conn.route.add(m['id'],path)
-                        conn.vehicle.add(m['id'],m['id'],typeID='v6-ambulance',depart='now',departPos=str(a['position']['fraction']*self.c.graph.edges[path[0]]['length']),arrivalPos=str(m['end']['fraction']*self.c.graph.edges[path[-1]]['length']),arrivalSpeed='0')
+                        a=self.c.state['fleet'][m['ambulance']];path=m['route']['route'];route_id=m['id']+'-'+m.get('leg','incident')
+                        conn.route.add(route_id,path)
+                        conn.vehicle.add(m['id'],route_id,typeID='v6-ambulance',depart='now',departPos=str(a['position']['fraction']*self.c.graph.edges[path[0]]['length']),arrivalPos=str(m['end']['fraction']*self.c.graph.edges[path[-1]]['length']),arrivalSpeed='0')
                         self.active[m['id']]=dict(inserted=self.c.state['time'],observed=False)
                 conn.simulationStep();self.c.state['time']=conn.simulation.getTime()
                 if conn.simulation.getStartingTeleportIDList() or conn.simulation.getEndingTeleportIDList():raise RuntimeError('Teleport invalidates execution')
@@ -54,7 +55,8 @@ class Simulation:
                         self.c.emit('POSITION_UPDATED',mission=key,source='ACTUAL_SUMO')
                     elif key in arrived and tracking['observed']:
                         m.update(state='ARRIVAL_DETECTED',remaining_distance=0,remaining_eta=0,arrival=dict(source='SUMO_ARRIVED_ID',time=self.c.state['time'],route_verified=True))
-                        self.c.emit('INCIDENT_ARRIVAL_DETECTED',mission=key,source='SUMO_ARRIVED_ID');del self.active[key]
+                        a.update(position=m['end'].copy(),source='SUMO_ARRIVED_ENDPOINT',speed_mps=0)
+                        self.c.emit('HOSPITAL_ARRIVAL_DETECTED' if m.get('leg')=='hospital' else 'INCIDENT_ARRIVAL_DETECTED',mission=key,source='SUMO_ARRIVED_ID');del self.active[key]
                     elif tracking['observed'] or self.c.state['time']-tracking['inserted']>30:raise RuntimeError('Vehicle disappeared or insertion timed out')
                 self.c.expire();self.c.emit('SIMULATION_CLOCK',source='ACTUAL_SUMO')
         except Exception:
