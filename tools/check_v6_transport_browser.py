@@ -40,7 +40,7 @@ async def main(output):
             await hospital.locator('#inventory summary').click()
             await hospital.locator('[name=bed]').fill('5')
             await hospital.locator('#save-report').click()
-            await until(lambda:c.state['facilities']['F-2']['resources']['bed']['available']==5)
+            await until(lambda:c.snapshot()['facilities']['F-2']['resources']['bed']['available']==5)
             for btn in ('example','confirm','report'):
                 await citizen.locator('#'+btn).click()
             await crew.locator('#accept').click()
@@ -50,7 +50,7 @@ async def main(output):
             await crew.locator('#crew-review').check()
             await crew.locator('#request-hospital').click()
             await hospital.get_by_text('Incoming request',exact=True).wait_for()
-            key=next(iter(c.state['missions']))
+            key=next(iter(c.snapshot()['missions']))
             assert 'heavy bleeding' not in await hospital.locator('body').inner_text()
             assert 'Bleeding (present)' in await hospital.locator('body').inner_text()
             for width in [390,430,800,1440]:
@@ -71,10 +71,10 @@ async def main(output):
             await hospital.unroute('**/api/v6/hospital',damaged)
             await hospital.locator('#ack').click()
             await hospital.locator('[id^=PREPARE-]').click()
-            await until(lambda:c.state['missions'][key]['state']=='EN_ROUTE')
+            await until(lambda:c.snapshot()['missions'][key]['state']=='EN_ROUTE')
             poses=set()
             for _ in range(5):
-                poses.add(tuple(c.state['fleet']['TEST-1']['position']['coordinates']))
+                poses.add(tuple(c.snapshot()['fleet']['TEST-1']['position']['coordinates']))
                 await asyncio.sleep(.2)
             assert len(poses)>1
             await shot(crew,'hospital-leg',390,True)
@@ -84,9 +84,9 @@ async def main(output):
             await crew.get_by_text('Handover complete · Ready for dispatch').wait_for()
             await citizen.get_by_text('TEST journey complete').wait_for()
             await shot(hospital,'handover',430)
-            m=c.state['missions'][key]
-            assert m['state']=='COMPLETED' and c.state['fleet'][m['ambulance']]['available']
-            assert c.state['facilities']['F-2']['resources']['bed']['occupied']==1
+            m=c.snapshot()['missions'][key]
+            assert m['state']=='COMPLETED' and c.snapshot()['fleet'][m['ambulance']]['available']
+            assert c.snapshot()['facilities']['F-2']['resources']['bed']['occupied']==1
             assert not errors and not external,(errors,external)
             await browser.close()
             result=dict(status='PASS',arrival=m['arrival'],incident=m['incident_arrival'],

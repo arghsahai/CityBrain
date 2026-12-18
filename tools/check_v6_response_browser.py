@@ -20,8 +20,8 @@ async def main(output):
      await ctx.route('**/*',boundary)
      await page.goto(url+'/citizen');await page.get_by_role('button',name='Try the suggested TEST location').click();await page.get_by_role('button',name='Confirm this location').click()
      if action=='accept':
-      await page.get_by_role('button',name='Send TEST report').click();await until(lambda:len(c.state['missions'])==1)
-      m=next(iter(c.state['missions'].values()));assert m.get('offer'), (action,damage,m,c.snapshot()['simulation']);chosen=m['offer']['ambulance'];await page.goto(url+'/crew');await page.get_by_label('Select TEST ambulance').select_option(chosen)
+      await page.get_by_role('button',name='Send TEST report').click();await until(lambda:len(c.snapshot()['missions'])==1)
+      m=next(iter(c.snapshot()['missions'].values()));assert m.get('offer'), (action,damage,m,c.snapshot()['simulation']);chosen=m['offer']['ambulance'];await page.goto(url+'/crew');await page.get_by_label('Select TEST ambulance').select_option(chosen)
      path='report' if action=='report' else 'action';committed=[]
      async def corrupt(route):
       r=await route.fetch();assert r.status==200;committed.append(await r.json())
@@ -36,15 +36,15 @@ async def main(output):
      if protected:
       await ack.wait_for();assert await ack.is_enabled()
       if action=='accept':
-       await until(lambda:next(iter(c.state['missions'].values()))['state']=='ARRIVAL_DETECTED',90)
+       await until(lambda:next(iter(c.snapshot()['missions'].values()))['state']=='ARRIVAL_DETECTED',90)
        await page.get_by_role('button',name='Confirm incident arrival').wait_for()
        assert await page.get_by_role('button',name='Confirm incident arrival').is_disabled()
       assert await page.locator('#panel button').evaluate_all('(buttons)=>buttons.every(b=>b.disabled)')
       assert len(committed)==1
       await page.screenshot(path=str(output/(action+'-'+damage+'.png')))
       await ack.click();assert await ack.count()==0
-     assert len(c.state['missions'])==1
-     if action=='accept':assert len([a for a in c.state['fleet'].values() if not a['available']])==1
+     assert len(c.snapshot()['missions'])==1
+     if action=='accept':assert len([a for a in c.snapshot()['fleet'].values() if not a['available']])==1
      results.append(dict(action=action,damage=damage,committed=True,uncertain_ack_required=protected,missions=1))
      await ctx.close()
   await browser.close()
