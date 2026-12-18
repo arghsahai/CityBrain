@@ -1,0 +1,102 @@
+"""Shared four-workspace M3 journey using only disposable local SUMO."""
+import argparse
+import asyncio
+import json
+from pathlib import Path
+import shutil
+
+from playwright.async_api import async_playwright
+from tools.check_v6_browser import service, until
+
+
+async def main(output):
+    output.mkdir(parents=True,exist_ok=False)
+    errors, external = [], []
+    with service(speed=6,offer=600) as (c,sim,url):
+        async with async_playwright() as p:
+            browser=await p.chromium.launch(executable_path=shutil.which('chromium'),args=['--no-sandbox'])
+            async def page(role):
+                ctx=await browser.new_context(viewport=dict(width=390,height=844))
+                async def local(route):
+                    if route.request.url.startswith(url+'/'):
+                        await route.continue_()
+                    else:
+                        external.append(route.request.url)
+                        await route.abort()
+                await ctx.route('**/*',local)
+                tab=await ctx.new_page()
+                tab.on('pageerror',lambda e:errors.append(str(e)))
+                await tab.goto(url+'/'+role)
+                return tab
+
+            async def shot(tab,name,width=390,dark=False):
+                await tab.set_viewport_size(dict(width=width,height=844 if width<650 else 970))
+                await tab.emulate_media(color_scheme='dark' if dark else 'light')
+                await tab.wait_for_timeout(200)
+                assert await tab.evaluate("document.documentElement.scrollWidth<=innerWidth && document.querySelector('#panel').scrollWidth<=document.querySelector('#panel').clientWidth+1")
+                await tab.screenshot(path=str(output/(name+'.png')))
+
+            citizen,crew,hospital,monitor=await asyncio.gather(*(page(r) for r in ('citizen','crew','hospital','control')))
+            await hospital.locator('#inventory summary').click()
+            await hospital.locator('[name=bed]').fill('5')
+            await hospital.locator('#save-report').click()
+            await until(lambda:c.state['facilities']['F-2']['resources']['bed']['available']==5)
+            for btn in ('example','confirm','report'):
+                await citizen.locator('#'+btn).click()
+            await crew.locator('#accept').click()
+            await crew.locator('#arrive').click(timeout=90000)
+            await crew.locator('textarea').fill('heavy bleeding')
+            await crew.locator('#propose-assessment').click()
+            await crew.locator('#crew-review').check()
+            await crew.locator('#request-hospital').click()
+            await hospital.get_by_text('Incoming request',exact=True).wait_for()
+            key=next(iter(c.state['missions']))
+            assert 'heavy bleeding' not in await hospital.locator('body').inner_text()
+            assert 'Bleeding (present)' in await hospital.locator('body').inner_text()
+            for width in [390,430,800,1440]:
+                await shot(hospital,'incoming-'+str(width),width,width==800)
+            await hospital.context.set_offline(True)
+            await hospital.get_by_text('Disconnected · actions paused',exact=True).wait_for()
+            assert await hospital.locator('[id^=ACCEPT-]').is_disabled()
+            await hospital.context.set_offline(False)
+            await hospital.get_by_text('SUMO connected',exact=False).wait_for()
+            async def damaged(route):
+                response=await route.fetch()
+                assert response.ok
+                await route.fulfill(status=200,content_type='application/json',body='{')
+            await hospital.route('**/api/v6/hospital',damaged)
+            await hospital.locator('[id^=ACCEPT-]').click()
+            await hospital.locator('#ack').wait_for()
+            assert await hospital.locator('[id^=PREPARE-]').is_disabled()
+            await hospital.unroute('**/api/v6/hospital',damaged)
+            await hospital.locator('#ack').click()
+            await hospital.locator('[id^=PREPARE-]').click()
+            await until(lambda:c.state['missions'][key]['state']=='EN_ROUTE')
+            poses=set()
+            for _ in range(5):
+                poses.add(tuple(c.state['fleet']['TEST-1']['position']['coordinates']))
+                await asyncio.sleep(.2)
+            assert len(poses)>1
+            await shot(crew,'hospital-leg',390,True)
+            await shot(monitor,'monitor',1440)
+            await crew.locator('#hospital-arrive').click(timeout=90000)
+            await hospital.locator('[id^=HANDOVER-]').click()
+            await crew.get_by_text('Handover complete · Ready for dispatch').wait_for()
+            await citizen.get_by_text('TEST journey complete').wait_for()
+            await shot(hospital,'handover',430)
+            m=c.state['missions'][key]
+            assert m['state']=='COMPLETED' and c.state['fleet'][m['ambulance']]['available']
+            assert c.state['facilities']['F-2']['resources']['bed']['occupied']==1
+            assert not errors and not external,(errors,external)
+            await browser.close()
+            result=dict(status='PASS',arrival=m['arrival'],incident=m['incident_arrival'],
+                        measured_hospital_positions=len(poses),completed=m['completed'],
+                        disconnect_and_uncertain_accept=True,occupied_beds=1,errors=errors,external=external)
+            (output/'result.json').write_text(json.dumps(result,indent=2)+'\n')
+            print(result)
+
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--output',type=Path,required=True)
+    asyncio.run(main(parser.parse_args().output))

@@ -23,7 +23,7 @@ def main():
                 print(f'Actual owned SUMO clock ×{a.speed:g}; normal signals only; no physical control.',flush=True)
                 for role in ('citizen','crew','control','hospital'):print(f'{role}: http://127.0.0.1:{server.server_port}/{role}',flush=True)
                 print('Suggested accident location: '+str(c.example)+' · retained Chennai road-level TEST point',flush=True)
-                print('Choose Ambulance1/2 in Crew for offers. Ctrl-C removes disposable state. Later phases need user approval.',flush=True)
+                print('Choose Ambulance1/2 in Crew for offers. Ctrl-C removes disposable state. Open Hospital for incoming requests and handover.',flush=True)
                 server.serve_forever(poll_interval=.2)
             finally:
                 if server:server.closing.set();server.server_close()
