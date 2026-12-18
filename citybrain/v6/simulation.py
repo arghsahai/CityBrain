@@ -1,20 +1,47 @@
-"""Own exactly one disposable SUMO process; no signal writes, no external TraCI connection."""
-import secrets,threading
+"""Own exactly one disposable SUMO process; reviewed opt-in TEST corridor, no external TraCI connection."""
+import secrets,threading,json
+from . import demand
+from .corridor import Corridor
 from citybrain.live.guidance import heading,maneuver
 from pathlib import Path
-from citybrain.chennai.network import NET
+from citybrain.chennai.network import NET,PILOT
 
 class Simulation:
-    def __init__(self,coordinator,directory,speed=5):
+    def __init__(self,coordinator,directory,speed=5,traffic=None,priority=False,seed=42):
         if not .1<=speed<=20:raise ValueError('Simulation speed must be .1–20')
+        if traffic is not None and traffic not in demand.PERIOD or priority and not traffic:
+            raise ValueError('Choose a TEST traffic scenario for priority')
+        self.traffic=traffic
+        self.priority=priority
+        self.seed=seed
+        self.corridor=None
+        self.observed={}
         self.c=coordinator;self.directory=Path(directory);self.speed=speed;self.connection=None;self.thread=None;self.stopping=threading.Event();self.active={};self.terminal=False;self.log=None
     def start(self,background=True):
         import traci
-        routes=self.directory/'v6.rou.xml';routes.write_text('<routes><vType id="v6-ambulance" vClass="passenger" sigma="0" speedFactor="1" length="5"/></routes>')
+        routes=self.directory/'v6.rou.xml';routes.write_text('<routes><vType id="v6-ambulance" vClass="passenger" sigma="0" speedFactor="1" length="5"/>'+demand.flows(self.traffic)+'</routes>')
         label='v6-'+secrets.token_hex(8)
         self.log=open(self.directory/'sumo.log','w')
-        traci.start(['sumo','-n',str(NET),'-r',str(routes),'--step-length','.5','--no-step-log','true','--duration-log.disable','true','--time-to-teleport','-1','--no-warnings','true'],label=label,doSwitch=False,stdout=self.log)
+        traci.start(['sumo','--seed',str(self.seed),'-n',str(NET),'-r',str(routes),'--step-length','.5','--no-step-log','true','--duration-log.disable','true','--time-to-teleport','-1','--no-warnings','true'],label=label,doSwitch=False,stdout=self.log)
         self.connection=traci.getConnection(label)
+        if self.traffic:
+            try:
+                self.corridor=Corridor(self.connection,self.priority)
+            except Exception:
+                self.close()
+                raise
+            base=self.c.costs
+            self.c.costs=lambda:{**self.observed,**base()}
+            roads=next(iter(json.loads((PILOT/'network/metadata.json').read_text())['routes'].values()))
+            def snap(i,fraction):
+                return self.c.graph.snap(self.c.graph.point_at(roads[i],fraction),roads[i])
+            with self.c.change():
+                self.c.state['scenario']=self.traffic
+                self.c.example=self.c.graph.point_at(roads[31],.6)
+                for a in self.c.state['fleet'].values():
+                    a['position']=snap(27,a['position']['fraction'])
+                for f,i in zip(self.c.state['facilities'].values(),(33,38,40)):
+                    f['position']=snap(i,.6)
         with self.c.change():self.c.state.update(simulation='RUNNING',simulation_speed=self.speed);self.c.emit('SIMULATION_STARTED',source='OWNED_SUMO',speed=self.speed)
         if background:
             self.thread=threading.Thread(target=self.run,daemon=True);self.thread.start()
@@ -36,6 +63,8 @@ class Simulation:
                 conn.simulationStep();self.c.state['time']=conn.simulation.getTime()
                 if conn.simulation.getStartingTeleportIDList() or conn.simulation.getEndingTeleportIDList():raise RuntimeError('Teleport invalidates execution')
                 present=set(conn.vehicle.getIDList());arrived=set(conn.simulation.getArrivedIDList())
+                if self.traffic:
+                    self.observed,self.c.state['traffic']=demand.observe(conn,self.c.graph,self.c.state['time'])
                 for key,tracking in list(self.active.items()):
                     m=self.c.state['missions'][key];a=self.c.state['fleet'][m['ambulance']]
                     if key in present:
@@ -45,6 +74,9 @@ class Simulation:
                             tracking['observed']=True;m.update(state='EN_ROUTE',route_verified=True);self.c.emit('ROUTE_ASSIGNED',mission=key,verification='EXACT_SUMO_READBACK')
                         xy=conn.vehicle.getPosition(key);point=list(self.c.graph.net.convertXY2LonLat(*xy));road=conn.vehicle.getRoadID(key);index=conn.vehicle.getRouteIndex(key)
                         a.update(position=dict(coordinates=point,edge=road),source='ACTUAL_SUMO',speed_mps=conn.vehicle.getSpeed(key),measured_at=self.c.state['time'])
+                        if not self.corridor or not self.corridor.owner or self.corridor.owner['key']!=key:
+                            demand.reassess(self.c,conn,m,road,index)
+                            index=conn.vehicle.getRouteIndex(key)
                         distance=conn.vehicle.getDrivingDistance(key,m['route']['route'][-1],m['end']['fraction']*self.c.graph.edges[m['end']['edge']]['length'])
                         if distance<0:raise RuntimeError('Unreachable physical route endpoint')
                         total=sum(x['distance_m'] for x in m['route']['components']);m['remaining_distance']=distance;m['remaining_eta']=distance*m['route']['eta_seconds']/max(total,.01)
@@ -58,6 +90,8 @@ class Simulation:
                         a.update(position=m['end'].copy(),source='SUMO_ARRIVED_ENDPOINT',speed_mps=0)
                         self.c.emit('HOSPITAL_ARRIVAL_DETECTED' if m.get('leg')=='hospital' else 'INCIDENT_ARRIVAL_DETECTED',mission=key,source='SUMO_ARRIVED_ID');del self.active[key]
                     elif tracking['observed'] or self.c.state['time']-tracking['inserted']>30:raise RuntimeError('Vehicle disappeared or insertion timed out')
+                if self.corridor:
+                    self.c.state['corridor']=self.corridor.tick(self.c.state['time'],self.c.state['missions'])
                 self.c.expire();self.c.emit('SIMULATION_CLOCK',source='ACTUAL_SUMO')
         except Exception:
             self.terminal=True;self.c.fail()

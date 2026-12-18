@@ -103,3 +103,9 @@ The browser check additionally needs Playwright/Chromium (the Cloud has both). C
 - **TEST session restarted:** the server/database was replaced. Press **Open fresh TEST session** in each tab, then begin a new report/crew session. Previous missions are not restored or resubmitted.
 - **Simulation failed:** stop and restart a fresh TEST session, then reopen both URLs. No restoration of the old mission is claimed.
 - **App stops after closing Terminal:** expected for a local disposable demo. The double-click helper owns the app and shuts it down; it is not a background production service. Cloud lifetime/suspension after task idle remains platform-controlled, not guaranteed by a detached process.
+
+## Four-workspace corridor demonstration
+
+For the retained signal demonstration run `bash Start-CityBrain-V6.command --traffic normal --priority` in a fresh terminal from the extracted folder. The launcher prints all four URLs. Open Hospital and Monitor alongside Citizen and Crew. This opt-in scenario stages the fictional fleet, suggested incident and facilities farther along the same pilot to cross the reviewed junction. The standard launch keeps the earlier locations and ordinary signals. Choose normal, moderate, heavy or queue as the traffic argument. Generated demand lasts 1,800 simulation seconds.
+
+Follow the report and handover instructions above with one bleeding observation and the primary request action. Watch the blue ambulance, H destination and S junction. The Monitor timeline shows actual simulator decisions. A green outline means permissive yield, solid green means protected, amber means clearance and red means stop. Passage is recorded only on the expected exit lane. Depending on queue, timing and the normal signal phase, no grant may be necessary or feasible. No operator switches a signal. For exact timing use the automated journey in V6_SIGNAL_REVIEW.md.

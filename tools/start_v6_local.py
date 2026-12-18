@@ -70,7 +70,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port', type=int, default=8786)
     parser.add_argument('--no-open', action='store_true', help='Print URLs without opening a browser (also used for Linux verification)')
+    parser.add_argument('--traffic',choices=['normal','moderate','heavy','queue'])
+    parser.add_argument('--priority',action='store_true')
     args = parser.parse_args()
+    if args.priority and not args.traffic:
+        parser.error('--priority needs a --traffic scenario')
     if sys.version_info[:2] != (3, 12):
         parser.error('Use native Python 3.12; this setup was not verified with another Python version.')
     if not 1 <= args.port <= 65535:
@@ -83,14 +87,19 @@ def main():
         env['PATH'] = str(python.parent) + os.pathsep + env.get('PATH', '')
         env.pop('PYTHONPATH', None)
         print('Starting LOCAL SYNTHETIC TEST. No login, real dispatch, paid providers or physical control.', flush=True)
-        process = subprocess.Popen([str(python), '-m', 'citybrain.v6', '--local-test', '--port', str(args.port)], cwd=ROOT, env=env, start_new_session=True)
+        command = [str(python), '-m', 'citybrain.v6', '--local-test', '--port', str(args.port)]
+        if args.traffic:
+            command.extend(['--traffic', args.traffic])
+        if args.priority:
+            command.append('--priority')
+        process = subprocess.Popen(command, cwd=ROOT, env=env, start_new_session=True)
         wait_ready(process, args.port)
-        urls = [f'http://127.0.0.1:{args.port}/{role}' for role in ('citizen', 'crew')]
+        urls = [f'http://127.0.0.1:{args.port}/{role}' for role in ('citizen', 'crew', 'hospital', 'control')]
         print('\nREADY — open Citizen and Crew in separate tabs. Keep this terminal open. Ctrl-C stops this TEST session.', flush=True)
         for url in urls:
             print(url, flush=True)
         if not args.no_open:
-            for url in urls:
+            for url in urls[:2]:
                 if not webbrowser.open_new_tab(url):
                     print('Browser could not be opened automatically; paste the printed URL into current Chrome.', flush=True)
         return process.wait()

@@ -9,11 +9,11 @@ from citybrain.v6.simulation import Simulation
 from citybrain.v6.server import make_server
 
 @contextmanager
-def service(speed=5,offer=600):
+def service(speed=5,offer=600,*,manual=False,traffic=None,priority=False):
  with tempfile.TemporaryDirectory(prefix='v6-browser-') as d:
-  c=Coordinator(PilotGraph(),Path(d)/'test.sqlite',offer_seconds=offer);sim=Simulation(c,d,speed=speed);server=make_server(c,0);t=threading.Thread(target=server.serve_forever,daemon=True)
+  c=Coordinator(PilotGraph(),Path(d)/'test.sqlite',offer_seconds=offer);sim=Simulation(c,d,speed=speed,traffic=traffic,priority=priority);server=make_server(c,0);t=threading.Thread(target=server.serve_forever,daemon=True)
   try:
-   sim.start();t.start();yield c,sim,f'http://127.0.0.1:{server.server_port}'
+   sim.start(background=not manual);t.start();yield c,sim,f'http://127.0.0.1:{server.server_port}'
   finally:
    server.closing.set();server.shutdown();server.server_close();sim.close();t.join();c.db.close()
 

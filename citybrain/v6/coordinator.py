@@ -127,6 +127,8 @@ class Coordinator:
                 self.state['fleet'][o['ambulance']]['offer']=None;m['excluded'].append(o['ambulance']);self.emit('OFFER_EXPIRED',mission=m['id']);self.offer(m)
     def fail(self):
         with self.change():
+            if 'corridor' in self.state:
+                self.state['corridor'].update(mode='FAILED_SAFE',signals=None)
             self.state.update(simulation='FAILED_SAFE',failure='Simulator stopped. No further movement/arrival is inferred. Restart a fresh TEST session.')
             for m in self.state['missions'].values():
                 if m['state'] not in {'AT_INCIDENT','UNAVAILABLE','COMPLETED'}:m.update(state='FAILED',offer=None)

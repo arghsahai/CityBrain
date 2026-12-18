@@ -2,6 +2,14 @@
 
 **Standing authorization, 18 December 2026.** [Owner instruction](V6_USER_AUTHORIZATION_20261218.md) supersedes all earlier intermediate approval holds below, including the 9 and 15 December scopes. Continue M3, M4 and M5 in sequence with independent verification. Personal testing remains pending. Neither Mac execution nor production readiness is established.
 
+**M4-SAFETY-001 / M4-DEMAND-001 / M4-PRIORITY-001** · Bounded review and verification complete for the single mapped junction. 73 focused tests passed including prior priority-controller checks, competing vehicles, actual reroute, simulator disappearance, spillback injection and read-back loss. Four-tab owned SUMO journey from report to occupied handover at 142.5 s passed. Inspected and corrected clipped H marker and rechecked. See [contract and evidence](V6_SIGNAL_REVIEW.md). The other signal stays ordinary. Full suite running.
+
+**M5-EVAL-001** · Next implement matched distance, traffic, priority, hospital and integrated comparisons. Preserve original experiments separately. Verify output, publish limitations and test a clean bundle.
+
+## Previous work log
+
+**M4-DEMAND-001 / M4-PRIORITY-001** · Review in V6_SIGNAL_REVIEW.md. Opt-in demand, controller and rerouting adapter under test. First normal run with 20 s warmup saw actual request at 100, exclusive green 107, outgoing passage 110.5 and restoration 124. No priority was needed in four zero-warmup journeys. Next verify read-back loss, competing vehicles, spillback, cancellation and route application.
+
 **V6-QA-001** · Reproduced an offer read race in the response checker. The assertion failed on an absent offer while the subsequently printed mutable mission already showed OFFERED. Fixed by using locked snapshots in the browser harness. Eight damaged response cases, M2 and M3 journeys passed on rerun. Original five workflows and restart checks passed. M3 UI commit 2cce6fc.
 
 **M3-UI-001** · Verified four-workspace journey on top of b06dc92, including a damaged hospital acceptance response, acknowledgment and actual SUMO legs. [Acceptance and screenshots](V6_M3_ACCEPTANCE.md). Ten legacy scripts exited 0. Historical audit failed as expected with 2,172 expected, 24 present and 2,148 missing. Full suite initially could not collect because of a duplicate test basename. Renamed the V6 test and restarted. M3 full rerun 753 passed, one historical integrity failure in 304.76 s. Personal testing, native macOS and private preview remain open.
