@@ -7,13 +7,15 @@ from pathlib import Path
 from citybrain.chennai.network import NET,PILOT
 
 class Simulation:
-    def __init__(self,coordinator,directory,speed=5,traffic=None,priority=False,seed=42):
+    def __init__(self,coordinator,directory,speed=5,traffic=None,priority=False,seed=42,record_trips=False,dynamic=True):
         if not .1<=speed<=20:raise ValueError('Simulation speed must be .1–20')
         if traffic is not None and traffic not in demand.PERIOD or priority and not traffic:
             raise ValueError('Choose a TEST traffic scenario for priority')
         self.traffic=traffic
         self.priority=priority
         self.seed=seed
+        self.record_trips=record_trips
+        self.dynamic=dynamic
         self.corridor=None
         self.observed={}
         self.c=coordinator;self.directory=Path(directory);self.speed=speed;self.connection=None;self.thread=None;self.stopping=threading.Event();self.active={};self.terminal=False;self.log=None
@@ -22,7 +24,8 @@ class Simulation:
         routes=self.directory/'v6.rou.xml';routes.write_text('<routes><vType id="v6-ambulance" vClass="passenger" sigma="0" speedFactor="1" length="5"/>'+demand.flows(self.traffic)+'</routes>')
         label='v6-'+secrets.token_hex(8)
         self.log=open(self.directory/'sumo.log','w')
-        traci.start(['sumo','--seed',str(self.seed),'-n',str(NET),'-r',str(routes),'--step-length','.5','--no-step-log','true','--duration-log.disable','true','--time-to-teleport','-1','--no-warnings','true'],label=label,doSwitch=False,stdout=self.log)
+        metrics=['--tripinfo-output',str(self.directory/'trips.xml'),'--tripinfo-output.write-unfinished','true'] if self.record_trips else []
+        traci.start(['sumo',*metrics,'--seed',str(self.seed),'-n',str(NET),'-r',str(routes),'--step-length','.5','--no-step-log','true','--duration-log.disable','true','--time-to-teleport','-1','--no-warnings','true'],label=label,doSwitch=False,stdout=self.log)
         self.connection=traci.getConnection(label)
         if self.traffic:
             try:
@@ -74,7 +77,7 @@ class Simulation:
                             tracking['observed']=True;m.update(state='EN_ROUTE',route_verified=True);self.c.emit('ROUTE_ASSIGNED',mission=key,verification='EXACT_SUMO_READBACK')
                         xy=conn.vehicle.getPosition(key);point=list(self.c.graph.net.convertXY2LonLat(*xy));road=conn.vehicle.getRoadID(key);index=conn.vehicle.getRouteIndex(key)
                         a.update(position=dict(coordinates=point,edge=road),source='ACTUAL_SUMO',speed_mps=conn.vehicle.getSpeed(key),measured_at=self.c.state['time'])
-                        if not self.corridor or not self.corridor.owner or self.corridor.owner['key']!=key:
+                        if self.dynamic and (not self.corridor or not self.corridor.owner or self.corridor.owner['key']!=key):
                             demand.reassess(self.c,conn,m,road,index)
                             index=conn.vehicle.getRouteIndex(key)
                         distance=conn.vehicle.getDrivingDistance(key,m['route']['route'][-1],m['end']['fraction']*self.c.graph.edges[m['end']['edge']]['length'])

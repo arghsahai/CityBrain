@@ -2,6 +2,10 @@
 
 **Standing authorization, 18 December 2026.** [Owner instruction](V6_USER_AUTHORIZATION_20261218.md) supersedes all earlier intermediate approval holds below, including the 9 and 15 December scopes. Continue M3, M4 and M5 in sequence with independent verification. Personal testing remains pending. Neither Mac execution nor production readiness is established.
 
+**M5-EVAL-001 runner** · Two focused tests passed including matched real A and V6 trips. The 20-run matrix is in progress. Use PYTHONPATH=. python tools/evaluate_v6.py --output NEW_DIR. No comparison conclusions until all rows checked.
+
+**M5-EVAL-001 plan** · Runtime 5d8a74a. Compare A–D and V6 at fixed seed 42, matched staged incident and resources across four demand profiles, 20 s warmup and 240 s horizon. Measure simulator trip records including unfinished background vehicles. Count unsuitable first choices separately from actual protected bookings. No clinical or universal benefit claims.
+
 **M4-SAFETY-001 / M4-DEMAND-001 / M4-PRIORITY-001** · Bounded review and verification complete for the single mapped junction. 73 focused tests passed including prior priority-controller checks, competing vehicles, actual reroute, simulator disappearance, spillback injection and read-back loss. Four-tab owned SUMO journey from report to occupied handover at 142.5 s passed. Inspected and corrected clipped H marker and rechecked. See [contract and evidence](V6_SIGNAL_REVIEW.md). The other signal stays ordinary. Full suite running.
 
 **M5-EVAL-001** · Next implement matched distance, traffic, priority, hospital and integrated comparisons. Preserve original experiments separately. Verify output, publish limitations and test a clean bundle.
