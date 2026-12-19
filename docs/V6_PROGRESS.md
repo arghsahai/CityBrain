@@ -2,6 +2,10 @@
 
 **Standing authorization, 18 December 2026.** [Owner instruction](V6_USER_AUTHORIZATION_20261218.md) supersedes all earlier intermediate approval holds below, including the 9 and 15 December scopes. Continue M3, M4 and M5 in sequence with independent verification. Personal testing remains pending. Neither Mac execution nor production readiness is established.
 
+**M5-STREAM-001 fixed** · A forced 30 s SSE cutoff produced a [false disconnect in every workspace](v6-stream-20261219/before.json) during a healthy 36 s run. Keep the bounded streams open until shutdown, client close or socket failure. The [same check](v6-stream-20261219/after.json) now shows zero notices, [server replacement](v6-stream-20261219/restart.json) still requires reload and seven focused HTTP tests passed. Next rebuild the exact archive and repeat extracted Linux QA and full regression.
+
+**M5-STREAM-001** · Inspecting the extracted dd4dbcf journey revealed a disconnected notice during otherwise successful hospital navigation. Four-workspace continuous browser check in progress against the 30-second stream lifetime. Rehearsal and shutdown passed on Linux. Full runtime suite 769 passed with one unchanged historical failure.
+
 **M5-PACKAGE-001** · After a79c7cb, extend clean-archive verification through real hospital arrival and occupied handover. Verify manifest hashes and reject dirty release manifests. Source package acceptance remains pending until extracted execution finishes.
 
 **M5-EVAL-001** · 20 measured records, all five arms and four demand profiles verified. CSV and SVG were reproduced from the saved JSON. [Results and limitations](V6_EVALUATION.md). Eight interventions restored, six confirmed passage. Heavy and queued demand incurred substantial background penalties. Zero switches in this matrix. Independent closure rerouting verified separately. Recovery increment 17e4a30 verified. Next verify exact clean source archive after full browser and suite checks.

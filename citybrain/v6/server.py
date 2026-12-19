@@ -1,7 +1,7 @@
 """Explicit no-login LOCAL TEST boundary. Does not alter the V5 server."""
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
-import json,threading,time
+import json,threading
 from urllib.parse import urlparse,parse_qs
 from citybrain.live.graph import LiveError
 from citybrain.live.server import Limits
@@ -34,8 +34,9 @@ def make_server(c,port=8786):
                 if path=='/api/v6/events':
                     if not streams.acquire(False):return self.reply({'error':'STREAM_LIMIT'},503)
                     try:
-                        self.send_response(200);self.response_headers('text/event-stream');self.end_headers();version=-1;until=time.monotonic()+30
-                        while not self.server.closing.is_set() and time.monotonic()<until:
+                        self.send_response(200);self.response_headers('text/event-stream');self.end_headers();version=-1
+                        # Healthy clients stay subscribed. Periodic snapshots detect closed peers.
+                        while not self.server.closing.is_set():
                             with c.changed:
                                 if c.state['version']==version:c.changed.wait(1)
                                 if self.server.closing.is_set():break

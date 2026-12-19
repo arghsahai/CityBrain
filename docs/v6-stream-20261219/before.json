@@ -1,0 +1,10 @@
+{
+  "disconnected_notices": {
+    "citizen": 1,
+    "crew": 1,
+    "hospital": 1,
+    "control": 1
+  },
+  "elapsed_simulation": 36.0,
+  "seconds_observed": 36
+}
