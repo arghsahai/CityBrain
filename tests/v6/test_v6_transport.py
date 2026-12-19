@@ -190,3 +190,22 @@ def test_automatic_report_revision_and_failed_simulation(journey):
     with pytest.raises(LiveError):
         c.hospital(decision(c,key,'HANDOVER'))
     assert c.state['facilities']['F-2']['resources']['bed']['reserved']==1
+
+
+def test_fresh_report_resumes_waiting_transport_once(journey):
+    c,sim=journey
+    for f in c.state['facilities'].values():
+        c.hospital(update(f,accepting=False))
+    key=request(c,sim)
+    assert c.state['missions'][key]['state']=='NO_CAPACITY'
+    f=c.state['facilities']['F-2']
+    report_body=update(f,accepting=True)
+    c.hospital(report_body)
+    assert c.state['missions'][key]['state']=='REQUESTED'
+    assert c.state['facilities']['F-2']['resources']['bed']['reserved']==1
+    with pytest.raises(LiveError,match='REQUEST_CHANGED'):
+        c.hospital(report_body)
+    c.hospital(decision(c,key,'DECLINE'))
+    c.hospital(update(c.state['facilities']['F-2']))
+    assert c.state['missions'][key]['state']=='NO_CAPACITY'
+    assert c.state['facilities']['F-2']['resources']['bed']['reserved']==0

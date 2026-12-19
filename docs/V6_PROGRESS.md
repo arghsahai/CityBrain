@@ -1,6 +1,10 @@
-# V6 active checkpoint · 18 December 2026
+# V6 active checkpoint · 19 December 2026
 
 **Standing authorization, 18 December 2026.** [Owner instruction](V6_USER_AUTHORIZATION_20261218.md) supersedes all earlier intermediate approval holds below, including the 9 and 15 December scopes. Continue M3, M4 and M5 in sequence with independent verification. Personal testing remains pending. Neither Mac execution nor production readiness is established.
+
+**M5-RECOVERY-001** · Resumed at d020eca after Cloud restart, unpublished files preserved. Three new queue/recheck tests failed before implementation. All 12 coordinator and pending tests passed after the fix. 11 transport and pending tests passed including fresh report resumption and no replay after decline. A Chromium run with injected closures and restored costs showed a misleading idle heading. Corrected that and the missing pin. The [exception](v6-recovery-20261219/closed.png) and [automatic offer](v6-recovery-20261219/recovered.png) passed on rerun. M4 full result 763 passed, one known failure. M5 matrix complete, review and publication next.
+
+**M5-RECOVERY-001** · Next reproduce fleet exhaustion and fresh-inventory recovery. Queue only while untried resources are busy. Retry on release, preserve declines and revalidate all offers. Verify monitor exception actions without manual ranking.
 
 **M5-EVAL-001 runner** · Two focused tests passed including matched real A and V6 trips. The 20-run matrix is in progress. Use PYTHONPATH=. python tools/evaluate_v6.py --output NEW_DIR. No comparison conclusions until all rows checked.
 

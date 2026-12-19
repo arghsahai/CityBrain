@@ -76,11 +76,24 @@ class Coordinator:
                 if sum(x['distance_m'] for x in r['components'])<10:continue
                 choices.append((r['eta_seconds'],a['id'],r,end))
         if not choices:
+            if any(a['id'] not in m['excluded'] and (a['offer'] or not a['available'])
+                   for a in self.state['fleet'].values()):
+                m.update(state='QUEUED',offer=None,reason='Waiting for an available TEST ambulance.')
+                self.emit('DISPATCH_QUEUED',mission=m['id'])
+                return
+            m['retry_revision']=m.get('retry_revision',0)+1
             m.update(state='UNAVAILABLE',offer=None,reason='No available ambulance with a legal supported route.');self.emit('DISPATCH_UNAVAILABLE',mission=m['id']);return
         _,key,route,end=min(choices,key=lambda x:(x[0],x[1]))
         offer=dict(id=secrets.token_hex(12),ambulance=key,expires=self.state['time']+self.offer_seconds,route=route,end=end)
         m.update(state='OFFERED',offer=offer,reason='Selected by estimated travel time over legal directed TEST roads.')
         self.state['fleet'][key]['offer']=offer['id'];self.emit('AMBULANCE_OFFERED',mission=m['id'],ambulance=key,reason=m['reason'])
+    def resume_waiters(self):
+        # Dict insertion order is report order. Never clear a prior decline.
+        for m in self.state['missions'].values():
+            if m['state']=='QUEUED' and any(a['available'] and not a['offer'] and
+                    a['id'] not in m['excluded'] for a in self.state['fleet'].values()):
+                self.offer(m)
+
     def report(self,body):
         command=body.get('command');point=body.get('coordinates')
         if body.get('confirmed') is not True:raise LiveError('CONFIRM_TEST_LOCATION')
@@ -103,6 +116,12 @@ class Coordinator:
             if not m:raise LiveError('MISSION_NOT_FOUND')
             if self.state['simulation']!='RUNNING':raise LiveError('SIMULATION_NOT_READY')
             action=body.get('action')
+            if action=='RECHECK':
+                if (m['state']!='UNAVAILABLE' or type(body.get('revision')) is not int
+                        or m['retry_revision']!=body['revision']):
+                    raise LiveError('REQUEST_CHANGED')
+                self.offer(m)
+                return deepcopy(m)
             if action=='CONFIRM_ARRIVAL':
                 if m.get('leg')=='hospital':raise LiveError('HOSPITAL_CONFIRMATION_REQUIRED')
                 if m['state']!='ARRIVAL_DETECTED' or not m['arrival']:raise LiveError('ACTUAL_ARRIVAL_REQUIRED')
@@ -114,7 +133,7 @@ class Coordinator:
             if not a['available'] or a['offer']!=offer['id']:raise LiveError('RESOURCE_CHANGED')
             a['offer']=None
             if action=='DECLINE':
-                m['excluded'].append(a['id']);self.emit('AMBULANCE_DECLINED',mission=key,ambulance=a['id']);self.offer(m)
+                m['excluded'].append(a['id']);self.emit('AMBULANCE_DECLINED',mission=key,ambulance=a['id']);self.offer(m);self.resume_waiters()
             else:
                 a.update(available=False,mission=key);m.update(state='STARTING',ambulance=a['id'],route=offer['route'],end=offer['end'],offer=None,route_verified=False)
                 self.emit('AMBULANCE_ACCEPTED',mission=key,ambulance=a['id'])
@@ -124,7 +143,7 @@ class Coordinator:
             if m['state']=='REQUESTED':transport.expire(self,m)
             o=m.get('offer')
             if m['state']=='OFFERED' and self.state['time']>=o['expires']:
-                self.state['fleet'][o['ambulance']]['offer']=None;m['excluded'].append(o['ambulance']);self.emit('OFFER_EXPIRED',mission=m['id']);self.offer(m)
+                self.state['fleet'][o['ambulance']]['offer']=None;m['excluded'].append(o['ambulance']);self.emit('OFFER_EXPIRED',mission=m['id']);self.offer(m);self.resume_waiters()
     def fail(self):
         with self.change():
             if 'corridor' in self.state:
@@ -183,4 +202,11 @@ class Coordinator:
             if self.state['simulation']!='RUNNING':
                 raise LiveError('SIMULATION_NOT_READY')
             transport.decide(self, body)
+            if body['action']=='HANDOVER':
+                self.resume_waiters()
+            elif body['action']=='REPORT' and body['accepting']:
+                for m in self.state['missions'].values():
+                    if m['state']=='NO_CAPACITY' and body['facility'] not in m.get('attempted',[]):
+                        m['assessment']['revision']+=1
+                        transport.allocate(self,m)
             return dict(applied=True, version=self.state['version'], action=body['action'])

@@ -6,7 +6,7 @@ const phases={
  FAILED_SAFE:'Stopped · restoration unverified'
 };
 const stages={
- OFFERED:'Waiting for crew',STARTING:'Checking route',EN_ROUTE:'Navigating',
+ QUEUED:'Fleet busy · automatic retry',OFFERED:'Waiting for crew',STARTING:'Checking route',EN_ROUTE:'Navigating',
  ARRIVAL_DETECTED:'Confirm arrival in Crew',AT_INCIDENT:'At incident',REQUESTED:'Awaiting hospital',
  NO_CAPACITY:'No facility · update availability',AT_HOSPITAL:'Awaiting handover',
  COMPLETED:'Handover complete',UNAVAILABLE:'No supported dispatch',FAILED:'Simulator stopped'
@@ -18,12 +18,13 @@ export function guidance(m){
  (j?`<p class="pill">${j.blocked?'Exit blocked · wait':phases[j.phase]} · ${j.queue} queued</p>`:'');
 }
 
-export function monitor(state,selected,{esc,dist,mins}){
+export function monitor(state,selected,{esc,dist,mins,button}){
  const c=state.corridor,t=state.traffic;
  const missions=Object.values(state.missions).reverse();
  const open=missions.filter(m=>!['COMPLETED','UNAVAILABLE'].includes(m.state));
+ const issues=missions.filter(m=>['UNAVAILABLE','FAILED','NO_CAPACITY'].includes(m.state));
  const free=Object.values(state.fleet).filter(a=>a.available&&!a.offer).length;
- let html=`<p class="eyebrow">CityBrain · TEST operations</p><h1>${open.length?open.length+' active response'+(open.length>1?'s':''):'Standing by'}</h1>
+ let html=`<p class="eyebrow">CityBrain · TEST operations</p><h1>${issues.length?'Needs attention':open.length?open.length+' active response'+(open.length>1?'s':''):'Standing by'}</h1>
  <p class="muted">${free} of ${Object.keys(state.fleet).length} ambulances free · ${missions.filter(m=>m.state==='COMPLETED').length} completed</p>`;
  if(c){
   const lamps=c.signals?[...c.signals].map(light=>`<i class="lamp ${light}" title="${light==='G'?'Protected':light==='g'?'Yield':light==='y'?'Yellow':'Red'}"></i>`).join(''):'';
@@ -39,6 +40,11 @@ export function monitor(state,selected,{esc,dist,mins}){
   html+=`<button class="mission wide" data-mission="${m.id}" aria-pressed="${selected===m.id}">
   ${esc(amb?.name||'TEST incident')} · ${m.leg?'Hospital':'Incident'}<small>${stages[m.state]||'Reported'}${m.state==='EN_ROUTE'?' · '+dist(m.remaining_distance)+' · ~'+mins(m.remaining_eta):''}</small>
   ${guidance(m)}</button>`;
+  if(m.state==='UNAVAILABLE')html+=m.excluded.length===Object.keys(state.fleet).length?
+   '<p class="fine">All offers declined or expired. No automatic replay.</p>':
+   button('retry-'+m.id,'Recheck legal dispatch routes','secondary wide');
+  if(m.state==='NO_CAPACITY')html+='<p class="warning">No fresh match. Update free resources in Hospital. Previously declined facilities require a fresh request in Crew.</p>';
+  if(m.state==='FAILED')html+='<p class="warning">Simulation interrupted. Restart a disposable TEST session. Restoration is unverified.</p>';
  }
  return html+'<p class="fine">Select a response to focus its map. Crew and Hospital handle confirmations. No physical signal or real dispatch.</p>';
 }

@@ -42,3 +42,9 @@ The hospital stream is filtered to its selected facility with coded observations
 ## M4 bounded coordination
 
 [Signal review and read-back contract](V6_SIGNAL_REVIEW.md). The single simulator worker also samples demand and owns priority. The controller never accepts a remote address. Its adapter reuses the isolated SimulationIO implementation. The previous synthetic controller's timing contract cannot be transferred unchanged to this network. Route recalculation uses PilotGraph validation, current fractional start and immediate read-back. Normal and priority runs share the same clock. The Monitor exposes active responses, exceptions, restoration and actual movement indications. Crew shows only relevant approach and navigation information.
+
+## M5 coordination and exceptions
+
+The coordinator serializes report, dispatch, crew review, facility and handover changes. It retries busy-fleet incidents in report order when a resource becomes free, preserving prior exclusions. An unavailable route may be rechecked in Monitor after conditions change. A revision check prevents concurrent rechecks from offering twice. Fresh hospital intake reports can resume unallocated demand without replaying a decline. The browser never infers acceptance or movement. No autonomous medication, clinical decision or admission is modeled.
+
+Responsibilities are deterministic. Coordinator handles dispatch and lifecycle, PilotGraph and demand handle routing and recent traffic costs, assessment handles extraction and eligibility, transport accounts for holds and occupancy, corridor schedules and observes clearance, Simulation steps TraCI and verifies the joint state. Monitor presents exceptions and routes. These components use rules and graph search. No trained models are claimed.
