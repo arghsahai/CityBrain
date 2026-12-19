@@ -1,0 +1,60 @@
+{
+  "metrics": {
+    "arm": "D",
+    "scenario": "normal",
+    "seed": 42,
+    "conflict_steps": 0,
+    "unsuitable_first_choice": 0,
+    "booking_conflicts": 0,
+    "recovery_s": null,
+    "peak_queue": 6,
+    "dispatch_s": 0.0,
+    "response_s": 24.5,
+    "facility": "TEST Trauma B",
+    "hospital_s": 157.0,
+    "grants": 0,
+    "passages": 0,
+    "requested": 0,
+    "restored": 0,
+    "decision_mean_ms": 4.54,
+    "decision_max_ms": 11.12,
+    "reroutes": 0,
+    "travel_s": 156.0,
+    "stopped_s": 60.0,
+    "distance_m": 1403.03,
+    "background_loss_s": 535.72,
+    "background_departed": 28,
+    "background_unfinished": 10
+  },
+  "signal_events": [],
+  "ambulance_trips": [
+    {
+      "depart": "20.00",
+      "arrival": "44.00",
+      "routeLength": "334.69",
+      "duration": "24.00",
+      "waitingTime": "0.00",
+      "timeLoss": "7.64"
+    },
+    {
+      "depart": "44.50",
+      "arrival": "176.50",
+      "routeLength": "1068.34",
+      "duration": "132.00",
+      "waitingTime": "60.00",
+      "timeLoss": "78.46"
+    }
+  ],
+  "decision_ms": [
+    2.698,
+    2.2315,
+    11.1196,
+    3.0656,
+    5.2898,
+    5.105,
+    3.5638,
+    4.082,
+    3.7022
+  ],
+  "network_sha256": "56df2c21ece2915a6c7c98c498b5f387336f73e498d7d19c30f9f280a6212433"
+}

@@ -1,0 +1,101 @@
+{
+  "metrics": {
+    "arm": "V6",
+    "scenario": "moderate",
+    "seed": 42,
+    "conflict_steps": 0,
+    "unsuitable_first_choice": 0,
+    "booking_conflicts": 0,
+    "recovery_s": null,
+    "peak_queue": 17,
+    "dispatch_s": 0.0,
+    "response_s": 24.5,
+    "facility": "TEST Trauma B",
+    "hospital_s": 125.5,
+    "grants": 1,
+    "passages": 1,
+    "requested": 1,
+    "restored": 1,
+    "decision_mean_ms": 3.215,
+    "decision_max_ms": 7.558,
+    "reroutes": 0,
+    "travel_s": 124.5,
+    "stopped_s": 28.0,
+    "distance_m": 1403.03,
+    "background_loss_s": 1629.94,
+    "background_departed": 94,
+    "background_unfinished": 35
+  },
+  "signal_events": [
+    {
+      "time": 100.0,
+      "event": "REQUESTED",
+      "state": "rrrgGGgrrrgGGg"
+    },
+    {
+      "time": 100.0,
+      "event": "CLEARING",
+      "state": "rrryyyyrrryyyy"
+    },
+    {
+      "time": 105.0,
+      "event": "ALL_RED",
+      "state": "rrrrrrrrrrrrrr"
+    },
+    {
+      "time": 107.0,
+      "event": "PRIORITY",
+      "state": "Grrrrrrrrrrrrr"
+    },
+    {
+      "time": 113.5,
+      "event": "PASSED",
+      "state": "Grrrrrrrrrrrrr"
+    },
+    {
+      "time": 117.0,
+      "event": "RETURN_YELLOW",
+      "state": "yrrrrrrrrrrrrr"
+    },
+    {
+      "time": 122.0,
+      "event": "RETURN_RED",
+      "state": "rrrrrrrrrrrrrr"
+    },
+    {
+      "time": 124.0,
+      "event": "RESTORED",
+      "state": "rrrgGGgrrrgGGg"
+    }
+  ],
+  "ambulance_trips": [
+    {
+      "depart": "20.00",
+      "arrival": "44.00",
+      "routeLength": "334.69",
+      "duration": "24.00",
+      "waitingTime": "0.00",
+      "timeLoss": "7.64"
+    },
+    {
+      "depart": "44.50",
+      "arrival": "145.00",
+      "routeLength": "1068.34",
+      "duration": "100.50",
+      "waitingTime": "28.00",
+      "timeLoss": "46.82"
+    }
+  ],
+  "decision_ms": [
+    3.0311,
+    2.9392,
+    2.3584,
+    2.5299,
+    7.5577,
+    3.2121,
+    2.6452,
+    2.527,
+    2.1346
+  ],
+  "network_sha256": "56df2c21ece2915a6c7c98c498b5f387336f73e498d7d19c30f9f280a6212433"
+}

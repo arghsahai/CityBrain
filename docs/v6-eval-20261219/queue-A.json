@@ -1,0 +1,61 @@
+{
+  "metrics": {
+    "arm": "A",
+    "scenario": "queue",
+    "seed": 42,
+    "conflict_steps": 0,
+    "unsuitable_first_choice": 1,
+    "booking_conflicts": 0,
+    "recovery_s": 0.0,
+    "peak_queue": 83,
+    "dispatch_s": 0.0,
+    "response_s": 24.5,
+    "facility": "TEST Critical C",
+    "hospital_s": 197.5,
+    "grants": 0,
+    "passages": 0,
+    "requested": 0,
+    "restored": 0,
+    "decision_mean_ms": 19.056,
+    "decision_max_ms": 42.258,
+    "reroutes": 0,
+    "travel_s": 196.5,
+    "stopped_s": 62.0,
+    "distance_m": 1854.45,
+    "background_loss_s": 12129.57,
+    "background_departed": 354,
+    "background_unfinished": 181
+  },
+  "signal_events": [],
+  "ambulance_trips": [
+    {
+      "depart": "20.00",
+      "arrival": "44.00",
+      "routeLength": "334.69",
+      "duration": "24.00",
+      "waitingTime": "0.00",
+      "timeLoss": "7.64"
+    },
+    {
+      "depart": "44.50",
+      "arrival": "217.00",
+      "routeLength": "1519.76",
+      "duration": "172.50",
+      "waitingTime": "62.00",
+      "timeLoss": "93.42"
+    }
+  ],
+  "decision_ms": [
+    5.6973,
+    3.7292,
+    26.2036,
+    27.7191,
+    28.0948,
+    25.8391,
+    26.0236,
+    42.2583,
+    2.6412,
+    2.3535
+  ],
+  "network_sha256": "56df2c21ece2915a6c7c98c498b5f387336f73e498d7d19c30f9f280a6212433"
+}

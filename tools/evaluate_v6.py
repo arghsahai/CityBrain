@@ -158,7 +158,7 @@ def run(arm,scenario,seed):
 
 def publish(directory,rows):
     with (directory/'comparison.csv').open('x') as handle:
-        writer=csv.DictWriter(handle,fieldnames=list(rows[0]))
+        writer=csv.DictWriter(handle,fieldnames=list(rows[0]),lineterminator='\n')
         writer.writeheader()
         writer.writerows(rows)
     bars=['<svg xmlns="http://www.w3.org/2000/svg" width="960" height="810" viewBox="0 0 960 810" font-family="sans-serif" fill="#123247">',

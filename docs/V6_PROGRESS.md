@@ -2,6 +2,8 @@
 
 **Standing authorization, 18 December 2026.** [Owner instruction](V6_USER_AUTHORIZATION_20261218.md) supersedes all earlier intermediate approval holds below, including the 9 and 15 December scopes. Continue M3, M4 and M5 in sequence with independent verification. Personal testing remains pending. Neither Mac execution nor production readiness is established.
 
+**M5-EVAL-001** · 20 measured records, all five arms and four demand profiles verified. CSV and SVG were reproduced from the saved JSON. [Results and limitations](V6_EVALUATION.md). Eight interventions restored, six confirmed passage. Heavy and queued demand incurred substantial background penalties. Zero switches in this matrix. Independent closure rerouting verified separately. Recovery increment 17e4a30 verified. Next verify exact clean source archive after full browser and suite checks.
+
 **M5-RECOVERY-001** · Resumed at d020eca after Cloud restart, unpublished files preserved. Three new queue/recheck tests failed before implementation. All 12 coordinator and pending tests passed after the fix. 11 transport and pending tests passed including fresh report resumption and no replay after decline. A Chromium run with injected closures and restored costs showed a misleading idle heading. Corrected that and the missing pin. The [exception](v6-recovery-20261219/closed.png) and [automatic offer](v6-recovery-20261219/recovered.png) passed on rerun. M4 full result 763 passed, one known failure. M5 matrix complete, review and publication next.
 
 **M5-RECOVERY-001** · Next reproduce fleet exhaustion and fresh-inventory recovery. Queue only while untried resources are busy. Retry on release, preserve declines and revalidate all offers. Verify monitor exception actions without manual ranking.
