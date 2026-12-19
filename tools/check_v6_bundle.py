@@ -30,6 +30,8 @@ async def verify(bundle, output):
         archive.extractall(extraction)
     root = extraction / 'CityBrain-V6'
     manifest = json.loads((root / 'BUNDLE-MANIFEST.json').read_text())
+    if manifest['uncommitted_changes']:
+        raise ValueError('Release verification requires a clean source revision')
     for name, digest in manifest['files'].items():
         assert hashlib.sha256((root / name).read_bytes()).hexdigest() == digest
     with socket.socket() as sock:
@@ -106,6 +108,30 @@ async def verify(bundle, output):
                 assert m['state']=='AT_INCIDENT' and 'assessment' not in m
                 assert all(r['reserved']==0 for f in s['facilities'].values() for r in f['resources'].values())
                 await crew.screenshot(path=str(output/'extracted-m2-matching.png'))
+                # Re-review explicitly, then perform the real second leg from the same site.
+                hospital = await context.new_page()
+                monitor = await context.new_page()
+                await hospital.goto(base+'/hospital')
+                await monitor.goto(base+'/control')
+                await crew.locator('#edit-assessment').click()
+                await crew.locator('#propose-assessment').click()
+                await crew.locator('#crew-review').check()
+                await crew.locator('#request-hospital').click()
+                await hospital.locator('[id^=ACCEPT-]').click()
+                await hospital.locator('[id^=PREPARE-]').click()
+                await crew.get_by_text('Route read-back verified',exact=True).wait_for()
+                await crew.screenshot(path=str(output/'extracted-hospital-leg.png'))
+                await crew.locator('#hospital-arrive').click(timeout=180000)
+                await hospital.locator('[id^=HANDOVER-]').click()
+                await citizen.get_by_text('TEST journey complete').wait_for()
+                await hospital.get_by_text('Handover complete',exact=True).wait_for()
+                final=state(base)
+                finished=final['missions'][m['id']]
+                assert finished['state']=='COMPLETED' and finished['arrival']['source']=='SUMO_ARRIVED_ID'
+                assert finished['incident_arrival']['time']<finished['arrival']['time']
+                assert final['fleet'][m['ambulance']]['available']
+                assert final['facilities']['F-2']['resources']['bed']['occupied']==1
+                await hospital.screenshot(path=str(output/'extracted-handover.png'))
                 assert not errors
                 await browser.close()
         finally:
@@ -119,7 +145,7 @@ async def verify(bundle, output):
     else:
         raise AssertionError('Owned server still listening after launcher shutdown')
     assert 'V6 TEST stopped; owned simulation and disposable state removed.' in (output / 'launcher.log').read_text()
-    result = dict(status='PASS',source_commit=manifest['source_commit'],source_dirty=manifest['uncommitted_changes'],platform='Linux (not macOS)',fresh_extracted_install=True,folder_with_spaces=True,default_clock_speed=1,actual_sumo_route_motion_arrival=True,shared_citizen_crew=True,bounded_m2_review_matching_advisory_choice=True,no_reservation_or_second_leg=True,clean_shutdown=True,page_errors=errors)
+    result = dict(status='PASS',source_commit=manifest['source_commit'],source_dirty=manifest['uncommitted_changes'],platform='Linux (not macOS)',fresh_extracted_install=True,folder_with_spaces=True,default_clock_speed=1,actual_sumo_route_motion_arrival=True,shared_citizen_crew=True,bounded_m2_review_matching_advisory_choice=True,advisory_preserved_capacity=True,actual_second_leg_and_handover=True,clean_shutdown=True,page_errors=errors)
     (output / 'result.json').write_text(json.dumps(result,indent=2)+'\n')
     print(json.dumps(result,indent=2))
 

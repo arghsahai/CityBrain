@@ -1,12 +1,10 @@
-**Standing authorization, 18 December 2026.** [Owner instruction](V6_USER_AUTHORIZATION_20261218.md) supersedes all earlier intermediate approval holds below, including the 9 and 15 December scopes. Continue M3, M4 and M5 in sequence with independent verification. Personal testing remains pending. Neither Mac execution nor production readiness is established.
-
 # Run CityBrain V6 through hospital handover
 
-This is a new V6 citizen/crew experience, separate from V5. It includes confirmed incident arrival, anonymous TEST observation processing, crew-confirmed requirements and fictional facility matching. M2 was authorized by an explicit exception15December2026 while personal M1 acceptance remains pending. M3 adds fictional resource holds, hospital acceptance, actual second-leg movement and handover. No login or credentials are needed **only in this explicit, disposable loopback TEST mode**. Do not expose this server publicly or change its Host/Origin guards.
+Use four browser tabs to coordinate a fictional incident from a map pin through hospital handover. A fresh local database holds synthetic resources and observations. No login is needed in this disposable TEST mode. Keep it on loopback. Never enter personal or real patient information. For a real emergency in India call 112.
 
 ## Fastest personal test: extracted ZIP + double-click
 
-Download **CityBrain-V6-TEST.zip** from this session, extract it completely into a new folder, then double-click **Start-CityBrain-V6.command**. No Git, Codex CLI, access token, map key or Cloud tunnel is required to run the extracted folder. Do not run the script from inside the ZIP viewer.
+Download the **CityBrain V6 TEST ZIP** from this chat, extract it completely into a new folder, then double-click **Start-CityBrain-V6.command**. No Git, Codex CLI, access token, map key or Cloud tunnel is required to run the extracted folder. Do not run the script from inside the ZIP viewer.
 
 Prerequisite: **native Python3.12**, Apple Silicon and macOS14+. If Python3.12 is absent, install it once; with an existing Homebrew installation: `brew install python@3.12`. Verify native architecture with `python3.12 -c "import platform; print(platform.machine())"` (Apple Silicon should print `arm64`, not a Rosetta `x86_64` interpreter). The declared SUMO1.27.1 ARM64 wheel targets macOS14+.
 
@@ -51,16 +49,16 @@ bash Start-CityBrain-V6.command
 python -m citybrain.v6 --local-test
 ```
 
-Use current Chrome/Chromium for the documented browser workflow. Chromium was tested here; native Safari/Firefox and macOS execution remain untested. Default port 8786, real-time simulator speed ×1. Two fictional ambulances and a fresh SQLite TEST database are created automatically in a private temporary directory. SUMO starts automatically; no separate GUI, coordinate entry, credentials or route approval is needed. Keep this terminal open. Initialization can take a few seconds. If the port is occupied, use `--port 8787` and change the URLs accordingly. For an accelerated parked demonstration, `--speed 5` advances five simulation seconds per wall second; ETA and offer expiry are labelled in simulation time.
+Use current Chrome/Chromium for the documented browser workflow. Chromium was tested here; native Safari/Firefox and macOS execution remain untested. Default port 8786, real-time simulator speed ×1. Two fictional ambulances and a fresh SQLite TEST database are created automatically in a private temporary directory. SUMO starts automatically; no separate GUI, coordinate entry, credentials or route approval is needed. Keep this terminal open. Initialization can take a few seconds. If the port is occupied, use `--port 8787` and change the URLs accordingly. For an accelerated parked demonstration, the repository command `python -m citybrain.v6 --local-test --speed 5` advances five simulation seconds per wall second; ETA and offer expiry are labelled in simulation time.
 
-| Workspace | URL | First-slice status |
+| Workspace | URL | What to test |
 | --- | --- | --- |
 | Citizen | http://127.0.0.1:8786/citizen | Map pin, confirmation, actual report, response tracking |
-| Crew | http://127.0.0.1:8786/crew | Offer, actual SUMO navigation, arrival confirmation, anonymous TEST assessment and fictional facility advisory choice |
+| Crew | http://127.0.0.1:8786/crew | Offer, both SUMO legs, arrival confirmations, anonymous assessment and hospital request |
 | Monitor | http://127.0.0.1:8786/control | Response map, exceptions, dispatch recheck and simulated corridor status |
 | Hospital | http://127.0.0.1:8786/hospital | Fictional inventory, requests, preparation and handover |
 
-These URLs refer to the machine running the command. They are **not Cloud preview links**. This Cloud instance currently advertises SSH22 only, with no supported private HTTP portal verified. In the access session, shared Cloud browser startup failed twice with “the gaas-browser node_repl sandbox cannot be disabled”; no forwarding tool was offered. No working tunnel/private preview is claimed and no unsupported CLI tunnel instruction is provided. The Cloud service is left running on loopback for this testing session, but that does not make its Cloud-local URL reachable from your Mac. If your Codex right panel offers New tab (+) → Desktop and the viewer opens, you can try those URLs **inside that Cloud desktop’s Chrome**, not your Mac browser; viewer/user access is not yet verified. For an owner-only hosted preview, an owner would need to add the exact HTTP preview port8786 under Edit Environment → HTTP Previews → Apply to this chat; a supported connection and safe Host/Origin integration would still need verification. Neither public binding nor a guessed URL is a remedy. The server is not publicly exposed. Your Mac must remain running for a demonstration you launch on it; no work has been executed on your Mac by this session.
+These URLs open on the machine running the command. They are not hosted preview links. The selected Cloud runtime advertised only SSH on port 22. No private HTTP preview or tunnel has been verified. Keep the Mac running during a demonstration you launch there.
 
 ## Manual demonstration
 
@@ -108,4 +106,4 @@ The browser check additionally needs Playwright/Chromium (the Cloud has both). C
 
 For the retained signal demonstration run `bash Start-CityBrain-V6.command --traffic normal --priority` in a fresh terminal from the extracted folder. The launcher prints all four URLs. Open Hospital and Monitor alongside Citizen and Crew. This opt-in scenario stages the fictional fleet, suggested incident and facilities farther along the same pilot to cross the reviewed junction. The standard launch keeps the earlier locations and ordinary signals. Choose normal, moderate, heavy or queue as the traffic argument. Generated demand lasts 1,800 simulation seconds.
 
-Follow the report and handover instructions above with one bleeding observation and the primary request action. Watch the blue ambulance, H destination and S junction. The Monitor timeline shows actual simulator decisions. A green outline means permissive yield, solid green means protected, amber means clearance and red means stop. Passage is recorded only on the expected exit lane. Depending on queue, timing and the normal signal phase, no grant may be necessary or feasible. No operator switches a signal. For exact timing use the automated journey in V6_SIGNAL_REVIEW.md.
+Follow the report and handover instructions above with one bleeding observation and the primary request action. Watch the blue ambulance, H destination and S junction. The Monitor timeline shows actual simulator decisions. A green outline means permissive yield, solid green means protected, amber means clearance and red means stop. Passage is recorded only on the expected exit lane. Depending on queue, timing and the normal signal phase, no grant may be necessary or feasible. No operator switches a signal. For exact timing see the automated journey in the repository’s docs/V6_SIGNAL_REVIEW.md.
