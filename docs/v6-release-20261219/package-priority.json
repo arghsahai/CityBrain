@@ -1,0 +1,48 @@
+{
+  "status": "PASS",
+  "execution": "Extracted package Python API, normal traffic, priority and actual stepped SUMO",
+  "source": "16bad6592212d9255b12daa19499583353d20414",
+  "history": [
+    {
+      "time": 100.0,
+      "event": "REQUESTED",
+      "state": "rrrgGGgrrrgGGg"
+    },
+    {
+      "time": 100.0,
+      "event": "CLEARING",
+      "state": "rrryyyyrrryyyy"
+    },
+    {
+      "time": 105.0,
+      "event": "ALL_RED",
+      "state": "rrrrrrrrrrrrrr"
+    },
+    {
+      "time": 107.0,
+      "event": "PRIORITY",
+      "state": "Grrrrrrrrrrrrr"
+    },
+    {
+      "time": 110.5,
+      "event": "PASSED",
+      "state": "Grrrrrrrrrrrrr"
+    },
+    {
+      "time": 117.0,
+      "event": "RETURN_YELLOW",
+      "state": "yrrrrrrrrrrrrr"
+    },
+    {
+      "time": 122.0,
+      "event": "RETURN_RED",
+      "state": "rrrrrrrrrrrrrr"
+    },
+    {
+      "time": 124.0,
+      "event": "RESTORED",
+      "state": "rrrgGGgrrrgGGg"
+    }
+  ],
+  "clock": 142.5
+}

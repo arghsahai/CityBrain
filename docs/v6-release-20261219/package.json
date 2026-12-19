@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "source_commit": "16bad6592212d9255b12daa19499583353d20414",
+  "source_dirty": false,
+  "platform": "Linux (not macOS)",
+  "fresh_extracted_install": true,
+  "folder_with_spaces": true,
+  "default_clock_speed": 1,
+  "actual_sumo_route_motion_arrival": true,
+  "shared_citizen_crew": true,
+  "bounded_m2_review_matching_advisory_choice": true,
+  "advisory_preserved_capacity": true,
+  "actual_second_leg_and_handover": true,
+  "clean_shutdown": true,
+  "page_errors": []
+}

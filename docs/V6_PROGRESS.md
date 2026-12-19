@@ -2,6 +2,18 @@
 
 **Standing authorization, 18 December 2026.** [Owner instruction](V6_USER_AUTHORIZATION_20261218.md) supersedes all earlier intermediate approval holds below, including the 9 and 15 December scopes. Continue M3, M4 and M5 in sequence with independent verification. Personal testing remains pending. Neither Mac execution nor production readiness is established.
 
+## Current delivery · 19 December
+
+[Private TEST release, verification, screenshots and walkthrough](V6_DELIVERY.md). M1–M5 verified within the retained Cloud/Linux pilot. Work started at b3fe962 and resumed on 19 December at d020eca. The clean runtime is `16bad6592212d9255b12daa19499583353d20414`. The conflicting-approach test at 22e1c0e and this publication leave the package sources unchanged.
+
+* **M5-PACKAGE-001 verified.** CityBrain-V6-TEST-16bad65.zip, 459,851 bytes. [Manifest](v6-release-20261219/manifest.json) covers 112 Git-matched files. SHA-256 `0311ebddc2d2b24da75f0b20a4f225e93e674a3b8265bc0e10b0d0e707bb0ace`. Fresh extraction, dependency installation, ×1 SUMO journey through occupied handover, shutdown and a separate stepped priority probe passed.
+* **M5-STREAM-001 fixed** in 16bad65. Four healthy tabs stayed connected. Replacement still required reload. **M5-RECOVERY-001 verified** in 17e4a30 and the final exception rehearsal. All eight browser scripts and ten legacy scripts passed. Full pytest had 769 passes and one historical-integrity failure. Of 2,172 expected files, 24 were present and 2,148 missing, with no extra files or content discrepancies among those present.
+* **M4-CONFLICT-002 verified** in 22e1c0e. Two conflicting approaches, one grant, verified passage and restoration, both arrived. **M5-EVAL-001 published** in a79c7cb. [20 matched simulations](V6_EVALUATION.md) include two queued interventions without observed passage. All eight interventions restored the normal program. Only one mapped intersection is eligible for priority.
+
+**Next checkpoint.** Personal testing remains open independently of development. Rehearse the extracted package on native Apple Silicon and record any reproducible issue with the step and browser version. Private Cloud preview access and the earlier 480 cause remain unverified. Independent review should check the queue trade-off and distinguish restoration from passage. Further research should vary seeds and routes before drawing broader conclusions. No live services or field deployment are authorized.
+
+## Historical work log · earlier pending steps are superseded by the delivery above
+
 **M4-CONFLICT-002 verified** · Real SUMO reported both conflicting approaches. 224 samples, zero simultaneous green or collision samples, one grant, observed passage, read-back restoration and two confirmed simulator arrival events. See V6_SIGNAL_REVIEW.md. Final release QA remains in progress.
 
 **M4-CONFLICT-002** · The original two-ambulance regression exercised one route. Add a separate actual conflicting-movement check on links 0 and 4 with both vehicles observed, an exclusive grant, passage, verified restoration and two arrivals. No runtime or package change.
