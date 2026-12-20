@@ -2,6 +2,10 @@
 
 **Standing authorization, 18 December 2026.** [Owner instruction](V6_USER_AUTHORIZATION_20261218.md) supersedes all earlier intermediate approval holds below, including the 9 and 15 December scopes. Continue M3, M4 and M5 in sequence with independent verification. Personal testing remains pending. Neither Mac execution nor production readiness is established.
 
+## 20 December · M5-QUEUE-002 verified
+
+[Three paired queue comparisons and actual outgoing-lane measurements](V6_EVALUATION.md) use the e406fda runtime and read-only evaluation changes in this commit. All three V6 exits occurred after restoration. In each case five vehicles were ahead at the start of the grant. V6 reduced hospital time by 0.5–4 seconds but added 3,770–4,381 vehicle-seconds of background loss. Trace and baseline matched apart from decision latency. The new regression failed on missing trace data before implementation. All three evaluation tests then passed. No controller changes. Next publish extracted package results and preserve the remaining research question about queue discharge on other routes.
+
 ## 20 December · M4-CLOSURE-002 fixed · release QA pending
 
 At 55eefd6, a TEST closure between offer and acceptance committed STARTING and stopped the simulator one tick later. In a separate owned SUMO session, closing the third edge after the first measured pose left the old path in TraCI at 1 s and stopped the session at 10 s, after the legal diversion had been missed. Three regressions failed on the original code. Acceptance now rechecks current route costs before reservation. A lost route releases the offer and retries legal dispatch. [Crew sees that no assignment was made](v6-closure-20261220/offer-lost.png). The worker checks hard closures before moving and reads back any [verified diversion](v6-closure-20261220/diverted.png). Hospital navigation clears first-leg notices and timers.

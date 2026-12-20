@@ -29,3 +29,34 @@ The runner creates an independent owned SUMO and disposable database per arm, wi
 * Travel duration, stopped time and distance sum SUMO trip duration, waitingTime and routeLength across the two legs. Report-to-hospital time includes insertion steps. Background loss sums SUMO timeLoss for departed vehicles including unfinished trips. Scheduled vehicles unable to enter are excluded. The queued condition had 354 departures in A and 327 in V6. These totals do not capture the full cost of delayed insertion.
 * No simultaneous conflicting protected greens were sampled at the reviewed junction. All eight interventions restored the normal program, six observed passage. The control case counts protected-green conflicts only. Permissive turns, pedestrian safety and field conflicts require separate validation. The booking audit checks leftover holds and negative availability at completion. Single-incident runs did not exercise concurrent contention. See the separate M3 competition tests and M4 disappearance, cancellation and loss-of-read-back regressions.
 * One seed and one mapped corridor per condition cannot establish statistical superiority. A/B/D produced equal travel times, as did C/V6. All 20 had zero dynamic switches. The separate TEST closure regression demonstrates a real reroute on a different path. The matched results isolate a signal effect here and cannot attribute a benefit to every integrated component. No clinical outcome, scientific novelty, field safety or citywide generalization follows.
+
+## M5-QUEUE-002 · Queue and rejection follow-up, 20 December
+
+**All three queued ambulances reached the expected exit lane after ordinary signals had resumed.** The controller logs correctly counted zero confirmed passages during intervention. A read-only measurement now follows the same vehicle and route beyond restoration. It records the first observation on the exact expected outgoing lane, without inferring when the vehicle crossed the stop line. The observation stops on cancellation, route change or loss of tracking. No signal commands, controller timing or runtime files changed for this follow-up.
+
+[Six paired records](v6-queue-20261220/paired.csv) · [Raw JSON including junction samples](v6-queue-20261220/)
+
+| Seed | A → V6 hospital time (s) | Extra background loss (vehicle-s) | A → V6 departures | V6 distance to stop line at end of green (m) | First V6 exit observation (s) |
+|---|---:|---:|---:|---:|---:|
+| [42](v6-queue-20261220/queue-42-V6.json) | 197.5 → 193.5 | 3,770.31 | 354 → 327 | 16.00 | 156.5 |
+| [43](v6-queue-20261220/queue-43-V6.json) | 196 → 194 | 3,838.35 | 355 → 326 | 12.95 | 154 |
+| [44](v6-queue-20261220/queue-44-V6.json) | 191.5 → 191 | 4,381.10 | 355 → 326 | 17.77 | 156.5 |
+
+Hospital time is relative to report. Junction times use the common simulator clock. At 107 s five vehicles were ahead on the incoming lane in each V6 run. At 117 s the prescribed ten-second grant ended. At 124 s the normal program was verified. The ambulance was still upstream in all three cases. Each run had zero sampled protected-green conflicts, booking conflicts and reroutes. The six results matched the corresponding runs without the trace on network hash, signal history, ambulance trips and every metric except wall-clock decision latency. Seed 42 is a reproduction of an earlier pair. Seeds 43 and 44 are additional conditions.
+
+The observed gains of 0.5–4 s accompanied substantial background delay despite fewer departures. The totals exclude traffic that never entered. This sample covers one approach, one scripted rejection and one receiving facility. It cannot establish a general priority benefit. Before considering a timing change, evaluate whether an approach queue can discharge within the existing grant across different routes. Keep clearance and restoration constraints intact.
+
+From the repository root, run the existing evaluation with a new output directory for each seed or reproduce just the paired subset with the following command. The CSV above contains the metrics fields in the same iteration order.
+
+```bash
+PYTHONPATH=. python - <<'PY'
+from tools.evaluate_v6 import run, NET, sha256, json, Path
+directory = Path('v6-queue-check')
+directory.mkdir(exist_ok=False)
+for seed in (42, 43, 44):
+    for arm in ('A', 'V6'):
+        record = run(arm, 'queue', seed)
+        record['network_sha256'] = sha256(NET.read_bytes()).hexdigest()
+        (directory / f'queue-{seed}-{arm}.json').write_text(json.dumps(record, indent=2) + '\n')
+PY
+```

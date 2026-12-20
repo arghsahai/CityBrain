@@ -44,6 +44,49 @@ def metrics(path):
                 background_departed=len(background),background_unfinished=sum(float(x.get('arrival'))<0 for x in background))
 
 
+class JunctionTrace:
+    """Read-only diagnostics for the matched single-ambulance fixture."""
+
+    def __init__(self):
+        self.pending = None
+        self.samples = []
+
+    def observe(self, sim):
+        corridor = sim.corridor
+        now = sim.c.state['time']
+        if corridor.mode == 'CLEARING' and corridor.since == now:
+            self.pending = corridor.owner
+        if not self.pending:
+            return
+        key = self.pending['key']
+        index = self.pending['index']
+        conn = sim.connection
+        vehicles = conn.vehicle
+        if (key not in sim.active or corridor.cancelled or
+                tuple(vehicles.getRoute(key)) != self.pending['route']):
+            self.pending = None
+            return
+        incoming, outgoing, _ = corridor.links[index]
+        lane = vehicles.getLaneID(key)
+        on_exit = lane == outgoing
+        if not on_exit and self.samples and self.samples[-1]['mode'] == corridor.mode:
+            return
+        # Sample on transitions and the first actual outgoing-lane observation.
+        # The distance is to the stop line, not to the destination.
+        distance = next((d for tls, i, d, _ in vehicles.getNextTLS(key)
+                         if tls == TLS and i == index), None)
+        ahead = None
+        if distance is not None and not on_exit:
+            position = vehicles.getLanePosition(key) if lane == incoming else -1
+            ahead = sum(vehicles.getLanePosition(other) > position
+                        for other in conn.lane.getLastStepVehicleIDs(incoming) if other != key)
+        self.samples.append(dict(time=now, mode=corridor.mode, link=index,
+                                 distance_m=None if distance is None else round(distance, 2),
+                                 vehicles_ahead=ahead, on_expected_exit=on_exit))
+        if on_exit:
+            self.pending = None
+
+
 def run(arm,scenario,seed):
     if arm not in ARMS or scenario not in PERIOD:
         raise ValueError('Unknown comparison')
@@ -56,6 +99,7 @@ def run(arm,scenario,seed):
                      dynamic=arm=='V6',record_trips=True)
         row=dict(arm=arm,scenario=scenario,seed=seed,conflict_steps=0,unsuitable_first_choice=0,
                  booking_conflicts=0,recovery_s=None,peak_queue=0)
+        trace = JunctionTrace()
         latency=[]
         def act(fn,*args):
             start=perf_counter()
@@ -67,6 +111,7 @@ def run(arm,scenario,seed):
             s.tick()
             if s.terminal:
                 raise RuntimeError(f"Execution stopped at {c.state['time']}")
+            trace.observe(s)
             colors=c.state['corridor']['signals']
             if any(colors[i]==colors[j]=='G' and flag=='1'
                    for i,mask in enumerate(foes) for j,flag in enumerate(mask)):
@@ -152,7 +197,7 @@ def run(arm,scenario,seed):
         row.update(metrics(trips))
         raw=[{k:x.get(k) for k in ('depart','arrival','routeLength','duration','waitingTime','timeLoss')}
              for x in ET.parse(trips).findall('tripinfo') if not x.get('id').startswith('bg')]
-        return dict(metrics=row,signal_events=history,ambulance_trips=raw,
+        return dict(metrics=row,signal_events=history,ambulance_trips=raw,junction_samples=trace.samples,
                     decision_ms=[round(x,4) for x in latency])
 
 
