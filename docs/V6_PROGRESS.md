@@ -2,15 +2,21 @@
 
 **Standing authorization, 18 December 2026.** [Owner instruction](V6_USER_AUTHORIZATION_20261218.md) supersedes all earlier intermediate approval holds below, including the 9 and 15 December scopes. Continue M3, M4 and M5 in sequence with independent verification. Personal testing remains pending. Neither Mac execution nor production readiness is established.
 
-## 20 December · M5-QUEUE-002 verified
+## Current delivery · 20 December
 
-[Three paired queue comparisons and actual outgoing-lane measurements](V6_EVALUATION.md) use the e406fda runtime and read-only evaluation changes in this commit. All three V6 exits occurred after restoration. In each case five vehicles were ahead at the start of the grant. V6 reduced hospital time by 0.5–4 seconds but added 3,770–4,381 vehicle-seconds of background loss. Trace and baseline matched apart from decision latency. The new regression failed on missing trace data before implementation. All three evaluation tests then passed. No controller changes. Next publish extracted package results and preserve the remaining research question about queue discharge on other routes.
+[Updated TEST release](V6_DELIVERY.md) from clean runtime e406fda14ff4a9528dc0ccf07b575a477aed22e4. Started at 55eefd6. The 112 packaged files match Git, CRC passed, and the [fresh Linux installation](v6-closure-20261220/package.json) completed both journeys, handover and shutdown. ZIP SHA-256 `e96c4da6eeb8b38e869cf5f4a389fcb2139b9d86ecb2c9b066c24aab87950a9c`. The later evaluation and documentation commits do not change the application.
 
-## 20 December · M4-CLOSURE-002 fixed · release QA pending
+**Next checkpoint.** The reproduced closure defects are resolved and the bounded showcase has been rehearsed. Personal evaluation remains open independently. Rehearse the extracted ZIP on Apple Silicon and report any issue by workspace, action and browser version. This Cloud session verified Linux only. No private HTTP portal was advertised and the earlier 480 remains unexplained. For further research, compare queue discharge against the fixed ten-second grant on other reviewed approaches before proposing a policy change. Do not infer signal success from restoration or change the timing contract based on these three cases.
+
+## 20 December · M5-QUEUE-002 verified in 22e3f72
+
+[Three paired queue comparisons and actual outgoing-lane measurements](V6_EVALUATION.md) use the e406fda runtime and read-only evaluation changes in 22e3f72. All three V6 exits occurred after restoration. In each case five vehicles were ahead at the start of the grant. V6 reduced hospital time by 0.5–4 seconds but added 3,770–4,381 vehicle-seconds of background loss. Trace and baseline matched apart from decision latency. The new regression failed on missing trace data before implementation. All three evaluation tests then passed. No controller changes.
+
+## 20 December · M4-CLOSURE-002 fixed in e406fda
 
 At 55eefd6, a TEST closure between offer and acceptance committed STARTING and stopped the simulator one tick later. In a separate owned SUMO session, closing the third edge after the first measured pose left the old path in TraCI at 1 s and stopped the session at 10 s, after the legal diversion had been missed. Three regressions failed on the original code. Acceptance now rechecks current route costs before reservation. A lost route releases the offer and retries legal dispatch. [Crew sees that no assignment was made](v6-closure-20261220/offer-lost.png). The worker checks hard closures before moving and reads back any [verified diversion](v6-closure-20261220/diverted.png). Hospital navigation clears first-leg notices and timers.
 
-Verified 84 focused V6 and controller tests plus one separately collected hospital-leg regression, 10 legacy scripts, Chromium exception recovery, transport, priority and conflicting-approach checks. Integrity still fails with 2,148 missing, zero extra or changed. Full suite and remaining browser checks in progress. The first original-browser command hit an existing output folder before startup. Retry in a fresh directory. Next build and verify the clean committed ZIP and publish final results. Prior release below remains the last verified package.
+Verified 84 focused V6 and controller tests plus one separately collected hospital-leg regression, 10 legacy scripts, Chromium exception recovery, transport, priority and conflicting-approach checks. Integrity still fails with 2,148 missing, zero extra or changed. Full runtime suite 775 passed and one known integrity failure in 288.79 s. All eight browser scripts passed. The first original-browser command hit an existing output folder before startup and passed in a new directory. No historical inputs changed.
 
 ## Prior delivery · 19 December
 
@@ -20,7 +26,7 @@ Verified 84 focused V6 and controller tests plus one separately collected hospit
 * **M5-STREAM-001 fixed** in 16bad65. Four healthy tabs stayed connected. Replacement still required reload. **M5-RECOVERY-001 verified** in 17e4a30 and the final exception rehearsal. All eight browser scripts and ten legacy scripts passed. Full pytest had 769 passes and one historical-integrity failure. Of 2,172 expected files, 24 were present and 2,148 missing, with no extra files or content discrepancies among those present.
 * **M4-CONFLICT-002 verified** in 22e1c0e. Two conflicting approaches, one grant, verified passage and restoration, both arrived. **M5-EVAL-001 published** in a79c7cb. [20 matched simulations](V6_EVALUATION.md) include two queued interventions without observed passage. All eight interventions restored the normal program. Only one mapped intersection is eligible for priority.
 
-**Next checkpoint.** Personal testing remains open independently of development. Rehearse the extracted package on native Apple Silicon and record any reproducible issue with the step and browser version. Private Cloud preview access and the earlier 480 cause remain unverified. Independent review should check the queue trade-off and distinguish restoration from passage. Further research should vary seeds and routes before drawing broader conclusions. No live services or field deployment are authorized.
+**Earlier checkpoint.** Personal testing remains open independently of development. Rehearse the extracted package on native Apple Silicon and record any reproducible issue with the step and browser version. Private Cloud preview access and the earlier 480 cause remain unverified. Independent review should check the queue trade-off and distinguish restoration from passage. Further research should vary seeds and routes before drawing broader conclusions. No live services or field deployment are authorized.
 
 ## Historical work log · earlier pending steps are superseded by the delivery above
 

@@ -1,0 +1,71 @@
+{
+  "status": "PASS",
+  "simulator": "owned SUMO",
+  "links": [
+    [
+      "cluster_1945600982_308878067",
+      4
+    ],
+    [
+      "cluster_1945600982_308878067",
+      0
+    ]
+  ],
+  "samples": 224,
+  "conflicting_green_samples": 0,
+  "collision_samples": 0,
+  "history": [
+    {
+      "time": 21.0,
+      "event": "REQUESTED",
+      "state": "rrrgGGgrrrgGGg"
+    },
+    {
+      "time": 21.0,
+      "event": "CLEARING",
+      "state": "rrryyyyrrryyyy"
+    },
+    {
+      "time": 26.0,
+      "event": "ALL_RED",
+      "state": "rrrrrrrrrrrrrr"
+    },
+    {
+      "time": 28.0,
+      "event": "PRIORITY",
+      "state": "Grrrrrrrrrrrrr"
+    },
+    {
+      "time": 34.5,
+      "event": "PASSED",
+      "state": "Grrrrrrrrrrrrr"
+    },
+    {
+      "time": 38.0,
+      "event": "RETURN_YELLOW",
+      "state": "yrrrrrrrrrrrrr"
+    },
+    {
+      "time": 43.0,
+      "event": "RETURN_RED",
+      "state": "rrrrrrrrrrrrrr"
+    },
+    {
+      "time": 45.0,
+      "event": "RESTORED",
+      "state": "rrrGrrgrrrGrrg"
+    }
+  ],
+  "arrivals": [
+    {
+      "source": "SUMO_ARRIVED_ID",
+      "time": 132.0,
+      "route_verified": true
+    },
+    {
+      "source": "SUMO_ARRIVED_ID",
+      "time": 76.0,
+      "route_verified": true
+    }
+  ]
+}
