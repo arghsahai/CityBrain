@@ -38,6 +38,46 @@ def observe(conn, graph, now):
                       background=sum(x.startswith('bg') for x in conn.vehicle.getIDList()))
 
 
+def check_closures(c, conn, m, tracking, corridor, costs):
+    """Handle hard exclusions before stepping. Never use a stale route index."""
+    key = m['id']
+    route = m['route']['route']
+    if not any(costs.get(e, {}).get('blocked') for e in route):
+        return
+    vehicle = conn.vehicle
+    if not tracking['observed']:
+        # Already inserted but not yet observable. No verified pose to replan from.
+        raise RuntimeError('Route closed during insertion')
+    index = vehicle.getRouteIndex(key)
+    if list(vehicle.getRoute(key)) != route or not 0 <= index < len(route):
+        raise RuntimeError('Cannot verify the current route')
+    if not any(costs.get(e, {}).get('blocked') for e in route[index:]):
+        return
+    road = vehicle.getRoadID(key)
+    if (road != route[index] or road not in c.graph.edges or
+            (corridor and corridor.owner and corridor.owner['key'] == key)):
+        raise RuntimeError('Cannot divert during a junction movement')
+    fraction = vehicle.getLanePosition(key) / c.graph.edges[road]['length']
+    if not 0 <= fraction < .95:
+        raise RuntimeError('Cannot divert at the end of an approach')
+    candidate = c.graph.route(dict(edge=road, fraction=fraction), m['end'], costs)
+    apply_diversion(c, conn, m, candidate)
+
+
+def apply_diversion(c, conn, m, candidate):
+    v = conn.vehicle
+    v.setRoute(m['id'], candidate['route'])
+    if list(v.getRoute(m['id'])) != candidate['route']:
+        raise RuntimeError('Reroute read-back failed')
+    m['route'] = candidate
+    record_diversion(c, m)
+
+
+def record_diversion(c, m):
+    m.update(changed_at=c.state['time'], route_notice='Route updated · verified in SUMO')
+    c.emit('ROUTE_CHANGED', mission=m['id'], source='EXACT_SUMO_READBACK')
+
+
 def reassess(c,conn,m,road,index):
     """Replan only on external road segments. Never infer route application."""
     v=conn.vehicle
@@ -74,8 +114,4 @@ def reassess(c,conn,m,road,index):
     old=sum(cost(i,e) for i,e in enumerate(path))
     if candidate['eta_seconds']+10>=old*.85:
         return
-    v.setRoute(m['id'],candidate['route'])
-    if list(v.getRoute(m['id']))!=candidate['route']:
-        raise RuntimeError('Reroute read-back failed')
-    m.update(route=candidate,changed_at=now,route_notice='Route updated · verified in SUMO')
-    c.emit('ROUTE_CHANGED',mission=m['id'],source='EXACT_SUMO_READBACK')
+    apply_diversion(c, conn, m, candidate)

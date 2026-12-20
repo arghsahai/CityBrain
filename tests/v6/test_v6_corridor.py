@@ -140,3 +140,84 @@ def test_disappearance_during_clearance_halts_all_steps(tmp_path):
         clock=sim.connection.simulation.getTime()
         sim.tick()
         assert sim.connection.simulation.getTime()==clock
+
+
+def test_offer_loses_route_before_accept_and_recovers(tmp_path):
+    with owned(tmp_path,None,False) as (c,sim):
+        m=c.report(dict(command='late_closure',confirmed=True,coordinates=c.example))
+        offer=m['offer']
+        c.costs=lambda:{e:dict(blocked=True) for e in c.graph.edges}
+        result=c.action(m['id'],dict(action='ACCEPT',offer=offer['id'],ambulance=offer['ambulance']))
+        assert result['state']=='UNAVAILABLE' and not result['ambulance']
+        assert all(a['available'] and not a['offer'] for a in c.state['fleet'].values())
+        sim.tick()
+        assert not sim.terminal and not sim.active
+        c.costs=lambda:{}
+        again=c.action(m['id'],dict(action='RECHECK',revision=result['retry_revision']))
+        assert again['state']=='OFFERED' and again['offer']['id']!=offer['id']
+
+
+def test_closure_after_first_pose_beats_cooldown(tmp_path):
+    with owned(tmp_path,None,False) as (c,sim):
+        key=dispatch(c,c.example)
+        sim.tick()
+        m=c.state['missions'][key]
+        path=m['route']['route']
+        assert m['state']=='EN_ROUTE' and m['checked_at']==.5
+        c.costs=lambda:{path[2]:dict(blocked=True)}
+        sim.tick()
+        assert not sim.terminal
+        assert path[2] not in sim.connection.vehicle.getRoute(key)
+        assert list(sim.connection.vehicle.getRoute(key))==m['route']['route']
+        advance(sim,lambda:m['state']=='ARRIVAL_DETECTED')
+        assert m['arrival']['route_verified']
+
+
+def test_closed_destination_freezes_before_next_step(tmp_path):
+    with owned(tmp_path,None,False) as (c,sim):
+        key=dispatch(c,c.example)
+        sim.tick()
+        v=sim.connection.vehicle
+        clock=sim.connection.simulation.getTime()
+        destination=v.getRoute(key)[-1]
+        c.costs=lambda:{destination:dict(blocked=True)}
+        sim.tick()
+        assert sim.terminal and c.state['simulation']=='FAILED_SAFE'
+        sim.tick()
+        assert sim.connection.simulation.getTime()==clock
+        assert not c.state['missions'][key]['arrival']
+
+
+def test_second_closure_overrides_switch_hold_but_soft_cost_does_not(tmp_path):
+    with owned(tmp_path,None,False) as (c,sim):
+        key=dispatch(c,c.example)
+        sim.tick()
+        v=sim.connection.vehicle
+        first=v.getRoute(key)[2]
+        costs={first:dict(blocked=True)}
+        c.costs=lambda:costs
+        sim.tick()
+        diverted=v.getRoute(key)
+        assert first not in diverted
+        second=diverted[1]
+        costs[second]=dict(seconds=10000)
+        sim.tick()
+        assert v.getRoute(key)==diverted and not sim.terminal
+        costs[second]=dict(blocked=True)
+        sim.tick()
+        assert not sim.terminal and not {first,second}.intersection(v.getRoute(key))
+        assert c.db.execute("SELECT COUNT(*) FROM events WHERE type='ROUTE_CHANGED'").fetchone()[0]==2
+        advance(sim,lambda:c.state['missions'][key]['state']=='ARRIVAL_DETECTED')
+
+
+def test_closure_with_active_intervention_never_claims_restoration(tmp_path):
+    with owned(tmp_path) as (c,sim):
+        key=hospital_leg(c,sim)
+        advance(sim,lambda:sim.corridor.mode=='CLEARING')
+        clock=sim.connection.simulation.getTime()
+        destination=sim.connection.vehicle.getRoute(key)[-1]
+        c.costs=lambda:{destination:dict(blocked=True)}
+        sim.tick()
+        assert sim.terminal and c.state['corridor']['mode']=='FAILED_SAFE'
+        assert sim.corridor.grants==sim.corridor.restorations==0
+        assert sim.connection.simulation.getTime()==clock

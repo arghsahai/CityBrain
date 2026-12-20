@@ -1,8 +1,14 @@
-# V6 active checkpoint · 19 December 2026
+# V6 active checkpoint · 20 December 2026
 
 **Standing authorization, 18 December 2026.** [Owner instruction](V6_USER_AUTHORIZATION_20261218.md) supersedes all earlier intermediate approval holds below, including the 9 and 15 December scopes. Continue M3, M4 and M5 in sequence with independent verification. Personal testing remains pending. Neither Mac execution nor production readiness is established.
 
-## Current delivery · 19 December
+## 20 December · M4-CLOSURE-002 fixed · release QA pending
+
+At 55eefd6, a TEST closure between offer and acceptance committed STARTING and stopped the simulator one tick later. In a separate owned SUMO session, closing the third edge after the first measured pose left the old path in TraCI at 1 s and stopped the session at 10 s, after the legal diversion had been missed. Three regressions failed on the original code. Acceptance now rechecks current route costs before reservation. A lost route releases the offer and retries legal dispatch. [Crew sees that no assignment was made](v6-closure-20261220/offer-lost.png). The worker checks hard closures before moving and reads back any [verified diversion](v6-closure-20261220/diverted.png). Hospital navigation clears first-leg notices and timers.
+
+Verified 84 focused V6 and controller tests plus one separately collected hospital-leg regression, 10 legacy scripts, Chromium exception recovery, transport, priority and conflicting-approach checks. Integrity still fails with 2,148 missing, zero extra or changed. Full suite and remaining browser checks in progress. The first original-browser command hit an existing output folder before startup. Retry in a fresh directory. Next build and verify the clean committed ZIP and publish final results. Prior release below remains the last verified package.
+
+## Prior delivery · 19 December
 
 [Private TEST release, verification, screenshots and walkthrough](V6_DELIVERY.md). M1–M5 verified within the retained Cloud/Linux pilot. Work started at b3fe962 and resumed on 19 December at d020eca. The clean runtime is `16bad6592212d9255b12daa19499583353d20414`. The conflicting-approach test at 22e1c0e and this publication leave the package sources unchanged.
 

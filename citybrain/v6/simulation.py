@@ -57,12 +57,21 @@ class Simulation:
             with self.c.change():
                 if self.c.state['simulation']!='RUNNING':return
                 conn=self.connection
+                # A hard road closure also applies in fixed-cost comparison arms.
+                costs=self.c.costs()
+                if any(row.get('blocked') for row in costs.values()):
+                    for key,tracking in self.active.items():
+                        demand.check_closures(self.c,conn,self.c.state['missions'][key],tracking,self.corridor,costs)
                 for m in self.c.state['missions'].values():
                     if m['state']=='STARTING' and m['id'] not in self.active:
                         a=self.c.state['fleet'][m['ambulance']];path=m['route']['route'];route_id=m['id']+'-'+m.get('leg','incident')
+                        diverted=any(costs.get(edge,{}).get('blocked') for edge in path)
+                        if diverted:
+                            m['route']=self.c.graph.route(a['position'],m['end'],costs)
+                            path=m['route']['route']
                         conn.route.add(route_id,path)
                         conn.vehicle.add(m['id'],route_id,typeID='v6-ambulance',depart='now',departPos=str(a['position']['fraction']*self.c.graph.edges[path[0]]['length']),arrivalPos=str(m['end']['fraction']*self.c.graph.edges[path[-1]]['length']),arrivalSpeed='0')
-                        self.active[m['id']]=dict(inserted=self.c.state['time'],observed=False)
+                        self.active[m['id']]=dict(inserted=self.c.state['time'],observed=False,diverted=diverted)
                 conn.simulationStep();self.c.state['time']=conn.simulation.getTime()
                 if conn.simulation.getStartingTeleportIDList() or conn.simulation.getEndingTeleportIDList():raise RuntimeError('Teleport invalidates execution')
                 present=set(conn.vehicle.getIDList());arrived=set(conn.simulation.getArrivedIDList())
@@ -75,6 +84,8 @@ class Simulation:
                         if observed!=m['route']['route']:raise RuntimeError('Route read-back mismatch')
                         if not tracking['observed']:
                             tracking['observed']=True;m.update(state='EN_ROUTE',route_verified=True);self.c.emit('ROUTE_ASSIGNED',mission=key,verification='EXACT_SUMO_READBACK')
+                            if tracking['diverted']:
+                                demand.record_diversion(self.c,m)
                         xy=conn.vehicle.getPosition(key);point=list(self.c.graph.net.convertXY2LonLat(*xy));road=conn.vehicle.getRoadID(key);index=conn.vehicle.getRouteIndex(key)
                         a.update(position=dict(coordinates=point,edge=road),source='ACTUAL_SUMO',speed_mps=conn.vehicle.getSpeed(key),measured_at=self.c.state['time'])
                         if self.dynamic and (not self.corridor or not self.corridor.owner or self.corridor.owner['key']!=key):

@@ -209,3 +209,19 @@ def test_fresh_report_resumes_waiting_transport_once(journey):
     c.hospital(update(c.state['facilities']['F-2']))
     assert c.state['missions'][key]['state']=='NO_CAPACITY'
     assert c.state['facilities']['F-2']['resources']['bed']['reserved']==0
+
+
+def test_hospital_navigation_starts_without_incident_diversion_notice(journey):
+    c, sim = journey
+    key = report(c, c.example)
+    sim.tick()
+    blocked = sim.connection.vehicle.getRoute(key)[2]
+    c.costs = lambda: {blocked: dict(blocked=True)}
+    arrive(c, sim, key)
+    assert 'route_notice' in c.state['missions'][key]
+    c.assess(key, review(c, key))
+    c.hospital(decision(c, key, 'ACCEPT'))
+    m = c.state['missions'][key]
+    assert m['leg'] == 'hospital'
+    assert not {'route_notice','checked_at','changed_at'}.intersection(m)
+    arrive(c, sim, key)

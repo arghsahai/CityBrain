@@ -92,6 +92,9 @@ def accept(c, m, automatic=False):
         release(c, m, 'ROUTE_LOST')
         return
     t.update(accepted=now, automatic=automatic, revision=t['revision']+1)
+    # Reroute notices and congestion cooldowns belong to the previous leg.
+    for key in ('route_notice', 'changed_at', 'checked_at'):
+        m.pop(key, None)
     m.update(leg='hospital', incident_end=m['end'], incident_arrival=m['arrival'],
              arrival=None, route=route, route_verified=False, end=deepcopy(f['position']),
              state='STARTING', remaining_distance=sum(x['distance_m'] for x in route['components']),

@@ -86,6 +86,7 @@ class Coordinator:
         _,key,route,end=min(choices,key=lambda x:(x[0],x[1]))
         offer=dict(id=secrets.token_hex(12),ambulance=key,expires=self.state['time']+self.offer_seconds,route=route,end=end)
         m.update(state='OFFERED',offer=offer,reason='Selected by estimated travel time over legal directed TEST roads.')
+        self.state['fleet'][key].pop('offer_route_lost',None)
         self.state['fleet'][key]['offer']=offer['id'];self.emit('AMBULANCE_OFFERED',mission=m['id'],ambulance=key,reason=m['reason'])
     def resume_waiters(self):
         # Dict insertion order is report order. Never clear a prior decline.
@@ -135,7 +136,16 @@ class Coordinator:
             if action=='DECLINE':
                 m['excluded'].append(a['id']);self.emit('AMBULANCE_DECLINED',mission=key,ambulance=a['id']);self.offer(m);self.resume_waiters()
             else:
-                a.update(available=False,mission=key);m.update(state='STARTING',ambulance=a['id'],route=offer['route'],end=offer['end'],offer=None,route_verified=False)
+                # Recheck the offered endpoint under the same lock as assignment.
+                try:
+                    route=self.graph.route(a['position'],offer['end'],self.costs())
+                except LiveError:
+                    a['offer_route_lost']=True
+                    self.emit('OFFER_ROUTE_LOST',mission=key,ambulance=a['id'])
+                    self.offer(m)
+                    self.resume_waiters()
+                    return deepcopy(m)
+                a.update(available=False,mission=key);m.update(state='STARTING',ambulance=a['id'],route=route,end=offer['end'],offer=None,route_verified=False)
                 self.emit('AMBULANCE_ACCEPTED',mission=key,ambulance=a['id'])
             return deepcopy(m)
     def expire(self):
