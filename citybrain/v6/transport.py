@@ -70,7 +70,10 @@ def release(c, m, reason):
     move(c.state['facilities'][t['facility']], t['demand'], 'reserved', 'available')
     c.emit('HOLD_'+reason, mission=m['id'], facility=t['facility'])
     m['last_outcome'] = reason
-    if reason == 'CANCELLED':
+    if reason == 'SIMULATION_FAILED':
+        # A dead simulator cannot retry, expire or accept a provisional hold.
+        m.pop('transport')
+    elif reason == 'CANCELLED':
         m.pop('transport')
         m['assessment'].update(phase='REVIEW', confirmed=None, recommendations=None, selected=None)
         m['assessment']['revision'] += 1
@@ -85,12 +88,12 @@ def accept(c, m, automatic=False):
     now = c.state['time']
     if now >= t['expires'] or not f['accepting']:
         release(c, m, 'EXPIRED')
-        return
+        return 'HOLD_EXPIRED'
     try:
         route = c.graph.route(m['end'], f['position'], c.costs())
     except LiveError:
         release(c, m, 'ROUTE_LOST')
-        return
+        return 'ROUTE_LOST'
     t.update(accepted=now, automatic=automatic, revision=t['revision']+1)
     # Reroute notices and congestion cooldowns belong to the previous leg.
     for key in ('route_notice', 'changed_at', 'checked_at'):

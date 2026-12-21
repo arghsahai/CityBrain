@@ -65,7 +65,9 @@ def make_server(c,port=8786):
                 if not isinstance(body,dict):raise LiveError('JSON_OBJECT_REQUIRED')
                 if self.path=='/api/v6/report':
                     mission=c.report(body);mission.pop('assessment',None);mission.pop('transport',None);mission.pop('attempted',None);return self.reply(mission)
-                if self.path=='/api/v6/hospital':return self.reply(c.hospital(body))
+                if self.path=='/api/v6/hospital':
+                    outcome = c.hospital(body)
+                    return self.reply(outcome, 200 if outcome['applied'] else 409)
                 if self.path=='/api/v6/assessment':return self.reply(c.assess(body.get('mission'),body))
                 if self.path=='/api/v6/action':return self.reply(c.action(body.get('mission'),body))
                 self.reply({'error':'NOT_FOUND'},404)

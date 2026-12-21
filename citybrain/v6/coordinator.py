@@ -43,7 +43,9 @@ class Coordinator:
             result['assessment_options']=dict(resources=RESOURCES,observations=LABELS)
             if workspace is not None:
                 for m in list(result['missions'].values()):
-                    assigned = workspace=='crew' and m['ambulance']==ambulance
+                    assigned = (workspace == 'crew' and m['ambulance'] == ambulance
+                                and m['state'] not in ('COMPLETED', 'FAILED')
+                                and result['fleet'].get(ambulance, {}).get('mission') == m['id'])
                     t = m.get('transport')
                     receiving = workspace=='hospital' and t and t['facility']==facility
                     if receiving and m['state'] not in ('COMPLETED','FAILED'):
@@ -160,6 +162,8 @@ class Coordinator:
                 self.state['corridor'].update(mode='FAILED_SAFE',signals=None)
             self.state.update(simulation='FAILED_SAFE',failure='Simulator stopped. No further movement/arrival is inferred. Restart a fresh TEST session.')
             for m in self.state['missions'].values():
+                if m['state'] == 'REQUESTED':
+                    transport.release(self, m, 'SIMULATION_FAILED')
                 if m['state'] not in {'AT_INCIDENT','UNAVAILABLE','COMPLETED'}:m.update(state='FAILED',offer=None)
             self.emit('MISSION_FAILED',reason='SUMO_CONNECTION_OR_EXECUTION_FAILURE')
 
@@ -211,7 +215,11 @@ class Coordinator:
         with self.change():
             if self.state['simulation']!='RUNNING':
                 raise LiveError('SIMULATION_NOT_READY')
-            transport.decide(self, body)
+            failure = transport.decide(self, body)
+            if failure:
+                # Commit the release and any alternative booking. Raising here
+                # would roll them back and strand the original hold.
+                return dict(applied=False, error=failure, action=body['action'], version=self.state['version'])
             if body['action']=='HANDOVER':
                 self.resume_waiters()
             elif body['action']=='REPORT' and body['accepting']:

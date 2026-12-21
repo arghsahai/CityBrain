@@ -225,3 +225,94 @@ def test_hospital_navigation_starts_without_incident_diversion_notice(journey):
     assert m['leg'] == 'hospital'
     assert not {'route_notice','checked_at','changed_at'}.intersection(m)
     arrive(c, sim, key)
+
+
+def test_lost_route_never_acknowledges_acceptance(journey):
+    c, sim = journey
+    key = request(c, sim)
+    body = decision(c, key, 'ACCEPT')
+    f = c.state['facilities'][body['facility']]
+    c.costs = lambda: {f['position']['edge']: dict(blocked=True)}
+    result = c.hospital(body)
+    assert result['applied'] is False and result['error'] == 'ROUTE_LOST'
+    assert c.state['missions'][key]['last_outcome'] == 'ROUTE_LOST'
+    assert sum(r['reserved'] for r in f['resources'].values()) == 0
+    with pytest.raises(LiveError, match='REQUEST_CHANGED'):
+        c.hospital(body)
+
+
+def test_failure_releases_only_unaccepted_hold_once(journey):
+    c, sim = journey
+    original = deepcopy(c.state['facilities']['F-2']['resources'])
+    key = request(c, sim)
+    body = decision(c, key, 'ACCEPT')
+    sim.connection.close()
+    sim.tick()
+    assert sim.terminal and c.state['missions'][key]['state'] == 'FAILED'
+    assert c.state['facilities']['F-2']['resources'] == original
+    assert 'transport' not in c.state['missions'][key]
+    sim.tick()
+    assert c.state['facilities']['F-2']['resources'] == original
+    with pytest.raises(LiveError, match='SIMULATION_NOT_READY'):
+        c.hospital(body)
+
+
+def test_handover_removes_previous_crew_assessment_and_ticket(journey):
+    c, sim = journey
+    key = request(c, sim)
+    who = c.state['missions'][key]['ambulance']
+    assert 'assessment' in c.snapshot('crew', who)['missions'][key]
+    for action in ['ACCEPT','PREPARE']:
+        c.hospital(decision(c, key, action))
+    arrive(c, sim, key)
+    for action in ['CONFIRM_HOSPITAL','HANDOVER']:
+        c.hospital(decision(c, key, action))
+    completed = c.snapshot('crew', who)['missions'][key]
+    assert completed['state'] == 'COMPLETED'
+    assert not {'assessment','transport','attempted'}.intersection(completed)
+    assert 'heavy bleeding' not in str(c.snapshot('hospital', facility='F-2'))
+    c.fail()
+    assert c.state['facilities']['F-2']['resources']['bed']['occupied'] == 1
+
+
+def test_expiry_racing_acceptance_serializes_entire_ledger(journey):
+    from threading import Barrier
+    c, sim = journey
+    initial = deepcopy(c.state['facilities'])
+    key = request(c, sim)
+    accept = decision(c, key, 'ACCEPT')
+    deadline = c.state['missions'][key]['transport']['expires']
+    while c.state['time'] < deadline - .5:
+        sim.tick()
+        assert not sim.terminal
+    barrier = Barrier(2)
+
+    def advance():
+        barrier.wait(timeout=5)
+        sim.tick()
+
+    def respond():
+        barrier.wait(timeout=5)
+        try:
+            return c.hospital(accept)['applied']
+        except LiveError as exc:
+            assert exc.code == 'REQUEST_CHANGED'
+            return False
+
+    with ThreadPoolExecutor(2) as pool:
+        step = pool.submit(advance)
+        accepted = pool.submit(respond).result()
+        step.result()
+    assert not sim.terminal and c.state['time'] == deadline
+    mission = c.state['missions'][key]
+    ticket = mission['transport']
+    assert ticket['facility'] == ('F-2' if accepted else 'F-3')
+    assert ('accepted' in ticket) == accepted
+    with pytest.raises(LiveError, match='REQUEST_CHANGED'):
+        c.hospital(accept)
+    for fid, facility in c.state['facilities'].items():
+        for k, row in facility['resources'].items():
+            quantities = [row[col] for col in ('available','reserved','occupied')]
+            assert min(quantities) >= 0
+            assert sum(quantities) == initial[fid]['resources'][k]['available']
+            assert row['reserved'] == (ticket['demand'].get(k, 0) if fid == ticket['facility'] else 0)
