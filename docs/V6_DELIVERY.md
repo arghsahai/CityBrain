@@ -1,19 +1,19 @@
 # CityBrain V6 · Private university TEST showcase
 
-**Runtime revision** `e406fda14ff4a9528dc0ccf07b575a477aed22e4`. The 20 December follow-up adds queue diagnostics to the evaluation harness only. Rebuild from the runtime revision for the identical source manifest and ZIP checksum. No live services, clinical decisions or physical control. Personal evaluation, native Apple Silicon execution and an owner-accessible Cloud preview remain open.
+**Runtime revision** `2df58f3e6b8f4e82d516f5aaedf022fa54a8c89b`. The 21 December release fixes booking acknowledgments, provisional resource release, crew privacy and mobile map controls. Later evidence-only commits leave this runtime unchanged. Rebuild from the runtime revision for the identical source manifest and ZIP checksum. No live services, clinical decisions or physical control. Personal evaluation, native Apple Silicon execution and an owner-accessible Cloud preview remain open.
 
 ## Package and scope
 
-`CityBrain-V6-TEST-e406fda.zip` is a private runtime source package. It contains the four interfaces, Python application, retained road network, local launch instructions and dependency versions. The tests, comparisons and research documentation are separate. The [112-file manifest](v6-closure-20261220/manifest.json) and [SHA-256](v6-closure-20261220/CityBrain-V6-TEST-e406fda.zip.sha256) identify the exact source. The ZIP is 460,722 bytes. To check it on macOS, run `shasum -a 256 CityBrain-V6-TEST-e406fda.zip` and compare with the checksum file.
+`CityBrain-V6-TEST-2df58f3.zip` is a private runtime source package. It contains the four interfaces, Python application, retained road network, local launch instructions and dependency versions. The tests, comparisons and research documentation are separate. The [112-file manifest](v6-review-20261221/manifest.json) and [SHA-256](v6-review-20261221/CityBrain-V6-TEST-2df58f3.zip.sha256) identify the exact source. The ZIP is 461,069 bytes. To check it on macOS, run `shasum -a 256 CityBrain-V6-TEST-2df58f3.zip` and compare with the checksum file.
 
 From the repository at the release revision, build and verify using new paths outside the checkout.
 
 ```bash
-python tools/build_v6_test_bundle.py --output /tmp/CityBrain-V6-TEST-e406fda.zip
-python tools/check_v6_bundle.py --bundle /tmp/CityBrain-V6-TEST-e406fda.zip --output /tmp/new-extraction
+python tools/build_v6_test_bundle.py --output /tmp/CityBrain-V6-TEST-2df58f3.zip
+python tools/check_v6_bundle.py --bundle /tmp/CityBrain-V6-TEST-2df58f3.zip --output /tmp/new-extraction
 ```
 
-[Fresh extraction and execution](v6-closure-20261220/package.json) passed in a new Linux directory containing spaces. A fresh installation ran the default ×1 journey through [hospital navigation](v6-closure-20261220/extracted-hospital-leg.png) and [handover](v6-closure-20261220/extracted-handover.png) with no page errors and clean shutdown. Browser auto-opening was disabled for this automated check. The ZIP passed CRC verification. Each file's SHA-256 matched the corresponding Git blob at the runtime revision.
+[Fresh extraction and execution](v6-review-20261221/package.json) passed in a new Linux directory containing spaces. A fresh installation ran the default ×1 journey through [hospital navigation](v6-review-20261221/extracted-hospital-leg.png) and [handover](v6-review-20261221/extracted-handover.png) with no page errors and clean shutdown. Browser auto-opening was disabled for this automated check. The ZIP passed CRC verification. Each file's SHA-256 matched the corresponding Git blob at the runtime revision.
 
 The separate four-workspace Chromium priority test ran against the repository runtime and stepped its actual SUMO worker. With twenty seconds of background warmup and immediate scripted responses, the simulator observed priority at 107 s, passage at 110.5 s, restoration at 124 s and handover at 142.5 s. The default browser journey ran at standard speed without priority.
 
@@ -40,42 +40,47 @@ Open the printed loopback URLs in separate tabs. The optional flags select the p
 | Standing TEST authorization | 9b663f1 | [December 18 instruction](V6_USER_AUTHORIZATION_20261218.md) |
 | Transactional capacity and second SUMO leg | b06dc92 | [Architecture](V6_ARCHITECTURE.md) |
 | Facility and crew screens | 2cce6fc | [M3 checks and renders](V6_M3_ACCEPTANCE.md) |
-| Browser snapshot race | dcc04e7 | [Damaged replies](v6-closure-20261220/response.json) |
+| Browser snapshot race | dcc04e7 | [Damaged replies](v6-review-20261221/response.json) |
 | Measured traffic, pilot priority, verified diversion | 5d8a74a | [Contract and visual evidence](V6_SIGNAL_REVIEW.md) |
 | Matched simulation runner | d020eca | [Reproduction and results](V6_EVALUATION.md) |
 | Queued dispatch and recovery | 17e4a30 | [Monitor exception](v6-recovery-20261219/closed.png), [recovery](v6-recovery-20261219/recovered.png) |
 | Twenty measured records | a79c7cb | [Table](v6-eval-20261219/comparison.csv), [chart](v6-eval-20261219/comparison.svg) |
 | Private release rehearsal | dd4dbcf | [Launch guide](V6_LOCAL_TEST.md) |
 | Healthy event streams and 19 December runtime | 16bad65 | [Earlier extracted priority journey](v6-release-20261219/package-priority.json) |
-| Two conflicting approaches | 22e1c0e | [Two arrivals and verified restoration](v6-closure-20261220/conflict.json) |
-| Dispatch revalidation and late closure handling | e406fda | [Offer withdrawn](v6-closure-20261220/offer-lost.png) · [Verified diversion](v6-closure-20261220/diverted.png) |
+| Two conflicting approaches | 22e1c0e | [Two arrivals and verified restoration](v6-review-20261221/conflict.json) |
+| Dispatch revalidation and late closure handling | e406fda | [Offer withdrawn](v6-review-20261221/offer-lost.png) · [Verified diversion](v6-review-20261221/diverted.png) |
 | Post-restoration exit measurements | 22e3f72 | [Three matched pairs](v6-queue-20261220/paired.csv) |
+| Queue eligibility comparison | 2d38f42 | [11 matched pairs](v6-eligibility-20261221/paired.csv) · [Runtime replication](v6-review-20261221/replication.json) |
+| Lost route, failure, crew privacy, map controls | 2df58f3 | [Focused regressions](v6-review-20261221/focused.txt) · [Hospital rejection](v6-review-20261221/lost-hospital-route.png) |
 
 ### What this demonstrates
 
-A deterministic coordinator joins the four workspaces. Measured poses come from the owned simulator, with staged locations and arrived endpoints distinguished from moving positions. The application uses a retained 781-edge pilot and a passenger-access proxy. Only one reviewed intersection can be changed. The other retains normal control. The matched matrix observed no reroutes. A separate injected closure check verified legal diversion and TraCI read-back. Heavy demand increased background delay. Two queued runs restored normal signals without verified priority passage. All numbers are for this synthetic fixture and clock.
+A deterministic coordinator joins the four workspaces. Measured poses come from the owned simulator, with staged locations and arrived endpoints distinguished from moving positions. The application uses a retained 781-edge pilot and a passenger-access proxy. Only one reviewed intersection can be changed. The other retains normal control. The original 20-run matrix observed no reroutes. Both new matched closure pairs verified a diversion. A separate injected closure check verified legal diversion and TraCI read-back. Heavy demand increased background delay. Across the new five queued pairs the filter saved background time in three cases and delayed those ambulances by 2–3 seconds. The controller remains unchanged. All numbers are for this synthetic fixture and clock.
 
 An explicit private localhost mode trusts the person using the machine. The scoped views are presentation safeguards and cannot authenticate another local caller. Stopping the server discards the session. Terminal simulator loss freezes actions. A fresh restart cannot restore a previous mission or certify signal restoration. No field safety, clinical capacity, public operation, native Mac or full historical research certification is implied.
 
 ## Browser and integrity verification
 
-All eight scripts passed against the release runtime in Cloud Chromium. The original browser script was restarted in a fresh output directory after a pre-launch directory collision. Each uses an owned disposable simulator and loopback server. Run the indicated script with `PYTHONPATH=. python tools/SCRIPT.py --output /tmp/NEW_DIRECTORY` and choose a unique directory per test.
+All nine scripts passed against the release runtime in Cloud Chromium. These are Cloud checks. No CI result is asserted. Each uses an owned disposable simulator and loopback server. Run the indicated script with `PYTHONPATH=. python tools/SCRIPT.py --output /tmp/NEW_DIRECTORY` and choose a unique directory per test.
 
 | Script | Outcome |
 |---|---|
-| check_v6_browser | [Five original workflows passed](v6-closure-20261220/original.json) including motion, map controls, reconnect, timeout, decline and terminal failure |
-| check_v6_stream_browser | [All four healthy tabs stayed connected](v6-closure-20261220/stream.json) past the original 30 s timeout |
-| check_v6_restart_browser | [Fresh-session fence passed](v6-closure-20261220/restart.json) with no replay |
-| check_v6_response_browser | [Eight damaged replies passed](v6-closure-20261220/response.json) with acknowledgment required |
-| check_v6_m2_browser | [Advisory branch passed](v6-closure-20261220/m2.json) with concurrent drafts, multiple patients and no reservation |
-| check_v6_transport_browser | [Transport branch passed](v6-closure-20261220/transport.json) with five distinct hospital-leg positions and a damaged acceptance response |
-| check_v6_corridor_browser | [Four-role stepped corridor passed](v6-closure-20261220/corridor.json) with observed passage and restoration |
-| check_v6_exception_browser | [Recovered dispatch](v6-closure-20261220/exception.txt), withdrawn offer and a late closure diversion verified in TraCI |
+| check_v6_browser | [Five original workflows passed](v6-review-20261221/original.json) including motion, map controls, reconnect, timeout, decline and terminal failure |
+| check_v6_stream_browser | [All four healthy tabs stayed connected](v6-review-20261221/stream.json) past the original 30 s timeout |
+| check_v6_restart_browser | [Fresh-session fence passed](v6-review-20261221/restart.json) with no replay |
+| check_v6_response_browser | [Eight damaged replies passed](v6-review-20261221/response.json) with acknowledgment required |
+| check_v6_m2_browser | [Advisory branch passed](v6-review-20261221/m2.json) with concurrent drafts, multiple patients and no reservation |
+| check_v6_transport_browser | [Transport branch passed](v6-review-20261221/transport.json) with five distinct hospital-leg positions and a damaged acceptance response |
+| check_v6_corridor_browser | [Four-role stepped corridor passed](v6-review-20261221/corridor.json) with observed passage and restoration |
+| check_v6_exception_browser | [Recovered dispatch](v6-review-20261221/exception.txt), withdrawn offer and a late closure diversion verified in TraCI |
+| check_v6_ledger_browser | [Rejected acceptance and alignment](v6-review-20261221/ledger.json) on three tracking maps, alternative request and map controls at four widths |
 
-The [full pytest run](v6-closure-20261220/pytest.txt) finished with **775 passed and one failure** in 288.79 s at the runtime revision. Three focused evaluation tests passed separately after the later trace regression was added. The sole failing full-suite test was `tests/test_chennai.py::test_historical_integrity`.
+The 390 px mobile [initial warning](v6-review-20261221/notice-overlap.png) covered the recenter control. The [corrected warning](v6-review-20261221/lost-hospital-route.png) leaves the map controls accessible. The same stopped clock at 5 s shows a measured pose on [Citizen](v6-review-20261221/citizen-alignment.png), [Crew](v6-review-20261221/crew-alignment.png) and [Monitor](v6-review-20261221/control-alignment.png). At this pose the marker was within half a CSS pixel of both rendered lines. The offset is a rendering check only.
 
-[Ten legacy scripts](v6-closure-20261220/legacy.txt) exited zero. [Historical integrity](v6-closure-20261220/integrity.json) remains a failure with 2,172 expected, 24 present, 2,148 missing, no extras or hash/size mismatches. The earlier 604 archive path matches and 1,544 absent partition is previous evidence. No historical regeneration, extraction to disk, validator or manifest change.
+The [full pytest run](v6-review-20261221/pytest.txt) finished with **783 passed and one failure** in 355.56 s at the runtime revision. The focused records cover three regressions reproduced before the fix, one previously passing expiry race, 47 passing transport, assessment and server checks and six passing evaluation tests. The sole failing full-suite test was `tests/test_chennai.py::test_historical_integrity`.
 
-[Citizen reporting](v6-closure-20261220/01-citizen-map-mobile.png) · [Citizen tracking](v6-closure-20261220/04-citizen-tracking-mobile.png) · [Assessment](v6-closure-20261220/assessment-mobile.png) · [Crew review](v6-closure-20261220/review-mobile.png) · [Hospital request](v6-closure-20261220/incoming-390.png) · [Navigation](v6-closure-20261220/crew.png) · [Priority](v6-closure-20261220/control.png) · [Restoration](v6-closure-20261220/restored.png) · [Handover](v6-closure-20261220/handover.png)
+[Ten legacy scripts](v6-review-20261221/legacy.txt) exited zero. [Historical integrity](v6-review-20261221/integrity.json) remains a failure with 2,172 expected, 24 present, 2,148 missing, no extras or hash/size mismatches. The earlier 604 archive path matches and 1,544 absent partition is previous evidence. No historical regeneration, extraction to disk, validator or manifest change.
 
-[Current screenshots and check records](v6-closure-20261220/) · [Earlier 390, 430, 800 and 1440 px facility and intake views](v6-release-20261219/). The [architecture](V6_ARCHITECTURE.md) explains the shared state, simulator and boundaries. The [current checkpoint](V6_PROGRESS.md) records follow-up work.
+[Citizen reporting](v6-review-20261221/01-citizen-map-mobile.png) · [Citizen tracking](v6-review-20261221/04-citizen-tracking-mobile.png) · [Assessment](v6-review-20261221/assessment-mobile.png) · [Crew review](v6-review-20261221/review-mobile.png) · [Hospital request](v6-review-20261221/incoming-390.png) · [Navigation](v6-review-20261221/crew.png) · [Priority](v6-review-20261221/control.png) · [Restoration](v6-review-20261221/restored.png) · [Handover](v6-review-20261221/handover.png)
+
+[Current screenshots and check records](v6-review-20261221/) · [Earlier 390, 430, 800 and 1440 px facility and intake views](v6-release-20261219/). The [architecture](V6_ARCHITECTURE.md) explains the shared state, simulator and boundaries. The [current checkpoint](V6_PROGRESS.md) records follow-up work.

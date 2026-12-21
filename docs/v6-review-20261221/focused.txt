@@ -1,0 +1,11 @@
+Before the runtime fix, three new regressions failed and the expiry race passed
+FAILED tests/v6/test_v6_transport.py::test_lost_route_never_acknowledges_acceptance
+FAILED tests/v6/test_v6_transport.py::test_failure_releases_only_unaccepted_hold_once
+FAILED tests/v6/test_v6_transport.py::test_handover_removes_previous_crew_assessment_and_ticket
+3 failed, 1 passed, 9 deselected in 7.94s
+
+Transport, assessment and server after the fix
+47 passed in 29.12s
+
+Eligibility study and evaluation regressions
+6 passed in 21.32s
