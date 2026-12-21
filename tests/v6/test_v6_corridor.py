@@ -221,3 +221,56 @@ def test_closure_with_active_intervention_never_claims_restoration(tmp_path):
         assert sim.terminal and c.state['corridor']['mode']=='FAILED_SAFE'
         assert sim.corridor.grants==sim.corridor.restorations==0
         assert sim.connection.simulation.getTime()==clock
+
+
+def test_sparse_junction_keeps_ordinary_cycle_during_downstream_priority(tmp_path):
+    """Read both signals through one hospital trip. Never write the sparse one."""
+    sparse = '7732945699'
+    with owned(tmp_path) as (c, sim):
+        lights = sim.connection.trafficlight
+        assert set(lights.getIDList()) == {sparse, TLS}
+        groups = lights.getControlledLinks(sparse)
+        assert [len(group) for group in groups] == [1, 1, 0, 0, 1, 1]
+        assert tuple(groups[0][0]) == ('30424374#15_0', '30424374#16_0', ':7732945699_0_0')
+        # The left turn has a second internal segment. Do not use a signal
+        # slot number as the index into the four-row junction foes matrix.
+        assert groups[1][0][2] == ':7732945699_1_0'
+        assert [groups[i][0][2] for i in (4, 5)] == [':7732945699_2_0', ':7732945699_3_0']
+        programs = lights.getAllProgramLogics(sparse)
+        assert len(programs) == 1 and programs[0].programID == '0'
+        phases = [(40, 'GgrrGG'), (5, 'yyrrGy'), (40, 'rrGGGr'), (5, 'rryyGr')]
+        assert [(p.duration, p.state) for p in programs[0].phases] == phases
+
+        key = hospital_leg(c, sim)
+        start = c.state['time']
+        visited = []
+        modes = set()
+        for _ in range(400):
+            sim.tick()
+            assert not sim.terminal
+            now = c.state['time']
+            # SUMO reports the state for the interval just completed.
+            cycle, elapsed = divmod(now - .5, 90)
+            boundary = 0
+            for index, (duration, state) in enumerate(phases):
+                boundary += duration
+                if elapsed < boundary:
+                    break
+            assert lights.getProgram(sparse) == '0'
+            assert lights.getPhase(sparse) == index
+            assert lights.getRedYellowGreenState(sparse) == state
+            assert lights.getNextSwitch(sparse) == cycle * 90 + boundary
+            modes.add(sim.corridor.mode)
+            if c.state['missions'][key]['state'] == 'ARRIVAL_DETECTED':
+                break
+            lane = sim.connection.vehicle.getLaneID(key)
+            if lane in groups[0][0] and (not visited or visited[-1] != lane):
+                visited.append(lane)
+        else:
+            pytest.fail('Missing actual hospital arrival')
+        incoming, outgoing, via = groups[0][0]
+        assert visited == [incoming, via, outgoing]
+        assert now - start >= 90
+        assert {'CLEARING', 'ALL_RED', 'PRIORITY', 'RETURN_YELLOW', 'RETURN_RED'} <= modes
+        assert sim.corridor.grants == sim.corridor.passages == sim.corridor.restorations == 1
+        assert lights.getProgram(TLS) == '0'

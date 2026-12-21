@@ -28,3 +28,11 @@ Run `python -m pytest -q tests/v6/test_v6_corridor.py tests/v6/test_v6_transport
 ## M4-QUEUE-001 · 21 December 2026
 
 The [matched eligibility study](V6_EVALUATION.md) compared the same controller with a pre-clearance filter on two links of the reviewed intersection. Five queued pairs yielded no additional protected passage. We retained all runtime timings and eligibility rules. A read-back on the outgoing lane during return yellow remains a measured passage in the raw log. It does not qualify as successful protected passage in this study. Restoration is a separate signal read-back. The [simultaneous approach check](v6-review-20261221/conflict.json) observed zero collisions and zero conflicting greens over 224 samples. M4-COVERAGE-001 stays open. This single-junction fixture cannot validate a wider corridor.
+
+## M4-COVERAGE-001 · Isolation of the ordinary junction
+
+On 21 December the retained XML and owned TraCI both showed six signal slots at 7732945699 with controlled groups at 0, 1, 4 and 5. Slots 2 and 3 are empty even though the ordinary program includes green indications for them. The junction has four request rows. The left turn at slot 1 traverses two internal lanes. A signal index alone cannot identify the corresponding request row. The ordinary program cycles through GgrrGG, yyrrGy, rrGGGr and rryyGr for 40, 5, 40 and 5 seconds. Slot 4 stays green throughout. This is not the clearance contract used downstream.
+
+Run `python -m pytest -q tests/v6/test_v6_corridor.py -k sparse` in the restored environment. In the normal-demand hospital journey the second leg began at 44.5 s. At 0.5 s intervals through arrival at 142.5 s, the ordinary program ID, phase, indications and next switch matched the original 90 s cycle. TraCI reported the incoming lane at 56.5 s, the internal lane at 91 s and the outgoing lane at 93 s. Downstream the reviewed controller granted at 107 s, recorded passage at 110.5 s and restored at 124 s.
+
+This verifies isolation for one route and demand profile. Keep 7732945699 under ordinary control. Any expansion requires a separate verified mapping from each controlled link through every internal lane to its conflict and yield relations, pedestrian scope, clearance and recovery tests, and coordination of failure across controllers.

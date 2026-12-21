@@ -6,7 +6,11 @@
 
 The owner explicitly authorized **all M1–M5 TEST implementation, integration and verification** on 18 December. Any earlier approval conditions in the work log are historical. Personal evaluation is deferred until the integrated product is ready. Both scheduled roles should use the [owner record](V6_USER_AUTHORIZATION_20261218.md) for authorization and separate acceptance evidence for correctness.
 
-**M4-COVERAGE-001 in progress.** Fetched d129349 with a clean checkout. No new actionable M1–M3 finding in the current checkpoint. Verify isolation of ordinary signal 7732945699 across a full cycle and a priority intervention at the reviewed junction. Compare the retained XML with actual TraCI links, phases and read-back. Keep the sparse signal observe-only. No changes to the safety contract, runtime or package planned.
+The branch guidance was published in 81b6e3c after fetching clean d129349. The existing scheduled prompts still reference earlier gates. Both direct runs to read the branch documents, which now explicitly record authorization for every milestone. Automation settings and roles remain unchanged.
+
+**M4-COVERAGE-001 · isolation verified, expansion open.** With no new actionable M1–M3 finding in the current checkpoint, [the new corridor regression](../tests/v6/test_v6_corridor.py) checked the ordinary signal across the entire hospital leg. TraCI showed four mapped links in six slots and unchanged program, phase, state and switch timing across 196 samples, including downstream clearance, grant, actual passage and restoration. [Mapping, limitations and measured times](V6_SIGNAL_REVIEW.md). All 28 corridor, eligibility and priority controller tests passed in 45.98 s. The separately executed historical integrity test failed with 2,172 expected, 24 present and 2,148 missing. Zero extras, hash or size discrepancies. No runtime or bundle change. Full-suite and browser results below belong to the prior release.
+
+**Next engineering action.** Keep 7732945699 observe-only. Before any wider priority experiment, independently check the four movement paths against the four request rows, including the two-part left turn, then validate conflict, clearance and failure handling. Do not infer eligibility from this isolation test. Prioritize any earlier reproduced defect and proceed with other independent requirements when blocked.
 
 ## Verified TEST checkpoint · 21 December
 
