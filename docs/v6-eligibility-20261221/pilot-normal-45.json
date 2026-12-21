@@ -1,0 +1,484 @@
+{
+  "existing": {
+    "metrics": {
+      "arm": "V6",
+      "scenario": "normal",
+      "seed": 45,
+      "conflict_steps": 0,
+      "unsuitable_first_choice": 0,
+      "booking_conflicts": 0,
+      "recovery_s": null,
+      "peak_queue": 5,
+      "dispatch_s": 0.0,
+      "response_s": 23.5,
+      "facility": "TEST Trauma B",
+      "hospital_s": 133.0,
+      "grants": 1,
+      "passages": 1,
+      "requested": 1,
+      "restored": 1,
+      "decision_mean_ms": 2.027,
+      "decision_max_ms": 5.4,
+      "reroutes": 0,
+      "travel_s": 132.0,
+      "stopped_s": 28.0,
+      "distance_m": 1403.03,
+      "background_loss_s": 451.9,
+      "background_departed": 28,
+      "background_unfinished": 9
+    },
+    "signal_events": [
+      {
+        "time": 100.0,
+        "event": "REQUESTED",
+        "state": "rrrgGGgrrrgGGg"
+      },
+      {
+        "time": 100.0,
+        "event": "CLEARING",
+        "state": "rrryyyyrrryyyy"
+      },
+      {
+        "time": 105.0,
+        "event": "ALL_RED",
+        "state": "rrrrrrrrrrrrrr"
+      },
+      {
+        "time": 107.0,
+        "event": "PRIORITY",
+        "state": "Grrrrrrrrrrrrr"
+      },
+      {
+        "time": 113.5,
+        "event": "PASSED",
+        "state": "Grrrrrrrrrrrrr"
+      },
+      {
+        "time": 117.0,
+        "event": "RETURN_YELLOW",
+        "state": "yrrrrrrrrrrrrr"
+      },
+      {
+        "time": 122.0,
+        "event": "RETURN_RED",
+        "state": "rrrrrrrrrrrrrr"
+      },
+      {
+        "time": 124.0,
+        "event": "RESTORED",
+        "state": "rrrgGGgrrrgGGg"
+      }
+    ],
+    "ambulance_trips": [
+      {
+        "depart": "20.00",
+        "arrival": "43.00",
+        "routeLength": "334.69",
+        "duration": "23.00",
+        "waitingTime": "0.00",
+        "timeLoss": "8.27"
+      },
+      {
+        "depart": "43.50",
+        "arrival": "152.50",
+        "routeLength": "1068.34",
+        "duration": "109.00",
+        "waitingTime": "28.00",
+        "timeLoss": "40.12"
+      }
+    ],
+    "junction_samples": [
+      {
+        "time": 100.0,
+        "mode": "CLEARING",
+        "link": 0,
+        "distance_m": 166.86,
+        "vehicles_ahead": 0,
+        "on_expected_exit": false
+      },
+      {
+        "time": 105.0,
+        "mode": "ALL_RED",
+        "link": 0,
+        "distance_m": 74.02,
+        "vehicles_ahead": 0,
+        "on_expected_exit": false
+      },
+      {
+        "time": 107.0,
+        "mode": "PRIORITY",
+        "link": 0,
+        "distance_m": 36.88,
+        "vehicles_ahead": 0,
+        "on_expected_exit": false
+      },
+      {
+        "time": 113.5,
+        "mode": "PRIORITY",
+        "link": 0,
+        "distance_m": null,
+        "vehicles_ahead": null,
+        "on_expected_exit": true
+      }
+    ],
+    "decision_ms": [
+      1.7643,
+      1.3385,
+      1.6566,
+      1.2132,
+      5.3995,
+      1.8929,
+      1.4704,
+      1.9211,
+      1.5823
+    ],
+    "staging": {
+      "incident": [
+        80.15812753950617,
+        12.841510825098986
+      ],
+      "fleet": [
+        {
+          "edge": "30424374#7",
+          "fraction": 0.5000000000002052,
+          "distance_m": 4.4110021045606386e-11,
+          "coordinates": [
+            80.16060695586128,
+            12.842330789039709
+          ],
+          "direction": "ALONG_DIRECTED_EDGE",
+          "source": "USER_SELECTED",
+          "confidence": "USER_CONFIRMED_DIRECTION"
+        },
+        {
+          "edge": "30424374#7",
+          "fraction": 0.09999999999073927,
+          "distance_m": 1.7581181032244135e-10,
+          "coordinates": [
+            80.16090753003536,
+            12.842279957054297
+          ],
+          "direction": "ALONG_DIRECTED_EDGE",
+          "source": "USER_SELECTED",
+          "confidence": "USER_CONFIRMED_DIRECTION"
+        }
+      ],
+      "facilities": [
+        {
+          "edge": "30424374#14",
+          "fraction": 0.600000000036578,
+          "distance_m": 4.216148815922486e-10,
+          "coordinates": [
+            80.15730194773597,
+            12.840415522975162
+          ],
+          "direction": "ALONG_DIRECTED_EDGE",
+          "source": "USER_SELECTED",
+          "confidence": "USER_CONFIRMED_DIRECTION"
+        },
+        {
+          "edge": "24160185#19",
+          "fraction": 0.6000000000002557,
+          "distance_m": 2.7773029327320795e-10,
+          "coordinates": [
+            80.15204725157338,
+            12.841053892325208
+          ],
+          "direction": "ALONG_DIRECTED_EDGE",
+          "source": "USER_SELECTED",
+          "confidence": "USER_CONFIRMED_DIRECTION"
+        },
+        {
+          "edge": "24160185#25",
+          "fraction": 0.6000000000022796,
+          "distance_m": 2.3088243457974016e-10,
+          "coordinates": [
+            80.14945709166903,
+            12.844205293215671
+          ],
+          "direction": "ALONG_DIRECTED_EDGE",
+          "source": "USER_SELECTED",
+          "confidence": "USER_CONFIRMED_DIRECTION"
+        }
+      ]
+    },
+    "paths": [
+      [
+        "30424374#7",
+        "30424374#8",
+        "30424374#9",
+        "30424374#10",
+        "30424374#11"
+      ],
+      [
+        "30424374#11",
+        "30424374#13",
+        "30424374#14",
+        "30424374#15",
+        "30424374#16",
+        "30424374#17",
+        "30424374#18",
+        "24160185#19"
+      ]
+    ],
+    "closure": null,
+    "eligibility": [
+      {
+        "time": 100.0,
+        "link": 0,
+        "choice": "eligible",
+        "vehicles_ahead": 0,
+        "headways_s": [],
+        "spacing_s": 2.0,
+        "blocked": false,
+        "eta_s": 8.99
+      }
+    ],
+    "outcomes": [
+      "successful"
+    ],
+    "grant_checks": 1,
+    "network_sha256": "56df2c21ece2915a6c7c98c498b5f387336f73e498d7d19c30f9f280a6212433"
+  },
+  "candidate": {
+    "metrics": {
+      "arm": "V6",
+      "scenario": "normal",
+      "seed": 45,
+      "conflict_steps": 0,
+      "unsuitable_first_choice": 0,
+      "booking_conflicts": 0,
+      "recovery_s": null,
+      "peak_queue": 5,
+      "dispatch_s": 0.0,
+      "response_s": 23.5,
+      "facility": "TEST Trauma B",
+      "hospital_s": 133.0,
+      "grants": 1,
+      "passages": 1,
+      "requested": 1,
+      "restored": 1,
+      "decision_mean_ms": 1.902,
+      "decision_max_ms": 3.115,
+      "reroutes": 0,
+      "travel_s": 132.0,
+      "stopped_s": 28.0,
+      "distance_m": 1403.03,
+      "background_loss_s": 451.9,
+      "background_departed": 28,
+      "background_unfinished": 9
+    },
+    "signal_events": [
+      {
+        "time": 100.0,
+        "event": "REQUESTED",
+        "state": "rrrgGGgrrrgGGg"
+      },
+      {
+        "time": 100.0,
+        "event": "CLEARING",
+        "state": "rrryyyyrrryyyy"
+      },
+      {
+        "time": 105.0,
+        "event": "ALL_RED",
+        "state": "rrrrrrrrrrrrrr"
+      },
+      {
+        "time": 107.0,
+        "event": "PRIORITY",
+        "state": "Grrrrrrrrrrrrr"
+      },
+      {
+        "time": 113.5,
+        "event": "PASSED",
+        "state": "Grrrrrrrrrrrrr"
+      },
+      {
+        "time": 117.0,
+        "event": "RETURN_YELLOW",
+        "state": "yrrrrrrrrrrrrr"
+      },
+      {
+        "time": 122.0,
+        "event": "RETURN_RED",
+        "state": "rrrrrrrrrrrrrr"
+      },
+      {
+        "time": 124.0,
+        "event": "RESTORED",
+        "state": "rrrgGGgrrrgGGg"
+      }
+    ],
+    "ambulance_trips": [
+      {
+        "depart": "20.00",
+        "arrival": "43.00",
+        "routeLength": "334.69",
+        "duration": "23.00",
+        "waitingTime": "0.00",
+        "timeLoss": "8.27"
+      },
+      {
+        "depart": "43.50",
+        "arrival": "152.50",
+        "routeLength": "1068.34",
+        "duration": "109.00",
+        "waitingTime": "28.00",
+        "timeLoss": "40.12"
+      }
+    ],
+    "junction_samples": [
+      {
+        "time": 100.0,
+        "mode": "CLEARING",
+        "link": 0,
+        "distance_m": 166.86,
+        "vehicles_ahead": 0,
+        "on_expected_exit": false
+      },
+      {
+        "time": 105.0,
+        "mode": "ALL_RED",
+        "link": 0,
+        "distance_m": 74.02,
+        "vehicles_ahead": 0,
+        "on_expected_exit": false
+      },
+      {
+        "time": 107.0,
+        "mode": "PRIORITY",
+        "link": 0,
+        "distance_m": 36.88,
+        "vehicles_ahead": 0,
+        "on_expected_exit": false
+      },
+      {
+        "time": 113.5,
+        "mode": "PRIORITY",
+        "link": 0,
+        "distance_m": null,
+        "vehicles_ahead": null,
+        "on_expected_exit": true
+      }
+    ],
+    "decision_ms": [
+      1.8977,
+      1.674,
+      1.3834,
+      1.3902,
+      3.1155,
+      2.0015,
+      1.4989,
+      2.0828,
+      2.0728
+    ],
+    "staging": {
+      "incident": [
+        80.15812753950617,
+        12.841510825098986
+      ],
+      "fleet": [
+        {
+          "edge": "30424374#7",
+          "fraction": 0.5000000000002052,
+          "distance_m": 4.4110021045606386e-11,
+          "coordinates": [
+            80.16060695586128,
+            12.842330789039709
+          ],
+          "direction": "ALONG_DIRECTED_EDGE",
+          "source": "USER_SELECTED",
+          "confidence": "USER_CONFIRMED_DIRECTION"
+        },
+        {
+          "edge": "30424374#7",
+          "fraction": 0.09999999999073927,
+          "distance_m": 1.7581181032244135e-10,
+          "coordinates": [
+            80.16090753003536,
+            12.842279957054297
+          ],
+          "direction": "ALONG_DIRECTED_EDGE",
+          "source": "USER_SELECTED",
+          "confidence": "USER_CONFIRMED_DIRECTION"
+        }
+      ],
+      "facilities": [
+        {
+          "edge": "30424374#14",
+          "fraction": 0.600000000036578,
+          "distance_m": 4.216148815922486e-10,
+          "coordinates": [
+            80.15730194773597,
+            12.840415522975162
+          ],
+          "direction": "ALONG_DIRECTED_EDGE",
+          "source": "USER_SELECTED",
+          "confidence": "USER_CONFIRMED_DIRECTION"
+        },
+        {
+          "edge": "24160185#19",
+          "fraction": 0.6000000000002557,
+          "distance_m": 2.7773029327320795e-10,
+          "coordinates": [
+            80.15204725157338,
+            12.841053892325208
+          ],
+          "direction": "ALONG_DIRECTED_EDGE",
+          "source": "USER_SELECTED",
+          "confidence": "USER_CONFIRMED_DIRECTION"
+        },
+        {
+          "edge": "24160185#25",
+          "fraction": 0.6000000000022796,
+          "distance_m": 2.3088243457974016e-10,
+          "coordinates": [
+            80.14945709166903,
+            12.844205293215671
+          ],
+          "direction": "ALONG_DIRECTED_EDGE",
+          "source": "USER_SELECTED",
+          "confidence": "USER_CONFIRMED_DIRECTION"
+        }
+      ]
+    },
+    "paths": [
+      [
+        "30424374#7",
+        "30424374#8",
+        "30424374#9",
+        "30424374#10",
+        "30424374#11"
+      ],
+      [
+        "30424374#11",
+        "30424374#13",
+        "30424374#14",
+        "30424374#15",
+        "30424374#16",
+        "30424374#17",
+        "30424374#18",
+        "24160185#19"
+      ]
+    ],
+    "closure": null,
+    "eligibility": [
+      {
+        "time": 100.0,
+        "link": 0,
+        "choice": "eligible",
+        "vehicles_ahead": 0,
+        "headways_s": [],
+        "spacing_s": 2.0,
+        "blocked": false,
+        "eta_s": 8.99
+      }
+    ],
+    "outcomes": [
+      "successful"
+    ],
+    "grant_checks": 1,
+    "network_sha256": "56df2c21ece2915a6c7c98c498b5f387336f73e498d7d19c30f9f280a6212433"
+  }
+}

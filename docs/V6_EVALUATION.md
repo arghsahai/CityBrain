@@ -60,3 +60,31 @@ for seed in (42, 43, 44):
         (directory / f'queue-{seed}-{arm}.json').write_text(json.dumps(record, indent=2) + '\n')
 PY
 ```
+
+## M4-QUEUE-001 / M5-QUEUE-002 · 21 December 2026
+
+**Retain the published controller.** In five queue-with-rejection pairs the candidate prevented three ineffective interventions but delayed the ambulance by 2, 2 and 3 seconds in those cases. It left two ineffective grants in place. Across the five pairs the mean increase in report-to-hospital time was 1.4 s (range 0–3). Mean background loss fell by 2,299.34 vehicle-seconds (range 0–4,052.01). More vehicles entered in the three changed runs. Uninserted vehicles are excluded from the sum. No new successful priority passage or ambulance time benefit was observed.
+
+[All paired differences, losses and departures](v6-eligibility-20261221/paired.csv) · [TraCI samples, matched staging, actual paths, decision inputs and signal histories](v6-eligibility-20261221/)
+
+Before comparison, all six published A/V6 rows for seeds 42–44 reproduced on 43e94c3 including signal events, measured trips and junction traces. Only wall-clock decision times were excluded. The following study compares two **integrated V6** arms. Both use the same demand, random seed, 20 s warmup, scripted actions, graph, 240 s horizon, fleet and resource profiles within each pair. The harness checks equality of initial staging and measured paths. The first three existing-policy rows also matched the published V6 metrics excluding wall time.
+
+| Layout and demand | Seed | Existing → candidate | Hospital time (s) | Background loss (vehicle-s) |
+|---|---:|---|---:|---:|
+| Pilot queue | 42 | Ineffective → ineffective | 193.5 → 193.5 | 15,899.88 → 15,899.88 |
+| Pilot queue | 43 | Ineffective → declined | 194 → 196 | 15,842.57 → 12,004.22 |
+| Pilot queue | 44 | Ineffective → ineffective | 191 → 191 | 15,898.15 → 15,898.15 |
+| Pilot queue | 45 | Ineffective → declined | 209 → 211 | 15,790.66 → 12,184.34 |
+| Pilot queue | 46 | Ineffective → declined | 190 → 193 | 15,809.73 → 11,757.72 |
+| Pilot normal | 45 | Successful in both | 133 → 133 | 451.90 → 451.90 |
+| Pilot heavy | 46 | Exit during return yellow in both | 129 → 129 | 7,903.88 → 7,903.88 |
+| Cross moderate | 45 | Aborted in both | 92.5 → 92.5 | 1,538.40 → 1,538.40 |
+| Cross heavy | 46 | Aborted in both | 86 → 86 | 5,295.10 → 5,295.10 |
+| Diversion normal | 45 | No request in either | 115 → 115 | 436.59 → 436.59 |
+| Diversion moderate | 46 | No request in either | 106.5 → 106.5 | 1,549.89 → 1,549.89 |
+
+The research filter only withholds a request before clearance. It defers blocked receiving lanes and arrivals predicted more than 16 s away. For each exact signal link it measures entry spacing on the internal lane between successive previously halted vehicles under continuous ordinary protected green. Estimated service time is the larger of the median observed headway and the existing 2 s proxy, using 2 s without samples. If the vehicles already ahead on the incoming lane plus the ambulance cannot fit in ten seconds, it declines that route and link for the approach. Otherwise the existing controller decides. It cannot lengthen a grant or override any safety check. This estimate misses vehicles still upstream and additional arrivals during clearance. For seeds 42 and 44 it saw four ahead when deciding and five at grant start.
+
+A successful grant requires actual outgoing-lane observation during the protected window. An explicit cancellation is an abort. A grant without either is ineffective under this definition, including an exit at 118 s after return yellow began at 117 s. The raw passage counter retains that observation. Across 22 runs, 15 grants restored, two succeeded within green, four aborted and nine were ineffective. No blocked exit at grant, sampled conflicting protected greens, reported collisions or clearance timing violations were observed. The two cross pairs approached link 4 instead of link 0 at the same reviewed junction. Both diversion pairs used the original pilot staging with the third edge closed after the first verified pose. Each arm applied one verified diversion and completed both legs without crossing the priority junction.
+
+Run `PYTHONPATH=. python tools/study_v6_queue.py --output NEW_DIRECTORY` and `python -m pytest -q tests/v6/test_v6_queue_study.py tests/v6/test_v6_evaluation.py`. The paired sample does not establish significance, field safety, citywide coverage or clinical benefit. Further work needs independent demand and an explicit trade-off between emergency travel time and background delay.

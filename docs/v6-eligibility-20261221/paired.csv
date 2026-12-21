@@ -1,0 +1,12 @@
+layout,demand,seed,existing,existing_hospital_s,existing_background_loss_s,existing_background_departed,candidate,candidate_hospital_s,candidate_background_loss_s,candidate_background_departed,ambulance_s_saved,extra_background_s
+pilot,queue,42,ineffective,193.5,15899.88,327,ineffective,193.5,15899.88,327,0.0,0.0
+pilot,queue,43,ineffective,194.0,15842.57,326,no request,196.0,12004.22,355,-2.0,-3838.35
+pilot,queue,44,ineffective,191.0,15898.15,326,ineffective,191.0,15898.15,326,0.0,0.0
+pilot,queue,45,ineffective,209.0,15790.66,326,no request,211.0,12184.34,358,-2.0,-3606.32
+pilot,queue,46,ineffective,190.0,15809.73,325,no request,193.0,11757.72,354,-3.0,-4052.01
+pilot,normal,45,successful,133.0,451.9,28,successful,133.0,451.9,28,0.0,0.0
+pilot,heavy,46,ineffective,129.0,7903.88,224,ineffective,129.0,7903.88,224,0.0,0.0
+cross,moderate,45,aborted,92.5,1538.4,94,aborted,92.5,1538.4,94,0.0,0.0
+cross,heavy,46,aborted,86.0,5295.1,224,aborted,86.0,5295.1,224,0.0,0.0
+diversion,normal,45,no request,115.0,436.59,28,no request,115.0,436.59,28,0.0,0.0
+diversion,moderate,46,no request,106.5,1549.89,94,no request,106.5,1549.89,94,0.0,0.0

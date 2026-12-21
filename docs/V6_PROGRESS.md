@@ -1,8 +1,14 @@
-# V6 active checkpoint · 20 December 2026
+# V6 active checkpoint · 21 December 2026
 
 **Standing authorization, 18 December 2026.** [Owner instruction](V6_USER_AUTHORIZATION_20261218.md) supersedes all earlier intermediate approval holds below, including the 9 and 15 December scopes. Continue M3, M4 and M5 in sequence with independent verification. Personal testing remains pending. Neither Mac execution nor production readiness is established.
 
-## Current delivery · 20 December
+## Review in progress · 21 December
+
+**M4-QUEUE-001 / M5-QUEUE-002 / M5-EVAL-001.** Starting at 43e94c3 with clean runtime e406fda. All six prior queue records reproduced except wall latency. [Eleven matched pairs](V6_EVALUATION.md) included link 4 and two closure cases. Two successful protected passages, four aborts and nine ineffective grants across both arms. The filter prevented three ineffective requests at a cost of 2–3 s per affected journey. Keep the controller unchanged. Six research tests passed. Original evidence preserved. Next finish the transaction audit, scoped browser checks, map verification and integrity checks.
+
+**M3-ACK-001 / M3-HOLD-001 / M3-PRIVACY-001.** Reproduced on the published runtime with actual SUMO. Closing the destination returned applied=true for ACCEPT despite ROUTE_LOST. Terminal failure stranded a provisional bed. A crew with no current assignment still received the completed assessment. Next test and correct those outcomes without releasing accepted or occupied inventory. Add expiry contention and balance assertions.
+
+## Prior delivery · 20 December
 
 [Updated TEST release](V6_DELIVERY.md) from clean runtime e406fda14ff4a9528dc0ccf07b575a477aed22e4. Started at 55eefd6. The 112 packaged files match Git, CRC passed, and the [fresh Linux installation](v6-closure-20261220/package.json) completed both journeys, handover and shutdown. ZIP SHA-256 `e96c4da6eeb8b38e869cf5f4a389fcb2139b9d86ecb2c9b066c24aab87950a9c`. The later evaluation and documentation commits do not change the application.
 

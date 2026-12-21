@@ -87,7 +87,7 @@ class JunctionTrace:
             self.pending = None
 
 
-def run(arm,scenario,seed):
+def run(arm,scenario,seed,*,study=None):
     if arm not in ARMS or scenario not in PERIOD:
         raise ValueError('Unknown comparison')
     graph=DistanceGraph() if arm=='A' else PilotGraph()
@@ -95,6 +95,8 @@ def run(arm,scenario,seed):
     foes=[x.get('foes')[::-1] for x in node.findall('request')]
     with TemporaryDirectory(prefix='v6-eval-') as directory:
         c=Coordinator(graph,Path(directory)/'run.sqlite')
+        if study is not None:
+            study.capture_staging(c)
         s=Simulation(c,directory,traffic=scenario,priority=arm in ('C','V6'),seed=seed,
                      dynamic=arm=='V6',record_trips=True)
         row=dict(arm=arm,scenario=scenario,seed=seed,conflict_steps=0,unsuitable_first_choice=0,
@@ -111,6 +113,8 @@ def run(arm,scenario,seed):
             s.tick()
             if s.terminal:
                 raise RuntimeError(f"Execution stopped at {c.state['time']}")
+            if study is not None:
+                study.observe(c,s)
             trace.observe(s)
             colors=c.state['corridor']['signals']
             if any(colors[i]==colors[j]=='G' and flag=='1'
@@ -140,6 +144,8 @@ def run(arm,scenario,seed):
 
         try:
             s.start(False)
+            if study is not None:
+                study.start(c,s)
             until(lambda:c.state['time']==20)
             m=act(c.report,dict(command='matched_test',coordinates=c.example,confirmed=True))
             key=m['id']
