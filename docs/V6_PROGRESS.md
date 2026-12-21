@@ -1,6 +1,12 @@
 # V6 active checkpoint · 21 December 2026
 
-**Standing authorization, 18 December 2026.** [Owner instruction](V6_USER_AUTHORIZATION_20261218.md) supersedes all earlier intermediate approval holds below, including the 9 and 15 December scopes. Continue M3, M4 and M5 in sequence with independent verification. Personal testing remains pending. Neither Mac execution nor production readiness is established.
+**Standing authorization, 18 December 2026.** [Owner instruction](V6_USER_AUTHORIZATION_20261218.md) supersedes all earlier intermediate approval holds below, including the 9 and 15 December scopes. Continue from the earliest unfinished M1–M5 requirement with independent verification. Personal testing remains pending. Neither Mac execution nor production readiness is established.
+
+## AUTH-018 · Scheduled development and review
+
+The owner explicitly authorized **all M1–M5 TEST implementation, integration and verification** on 18 December. Any earlier approval conditions in the work log are historical. Personal evaluation is deferred until the integrated product is ready. Both scheduled roles should use the [owner record](V6_USER_AUTHORIZATION_20261218.md) for authorization and separate acceptance evidence for correctness.
+
+**M4-COVERAGE-001 in progress.** Fetched d129349 with a clean checkout. No new actionable M1–M3 finding in the current checkpoint. Verify isolation of ordinary signal 7732945699 across a full cycle and a priority intervention at the reviewed junction. Compare the retained XML with actual TraCI links, phases and read-back. Keep the sparse signal observe-only. No changes to the safety contract, runtime or package planned.
 
 ## Verified TEST checkpoint · 21 December
 
