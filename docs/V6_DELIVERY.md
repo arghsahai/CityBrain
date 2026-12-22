@@ -1,21 +1,23 @@
 # CityBrain V6 · Private university TEST showcase
 
-**Runtime revision** `2df58f3e6b8f4e82d516f5aaedf022fa54a8c89b`. The 21 December release fixes booking acknowledgments, provisional resource release, crew privacy and mobile map controls. Later evidence-only commits leave this runtime unchanged. Rebuild from the runtime revision for the identical source manifest and ZIP checksum. No live services, clinical decisions or physical control. Personal evaluation, native Apple Silicon execution and an owner-accessible Cloud preview remain open.
+**Runtime revision** `ccc5cf7d0636d0f2a066d5c7160024d8d6d04cbb`. On 22 December we fixed stale arrival actions, crew keyboard focus and misleading guidance after loss of simulator read-back. Later evidence-only commits leave this runtime unchanged. Rebuild from the runtime revision for the identical source manifest and ZIP checksum. No live services, clinical decisions or physical control. Personal evaluation, native Apple Silicon execution and an owner-accessible Cloud preview remain open.
 
 ## Package and scope
 
-`CityBrain-V6-TEST-2df58f3.zip` is a private runtime source package. It contains the four interfaces, Python application, retained road network, local launch instructions and dependency versions. The tests, comparisons and research documentation are separate. The [112-file manifest](v6-review-20261221/manifest.json) and [SHA-256](v6-review-20261221/CityBrain-V6-TEST-2df58f3.zip.sha256) identify the exact source. The ZIP is 461,069 bytes. To check it on macOS, run `shasum -a 256 CityBrain-V6-TEST-2df58f3.zip` and compare with the checksum file.
+`CityBrain-V6-TEST-ccc5cf7.zip` is a private runtime source package. It contains the four interfaces, Python application, retained road network, local launch instructions and dependency versions. The tests, comparisons and research documentation are separate. The [112-file manifest](v6-release-20261222/manifest.json) and [SHA-256](v6-release-20261222/CityBrain-V6-TEST-ccc5cf7.zip.sha256) identify the exact source. The ZIP is 461,593 bytes. To check it on macOS, run `shasum -a 256 CityBrain-V6-TEST-ccc5cf7.zip` and compare with the checksum file.
 
 From the repository at the release revision, build and verify using new paths outside the checkout.
 
 ```bash
-python tools/build_v6_test_bundle.py --output /tmp/CityBrain-V6-TEST-2df58f3.zip
-python tools/check_v6_bundle.py --bundle /tmp/CityBrain-V6-TEST-2df58f3.zip --output /tmp/new-extraction
+python tools/build_v6_test_bundle.py --output /tmp/CityBrain-V6-TEST-ccc5cf7.zip
+python tools/check_v6_bundle.py --bundle /tmp/CityBrain-V6-TEST-ccc5cf7.zip --output /tmp/new-extraction
 ```
 
-[Fresh extraction and execution](v6-review-20261221/package.json) passed in a new Linux directory containing spaces. A fresh installation ran the default ×1 journey through [hospital navigation](v6-review-20261221/extracted-hospital-leg.png) and [handover](v6-review-20261221/extracted-handover.png) with no page errors and clean shutdown. Browser auto-opening was disabled for this automated check. The ZIP passed CRC verification. Each file's SHA-256 matched the corresponding Git blob at the runtime revision.
+[Fresh extraction and execution](v6-release-20261222/package.json) passed in a new Linux directory containing spaces. A fresh installation ran the default ×1 journey through [hospital navigation](v6-release-20261222/extracted-hospital-leg.png) and [handover](v6-release-20261222/extracted-handover.png) with no page errors and clean shutdown. Browser auto-opening was disabled for this automated check. The ZIP passed CRC verification. Each file's SHA-256 matched the corresponding Git blob at the runtime revision.
 
 The separate four-workspace Chromium priority test ran against the repository runtime and stepped its actual SUMO worker. With twenty seconds of background warmup and immediate scripted responses, the simulator observed priority at 107 s, passage at 110.5 s, restoration at 124 s and handover at 142.5 s. The default browser journey ran at standard speed without priority.
+
+The [normal journey](v6-release-20261222/normal.json) and [injected loss of read-back](v6-release-20261222/interrupt.json) used separate owned SUMO sessions. [The signal review](V6_SIGNAL_REVIEW.md) shows the four workspaces before and after the failure fix. [Package verification](v6-release-20261222/verification.json) ties the final archive to its runtime. Of the 112 files, only `dashboard/v6/app.js` differs from the interim 435a666 package.
 
 ## Run a demonstration
 
@@ -52,6 +54,10 @@ Open the printed loopback URLs in separate tabs. The optional flags select the p
 | Post-restoration exit measurements | 22e3f72 | [Three matched pairs](v6-queue-20261220/paired.csv) |
 | Queue eligibility comparison | 2d38f42 | [11 matched pairs](v6-eligibility-20261221/paired.csv) · [Runtime replication](v6-review-20261221/replication.json) |
 | Lost route, failure, crew privacy, map controls | 2df58f3 | [Focused regressions](v6-review-20261221/focused.txt) · [Hospital rejection](v6-review-20261221/lost-hospital-route.png) |
+| Ordinary signal movements and left-turn contention | 4abb232 and a6d8bff | [Four paths](v6-movements-20261222/ordinary.json) · [Yield and blockage](v6-movements-20261222/README.md) |
+| Terminal stop and lost restoration reply | 435a666 and ad0cdb6 | [Failure checks](V6_SIGNAL_REVIEW.md) |
+| Stable offer controls | 1f3747d | [Focus before and after](v6-failure-20261222/focus.txt) |
+| Arrival preparation and handover | ccc5cf7 | [Both orders](v6-failure-20261222/order-after.json) · [Automatic four-role journey](v6-failure-20261222/transport.json) |
 
 ### What this demonstrates
 
@@ -61,7 +67,13 @@ An explicit private localhost mode trusts the person using the machine. The scop
 
 ## Browser and integrity verification
 
-All nine scripts passed against the release runtime in Cloud Chromium. These are Cloud checks. No CI result is asserted. Each uses an owned disposable simulator and loopback server. Run the indicated script with `PYTHONPATH=. python tools/SCRIPT.py --output /tmp/NEW_DIRECTORY` and choose a unique directory per test.
+The 22 December [expanded regression](v6-release-20261222/pytest.txt) returned **1 failed, 793 passed in 1468.20s (0:24:28)**. The only failure was [historical integrity](v6-failure-20261222/integrity.json) with 2,172 expected, 24 present and 2,148 missing. No new discrepancies. This suite began before the final browser binding change. Python runtime and collected tests were unchanged through the release. [Ten legacy checks](v6-failure-20261222/legacy.txt) ran earlier on the same Python files.
+
+[Browser results by revision](v6-failure-20261222/README.md) include initial failures, reruns, screenshots and remaining uncertainty. The earlier runtime passed the map, stream, restart, assessment and closure checks. The focus fix passed eight damaged-response cases. The final runtime passed both arrival orders, the delayed acknowledgment through handover, normal and interrupted corridor checks and the separate fresh extracted package test. These were Cloud runs. No CI status is inferred.
+
+### Earlier browser matrix and integrity results · 21 December
+
+All nine scripts below passed against 2df58f3 in Cloud Chromium on 21 December. These are Cloud checks. No CI result is asserted. Each uses an owned disposable simulator and loopback server. Run the indicated script with `PYTHONPATH=. python tools/SCRIPT.py --output /tmp/NEW_DIRECTORY` and choose a unique directory per test.
 
 | Script | Outcome |
 |---|---|
@@ -77,10 +89,10 @@ All nine scripts passed against the release runtime in Cloud Chromium. These are
 
 The 390 px mobile [initial warning](v6-review-20261221/notice-overlap.png) covered the recenter control. The [corrected warning](v6-review-20261221/lost-hospital-route.png) leaves the map controls accessible. The same stopped clock at 5 s shows a measured pose on [Citizen](v6-review-20261221/citizen-alignment.png), [Crew](v6-review-20261221/crew-alignment.png) and [Monitor](v6-review-20261221/control-alignment.png). At this pose the marker was within half a CSS pixel of both rendered lines. The offset is a rendering check only.
 
-The [full pytest run](v6-review-20261221/pytest.txt) finished with **783 passed and one failure** in 355.56 s at the runtime revision. The focused records cover three regressions reproduced before the fix, one previously passing expiry race, 47 passing transport, assessment and server checks and six passing evaluation tests. The sole failing full-suite test was `tests/test_chennai.py::test_historical_integrity`.
+The [full pytest run](v6-review-20261221/pytest.txt) finished with **783 passed and one failure** in 355.56 s at 2df58f3. The focused records cover three regressions reproduced before the fix, one previously passing expiry race, 47 passing transport, assessment and server checks and six passing evaluation tests. The sole failing full-suite test was `tests/test_chennai.py::test_historical_integrity`.
 
 [Ten legacy scripts](v6-review-20261221/legacy.txt) exited zero. [Historical integrity](v6-review-20261221/integrity.json) remains a failure with 2,172 expected, 24 present, 2,148 missing, no extras or hash/size mismatches. The earlier 604 archive path matches and 1,544 absent partition is previous evidence. No historical regeneration, extraction to disk, validator or manifest change.
 
 [Citizen reporting](v6-review-20261221/01-citizen-map-mobile.png) · [Citizen tracking](v6-review-20261221/04-citizen-tracking-mobile.png) · [Assessment](v6-review-20261221/assessment-mobile.png) · [Crew review](v6-review-20261221/review-mobile.png) · [Hospital request](v6-review-20261221/incoming-390.png) · [Navigation](v6-review-20261221/crew.png) · [Priority](v6-review-20261221/control.png) · [Restoration](v6-review-20261221/restored.png) · [Handover](v6-review-20261221/handover.png)
 
-[Current screenshots and check records](v6-review-20261221/) · [Earlier 390, 430, 800 and 1440 px facility and intake views](v6-release-20261219/). The [architecture](V6_ARCHITECTURE.md) explains the shared state, simulator and boundaries. The [current checkpoint](V6_PROGRESS.md) records follow-up work.
+[21 December screenshots and check records](v6-review-20261221/) · [Earlier 390, 430, 800 and 1440 px facility and intake views](v6-release-20261219/). The [architecture](V6_ARCHITECTURE.md) explains the shared state, simulator and boundaries. The [current checkpoint](V6_PROGRESS.md) records follow-up work.
