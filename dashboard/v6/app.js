@@ -53,7 +53,9 @@ function render(){
  if(role==='citizen'){
   const m=active();
   if(m){
-   const heading=m.state==='COMPLETED'?'TEST journey complete':m.incident_arrival?'Crew continuing care simulation':{QUEUED:'Waiting for an ambulance',NO_CAPACITY:'Crew confirmed arrival',REQUESTED:'Crew confirmed arrival',OFFERED:'Finding your ambulance',STARTING:'An ambulance accepted',EN_ROUTE:'Help is on the TEST route',ARRIVAL_DETECTED:'Ambulance reached the site',AT_INCIDENT:'Crew confirmed arrival',UNAVAILABLE:'No supported ambulance route',FAILED:'TEST journey paused'}[m.state]||'Report received';
+   const heading=m.state==='COMPLETED'?'TEST journey complete':
+     state.simulation==='FAILED_SAFE'?'TEST journey paused':
+     m.incident_arrival?'Crew continuing care simulation':{QUEUED:'Waiting for an ambulance',NO_CAPACITY:'Crew confirmed arrival',REQUESTED:'Crew confirmed arrival',OFFERED:'Finding your ambulance',STARTING:'An ambulance accepted',EN_ROUTE:'Help is on the TEST route',ARRIVAL_DETECTED:'Ambulance reached the site',AT_INCIDENT:'Crew confirmed arrival',UNAVAILABLE:'No supported ambulance route',FAILED:'TEST journey paused'}[m.state]||'Report received';
    html+=`<p class="eyebrow">Your TEST response</p><h1>${heading}</h1>`;
    if(m.state==='EN_ROUTE'&&!m.incident_arrival)html+=`<div class="stats"><div><strong>${mins(m.remaining_eta||0)}</strong><small>Estimated arrival · simulation time</small></div><div><strong>${dist(m.remaining_distance||0)}</strong><small>Remaining</small></div></div>`;
    html+=(m.state==='QUEUED'?'<p class="muted">The TEST fleet is busy. Dispatch will check again automatically when an ambulance is released.</p>':'')+(m.state==='OFFERED'?'<p class="muted">Waiting for '+esc(state.fleet[m.offer.ambulance].name)+' to respond.</p>':'')+timeline(m)+(m.state==='UNAVAILABLE'?'<p class="warning">No eligible crew or supported route remains. Monitor can recheck changed road conditions.</p>':'')+'<p class="fine">Only this disposable local TEST session can track this report. No private receipt or real identity is stored.</p>'+safety;
@@ -85,7 +87,9 @@ function render(){
  }else if(role==='control'){
   html+=monitor(state,monitored()?.id,{esc,dist,mins,button});
  }else html+=hospitalHTML(state,facility,{esc,mins,button,canWrite:writable()});
- const previous=$('#ambulance');if(pointerHeld||(previous&&document.activeElement===previous)||panel.contains(document.activeElement)&&document.activeElement.tagName==='TEXTAREA')return;
+ const previous=$('#ambulance');
+ if(state.simulation!=='FAILED_SAFE'&&(pointerHeld||document.activeElement===previous||
+    (panel.contains(document.activeElement)&&document.activeElement.tagName==='TEXTAREA')))return;
  const key=(active()?.id||crewMission()?.id||'')+'|'+(crewMission()?.offer?.id||'')+'|'+html;
  if(lastHTML===key){showNotice();return;}
  const focused=document.activeElement,focusSelector=focused?.id=="crew-review"?'#crew-review':focused?.dataset.requirement?`[data-requirement="${focused.dataset.requirement}"][data-patient="${focused.dataset.patient}"]`:null;
@@ -128,7 +132,7 @@ function padding(){return innerWidth>650?{left:435,right:100,top:140,bottom:75}:
 function camera(points,maxZoom=16){const pad=padding(),w=innerWidth,h=innerHeight;const xy=points.map(p=>[(p[0]+180)/360,(1-Math.log(Math.tan(p[1]*Math.PI/180)+1/Math.cos(p[1]*Math.PI/180))/Math.PI)/2]);const xs=xy.map(p=>p[0]),ys=xy.map(p=>p[1]);const lo=[Math.min(...xs),Math.min(...ys)],hi=[Math.max(...xs),Math.max(...ys)];const scale=Math.min(512*2**maxZoom,(w-pad.left-pad.right)/Math.max(hi[0]-lo[0],1e-12),(h-pad.top-pad.bottom)/Math.max(hi[1]-lo[1],1e-12));const x=(lo[0]+hi[0])/2+(pad.right-pad.left)/2/scale,y=(lo[1]+hi[1])/2+(pad.bottom-pad.top)/2/scale;return {center:[x*360-180,Math.atan(Math.sinh(Math.PI*(1-2*y)))*180/Math.PI],zoom:Math.log2(scale/512),padding:0};}
 function focus(p){if(!state||!geo||sessionChanged)return;view=camera([p],15.7);draw();}
 function fit(points){if(points.length)view=camera(points,15.7);}
-function features(){const m=role==='crew'?crewMission():role==='citizen'?active():role==='control'?monitored():incoming();const route=role==='citizen'&&m?.incident_arrival||m?.state==='REQUESTED'?null:m?.route||m?.offer?.route;const points=[];if(role==='citizen'){if(m)points.push({id:'incident',p:m.coordinates,type:'incident',label:'Reported TEST incident'});else if(pin)points.push({id:'pin',p:pin,type:'incident',label:'Selected TEST incident'});if(m?.ambulance&&!m.incident_arrival){const a=state.fleet[m.ambulance];points.push({id:a.id,p:a.position.coordinates,type:'ambulance',label:a.name});}}
+function features(){const m=role==='crew'?crewMission():role==='citizen'?active():role==='control'?monitored():incoming();const route=state.simulation==='FAILED_SAFE'||(role==='citizen'&&m?.incident_arrival)||m?.state==='REQUESTED'?null:m?.route||m?.offer?.route;const points=[];if(role==='citizen'){if(m)points.push({id:'incident',p:m.coordinates,type:'incident',label:'Reported TEST incident'});else if(pin)points.push({id:'pin',p:pin,type:'incident',label:'Selected TEST incident'});if(m?.ambulance&&!m.incident_arrival){const a=state.fleet[m.ambulance];points.push({id:a.id,p:a.position.coordinates,type:'ambulance',label:a.name});}}
  else{for(const a of Object.values(state?.fleet||{}))if(role!=='crew'||a.id===ambulance)points.push({id:a.id,p:a.position.coordinates,type:'ambulance',label:a.name});if(m)points.unshift({id:'incident',p:m.coordinates,type:'incident',label:'Reported TEST incident'});}
  if(role==='crew'&&m?.state==='AT_INCIDENT')for(const f of m.assessment?.recommendations?.candidates||[])points.push({id:f.id,p:f.position.coordinates,type:'hospital',label:f.name});
  const dest=role==='hospital'?state.facilities[facility]:m?.transport?state.facilities[m.transport.facility]:role==='control'&&m?.leg==='hospital'?Object.values(state.facilities).find(f=>f.position.edge===m.end.edge&&f.position.fraction===m.end.fraction):null;

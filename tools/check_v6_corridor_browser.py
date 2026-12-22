@@ -8,7 +8,7 @@ from playwright.async_api import async_playwright
 from tools.check_v6_browser import service, until
 
 
-async def run(output):
+async def run(output, interrupt=False):
     output.mkdir(parents=True, exist_ok=False)
     errors=[]
     with service(manual=True,traffic='normal',priority=True,speed=1) as (c,sim,url):
@@ -59,6 +59,34 @@ async def run(output):
             for tab,name in [(crew,'crew'),(control,'control')]:
                 assert await tab.evaluate("document.documentElement.scrollWidth<=innerWidth && document.querySelector('#panel').scrollWidth<=document.querySelector('#panel').clientWidth+1")
                 await tab.screenshot(path=str(output/(name+'.png')))
+            if interrupt:
+                sim.corridor.io.inject_failure = True
+                sim.tick()
+                assert sim.terminal and c.snapshot()['simulation'] == 'FAILED_SAFE'
+                frozen = sim.connection.simulation.getTime()
+                sim.tick()
+                assert sim.connection.simulation.getTime() == frozen
+                texts = {}
+                for tab, name in [(citizen, 'citizen'), (crew, 'crew'), (hospital, 'hospital'), (control, 'control')]:
+                    await tab.locator('#connection', has_text='Simulator stopped').wait_for(timeout=8000)
+                    assert not await tab.locator('#fallback g[stroke-width="5"] path').count()
+                    texts[name] = await tab.locator('#panel').inner_text()
+                    await tab.screenshot(path=output/('stopped-'+name+'.png'))
+                assert 'TEST journey paused' in texts['citizen'], texts['citizen']
+                assert 'Navigation paused' in texts['crew']
+                assert 'Transport paused' in texts['hospital'] and '0 TEST patient' not in texts['hospital']
+                assert 'Intake stopped' in texts['hospital'] and '1 reserved' in texts['hospital']
+                assert 'Dispatch stopped' in texts['control']
+                assert 'restoration unverified' in texts['control']
+                assert 'Single movement priority' not in await control.locator('.mission').inner_text()
+                assert not await control.locator('.lamp').count()
+                assert sim.corridor.restorations == sim.corridor.passages == 0
+                assert not errors and not mission().get('junction') and not mission()['arrival']
+                result = dict(status='PASS', stopped=frozen, restorations=sim.corridor.restorations,
+                              passages=sim.corridor.passages, errors=errors)
+                (output/'result.json').write_text(json.dumps(result, indent=2)+'\n')
+                await b.close()
+                return
             await through(lambda:sim.corridor.restorations==1)
             await control.get_by_text('Normal program restored',exact=False).wait_for()
             await control.set_viewport_size(dict(width=390,height=844))
@@ -79,4 +107,6 @@ async def run(output):
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--output',type=Path,required=True)
-    asyncio.run(run(parser.parse_args().output))
+    parser.add_argument('--interrupt', action='store_true', help='Inject loss of signal read-back during priority')
+    args = parser.parse_args()
+    asyncio.run(run(args.output, args.interrupt))

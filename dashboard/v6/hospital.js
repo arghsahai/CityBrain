@@ -10,16 +10,16 @@ export function hospitalHTML(state,facility,{esc,mins,button,canWrite}){
  const reports=Object.values(state.missions).filter(m=>m.transport?.facility===facility);
  const active=reports.filter(m=>m.state!=='COMPLETED');
  const bed=f.resources.bed;
- const status=state.time>=f.expires_at?'Expired · renew report':f.accepting?'Open to requests':'Intake paused';
+ const status=state.simulation==='FAILED_SAFE'?'Intake stopped':state.time>=f.expires_at?'Expired · renew report':f.accepting?'Open to requests':'Intake paused';
  let html=`<div class="selection"><span class="eyebrow">Hospital · TEST</span><select id="facility" aria-label="TEST facility" ${disabled}>${Object.values(state.facilities).map(r=>`<option value="${r.id}" ${r.id===f.id?'selected':''}>${esc(r.name)}</option>`).join('')}</select></div>`;
  if(!active.length)html+=`<h1>${reports.length?'Handover complete':'Ready for requests'}</h1><p class="muted">${reports.length?'Occupied units remain in use. ':''}New requests appear here automatically.</p>`;
  for(const m of active){
   const t=m.transport,pending=m.state==='REQUESTED';
   const action=(kind,label,cls='primary wide')=>button(kind+'-'+m.id,label,cls);
   const arrived=['ARRIVAL_DETECTED','AT_HOSPITAL'].includes(m.state);
-  html+=`<article class="intake"><span class="pill">${esc(state.fleet[m.ambulance].name)} · ${m.summary?.length||0} TEST patient${m.summary?.length===1?'':'s'}</span>
+  html+=`<article class="intake"><span class="pill">${esc(state.fleet[m.ambulance].name)}${m.summary?` · ${m.summary.length} TEST patient${m.summary.length===1?'':'s'}`:''}</span>
    <h2>${pending?'Incoming request':m.state==='FAILED'?'Transport paused':arrived?'At the facility':'Ambulance en route'}</h2>
-   ${m.state==='FAILED'?'<p>Restart a fresh TEST session.</p>':`
+   ${m.state==='FAILED'?'<p>Reservation frozen. Restart a fresh TEST session.</p>':`
    <p>${m.summary.map((rows,i)=>`<strong>Patient ${i+1}</strong> · ${rows.map(o=>esc(o.label)+' ('+esc(o.status)+')').join(', ')||'No coded observations'}`).join('<br>')}</p>
    <p class="fine">Reserved · ${Object.entries(t.demand).map(([k,n])=>n+' × '+esc(labels[k])).join(' · ')}</p>
    ${arrived?'':`<p><strong>${mins(pending?t.eta:m.remaining_eta)}</strong> estimated travel · TEST roads</p>`}

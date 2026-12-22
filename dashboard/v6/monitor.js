@@ -25,11 +25,11 @@ export function monitor(state,selected,{esc,dist,mins,button}){
  const issues=missions.filter(m=>['UNAVAILABLE','FAILED','NO_CAPACITY'].includes(m.state));
  const free=Object.values(state.fleet).filter(a=>a.available&&!a.offer).length;
  let html=`<p class="eyebrow">CityBrain · TEST operations</p><h1>${issues.length?'Needs attention':open.length?open.length+' active response'+(open.length>1?'s':''):'Standing by'}</h1>
- <p class="muted">${free} of ${Object.keys(state.fleet).length} ambulances free · ${missions.filter(m=>m.state==='COMPLETED').length} completed</p>`;
+ <p class="muted">${state.simulation==='FAILED_SAFE'?'Dispatch stopped':`${free} of ${Object.keys(state.fleet).length} ambulances free`} · ${missions.filter(m=>m.state==='COMPLETED').length} completed</p>`;
  if(c){
   const lamps=c.signals?[...c.signals].map(light=>`<i class="lamp ${light}" title="${light==='G'?'Protected':light==='g'?'Yield':light==='y'?'Yellow':'Red'}"></i>`).join(''):'';
   html+=`<section class="junction"><span class="eyebrow">SUMO · ${esc(state.scenario)} traffic</span>
-   <h2>${phases[c.mode]}</h2><div class="lamps" aria-label="Measured movement signals">${lamps}</div>
+   <h2>${phases[c.mode]}</h2>${c.signals?`<div class="lamps" aria-label="Measured movement signals">${lamps}</div>`:'<p class="fine">Last verified observations</p>'}
    <p class="fine">${t.background} background vehicles · ${t.queue} stopped on monitored roads · ${Math.round(t.peak_occupancy*100)}% peak occupancy</p>
    <strong>${c.grants} grants · ${c.passages} passed · ${c.restorations} restored</strong>
    ${c.history.slice(-4).reverse().map(e=>`<div class="event"><time>${e.time}s</time>${phases[e.event]}</div>`).join('')}

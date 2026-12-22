@@ -274,3 +274,27 @@ def test_sparse_junction_keeps_ordinary_cycle_during_downstream_priority(tmp_pat
         assert {'CLEARING', 'ALL_RED', 'PRIORITY', 'RETURN_YELLOW', 'RETURN_RED'} <= modes
         assert sim.corridor.grants == sim.corridor.passages == sim.corridor.restorations == 1
         assert lights.getProgram(TLS) == '0'
+
+
+def test_priority_readback_loss_withdraws_live_guidance(tmp_path):
+    with owned(tmp_path) as (c, sim):
+        key = hospital_leg(c, sim)
+        advance(sim, lambda: sim.corridor.mode == 'PRIORITY')
+        before = c.snapshot()
+        assert before['missions'][key]['junction']['phase'] == 'PRIORITY'
+        assert before['corridor']['pending'] == 1
+        sim.corridor.io.inject_failure = True
+        sim.tick()
+        assert sim.terminal
+        failed = c.snapshot()
+        m = failed['missions'][key]
+        assert m['state'] == 'FAILED' and m['arrival'] is None
+        assert 'junction' not in m and not m.get('instruction')
+        corridor = failed['corridor']
+        assert corridor['mode'] == 'FAILED_SAFE' and corridor['signals'] is None
+        assert corridor['pending'] == 0 and corridor['history'] == before['corridor']['history']
+        assert corridor['passages'] == corridor['restorations'] == 0
+        assert failed['facilities'] == before['facilities']
+        frozen = sim.connection.simulation.getTime()
+        sim.tick()
+        assert sim.connection.simulation.getTime() == frozen and c.snapshot() == failed

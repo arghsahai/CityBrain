@@ -159,12 +159,17 @@ class Coordinator:
     def fail(self):
         with self.change():
             if 'corridor' in self.state:
-                self.state['corridor'].update(mode='FAILED_SAFE',signals=None)
+                self.state['corridor'].update(mode='FAILED_SAFE', signals=None, pending=0)
             self.state.update(simulation='FAILED_SAFE',failure='Simulator stopped. No further movement/arrival is inferred. Restart a fresh TEST session.')
             for m in self.state['missions'].values():
                 if m['state'] == 'REQUESTED':
                     transport.release(self, m, 'SIMULATION_FAILED')
-                if m['state'] not in {'AT_INCIDENT','UNAVAILABLE','COMPLETED'}:m.update(state='FAILED',offer=None)
+                # Preserve measured history and the last pose, but withdraw live
+                # priority, diversion and navigation cues on every stopped leg.
+                for field in ('junction', 'route_notice', 'instruction'):
+                    m.pop(field, None)
+                if m['state'] not in {'AT_INCIDENT','UNAVAILABLE','COMPLETED'}:
+                    m.update(state='FAILED', offer=None)
             self.emit('MISSION_FAILED',reason='SUMO_CONNECTION_OR_EXECUTION_FAILURE')
 
     def assess(self,key,body):
