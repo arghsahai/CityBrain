@@ -2,6 +2,10 @@
 
 **Standing authorization, 18 December 2026.** [Owner instruction](V6_USER_AUTHORIZATION_20261218.md) supersedes all earlier intermediate approval holds below, including the 9 and 15 December scopes. Continue from the earliest unfinished M1–M5 requirement with independent verification. Personal testing remains pending. Neither Mac execution nor production readiness is established.
 
+## M4-COVERAGE-002 · 22 December · Ordinary left-turn contention
+
+On runtime 435a666, the [four observations](v6-movements-20261222/README.md) showed 2.5 and 4.5 s stopped inside the junction against slots 4 and 5. A held exit instead caused 10.5 s stopped before entry. [The regression](../tests/v6/test_v6_yield.py) independently reproduced all four traces in 13.98 s. This is a separate run after full-suite collection. No signal writes or eligibility change. Slots 2 and 3 remain unmapped, slot 4 continuously green. Keep 7732945699 observe-only pending a separate clearance and recovery contract. Package QA passed. Full-suite reporting for M4-FAIL-003 is pending.
+
 ## M4-COVERAGE-001 · 22 December · Four ordinary movements verified
 
 Started at clean 9819c3a. The [movement audit](../tools/audit_v6_movements.py) mapped signal slots 0, 1, 4 and 5 to request rows 0, 1, 2 and 3. All four owned TEST probes followed the predicted internal lane sequences and reached actual simulator arrival. The [observations](v6-movements-20261222/ordinary.json) reproduced in the regression, including the two-part left turn. Four rejection cases also passed. [Scope and timings](V6_SIGNAL_REVIEW.md). No signal or network changes. Additional shared-approach conflicts and the permanent green on slot 4 require separate clearance, simultaneous movement and recovery checks. Keep 7732945699 observe-only.

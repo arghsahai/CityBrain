@@ -1,0 +1,260 @@
+{
+  "junction": "7732945699",
+  "network_sha256": "56df2c21ece2915a6c7c98c498b5f387336f73e498d7d19c30f9f280a6212433",
+  "phase": "GgrrGG",
+  "max_probe_speed_mps": 3,
+  "cases": {
+    "alone": {
+      "1": {
+        "route": [
+          "30424374#15",
+          "828342699"
+        ],
+        "transitions": [
+          {
+            "time_s": 0.5,
+            "lane": "30424374#15_0",
+            "stopped": false,
+            "position_m": 48.31
+          },
+          {
+            "time_s": 8.0,
+            "lane": ":7732945699_1_0",
+            "stopped": false,
+            "position_m": 1.45
+          },
+          {
+            "time_s": 8.5,
+            "lane": ":7732945699_4_0",
+            "stopped": false,
+            "position_m": 0.21
+          },
+          {
+            "time_s": 11.5,
+            "lane": "828342699_0",
+            "stopped": false,
+            "position_m": 0.25
+          }
+        ],
+        "stopped_on_approach_s": 0,
+        "stopped_inside_s": 0,
+        "arrival_s": 16.5
+      }
+    },
+    "4": {
+      "1": {
+        "route": [
+          "30424374#15",
+          "828342699"
+        ],
+        "transitions": [
+          {
+            "time_s": 0.5,
+            "lane": "30424374#15_0",
+            "stopped": false,
+            "position_m": 48.31
+          },
+          {
+            "time_s": 8.0,
+            "lane": ":7732945699_1_0",
+            "stopped": false,
+            "position_m": 1.45
+          },
+          {
+            "time_s": 9.0,
+            "lane": ":7732945699_1_0",
+            "stopped": true,
+            "position_m": 2.64
+          },
+          {
+            "time_s": 11.5,
+            "lane": ":7732945699_4_0",
+            "stopped": false,
+            "position_m": 0.55
+          },
+          {
+            "time_s": 15.0,
+            "lane": "828342699_0",
+            "stopped": false,
+            "position_m": 1.07
+          }
+        ],
+        "stopped_on_approach_s": 0,
+        "stopped_inside_s": 2.5,
+        "arrival_s": 20.0
+      },
+      "4": {
+        "route": [
+          "-30424374#16",
+          "828342699"
+        ],
+        "transitions": [
+          {
+            "time_s": 0.5,
+            "lane": "-30424374#16_0",
+            "stopped": false,
+            "position_m": 139.64
+          },
+          {
+            "time_s": 8.5,
+            "lane": ":7732945699_2_0",
+            "stopped": false,
+            "position_m": 0.95
+          },
+          {
+            "time_s": 11.5,
+            "lane": "828342699_0",
+            "stopped": false,
+            "position_m": 1.01
+          }
+        ],
+        "stopped_on_approach_s": 0,
+        "stopped_inside_s": 0,
+        "arrival_s": 16.5
+      }
+    },
+    "5": {
+      "1": {
+        "route": [
+          "30424374#15",
+          "828342699"
+        ],
+        "transitions": [
+          {
+            "time_s": 0.5,
+            "lane": "30424374#15_0",
+            "stopped": false,
+            "position_m": 48.31
+          },
+          {
+            "time_s": 8.0,
+            "lane": ":7732945699_1_0",
+            "stopped": false,
+            "position_m": 1.45
+          },
+          {
+            "time_s": 9.0,
+            "lane": ":7732945699_1_0",
+            "stopped": true,
+            "position_m": 2.64
+          },
+          {
+            "time_s": 13.5,
+            "lane": ":7732945699_4_0",
+            "stopped": false,
+            "position_m": 0.55
+          },
+          {
+            "time_s": 16.5,
+            "lane": "828342699_0",
+            "stopped": false,
+            "position_m": 0.39
+          }
+        ],
+        "stopped_on_approach_s": 0,
+        "stopped_inside_s": 4.5,
+        "arrival_s": 21.5
+      },
+      "5": {
+        "route": [
+          "-30424374#16",
+          "-30424374#15"
+        ],
+        "transitions": [
+          {
+            "time_s": 0.5,
+            "lane": "-30424374#16_0",
+            "stopped": false,
+            "position_m": 139.64
+          },
+          {
+            "time_s": 8.5,
+            "lane": ":7732945699_3_0",
+            "stopped": false,
+            "position_m": 0.95
+          },
+          {
+            "time_s": 12.0,
+            "lane": "-30424374#15_0",
+            "stopped": false,
+            "position_m": 0.38
+          }
+        ],
+        "stopped_on_approach_s": 0,
+        "stopped_inside_s": 0,
+        "arrival_s": 17.0
+      }
+    },
+    "blocked": {
+      "1": {
+        "route": [
+          "30424374#15",
+          "828342699"
+        ],
+        "transitions": [
+          {
+            "time_s": 0.5,
+            "lane": "30424374#15_0",
+            "stopped": false,
+            "position_m": 48.31
+          },
+          {
+            "time_s": 8.5,
+            "lane": "30424374#15_0",
+            "stopped": true,
+            "position_m": 68.21
+          },
+          {
+            "time_s": 19.0,
+            "lane": ":7732945699_1_0",
+            "stopped": false,
+            "position_m": 0.55
+          },
+          {
+            "time_s": 20.0,
+            "lane": ":7732945699_4_0",
+            "stopped": false,
+            "position_m": 0.61
+          },
+          {
+            "time_s": 23.0,
+            "lane": "828342699_0",
+            "stopped": false,
+            "position_m": 0.65
+          }
+        ],
+        "stopped_on_approach_s": 10.5,
+        "stopped_inside_s": 0,
+        "arrival_s": 28.0
+      },
+      "blocker": {
+        "route": [
+          "828342699"
+        ],
+        "transitions": [
+          {
+            "time_s": 0.5,
+            "lane": "828342699_0",
+            "stopped": false,
+            "position_m": 5.0
+          },
+          {
+            "time_s": 2.5,
+            "lane": "828342699_0",
+            "stopped": true,
+            "position_m": 8.0
+          },
+          {
+            "time_s": 18.5,
+            "lane": "828342699_0",
+            "stopped": false,
+            "position_m": 8.65
+          }
+        ],
+        "stopped_on_approach_s": 0,
+        "stopped_inside_s": 0,
+        "arrival_s": 29.0
+      }
+    }
+  }
+}
