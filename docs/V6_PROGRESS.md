@@ -2,6 +2,10 @@
 
 **Standing authorization, 18 December 2026.** [Owner instruction](V6_USER_AUTHORIZATION_20261218.md) supersedes all earlier intermediate approval holds below, including the 9 and 15 December scopes. Continue from the earliest unfinished M1–M5 requirement with independent verification. Personal testing remains pending. Neither Mac execution nor production readiness is established.
 
+## M4-FAIL-004 · 22 December · Lost restoration read-back verified
+
+[Two additional regressions](../tests/v6/test_v6_corridor.py) lost read-back after the actual TraCI program restoration command. In both cases the session froze with one attempt, no verified restoration, the accepted capacity unchanged and no further movement. The prior measured passage was preserved in the successful crossing case. The simulated blocked exit during clearance caused cancellation with zero grants and passages. Both checks passed in 49.75 s, separately from the earlier full-suite collection. No new defect or runtime change. Next publish the full regression and release records.
+
 ## M4-COVERAGE-002 · 22 December · Ordinary left-turn contention
 
 On runtime 435a666, the [four observations](v6-movements-20261222/README.md) showed 2.5 and 4.5 s stopped inside the junction against slots 4 and 5. A held exit instead caused 10.5 s stopped before entry. [The regression](../tests/v6/test_v6_yield.py) independently reproduced all four traces in 13.98 s. This is a separate run after full-suite collection. No signal writes or eligibility change. Slots 2 and 3 remain unmapped, slot 4 continuously green. Keep 7732945699 observe-only pending a separate clearance and recovery contract. Package QA passed. Full-suite reporting for M4-FAIL-003 is pending.

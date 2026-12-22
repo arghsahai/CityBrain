@@ -298,3 +298,48 @@ def test_priority_readback_loss_withdraws_live_guidance(tmp_path):
         frozen = sim.connection.simulation.getTime()
         sim.tick()
         assert sim.connection.simulation.getTime() == frozen and c.snapshot() == failed
+
+
+@pytest.mark.parametrize('cancel', [False, True], ids=['after-passage', 'after-cancellation'])
+def test_unconfirmed_restore_never_publishes_success(tmp_path, monkeypatch, cancel):
+    """Lose read-back after the real TraCI restore, before the worker can verify it."""
+    with owned(tmp_path) as (c, sim):
+        key = hospital_leg(c, sim)
+        controller = sim.corridor
+        advance(sim, lambda: controller.mode == 'CLEARING')
+        if cancel:
+            monkeypatch.setattr(controller, 'blocked', lambda lane: True)
+        mode = 'ALL_RED' if cancel else 'RETURN_RED'
+        advance(sim, lambda: controller.mode == mode)
+        io = controller.io
+        restore = io.restore
+        attempts = []
+
+        def lose_reply(phase, remaining):
+            restore(phase, remaining)
+            attempts.append(sim.connection.simulation.getTime())
+            io.inject_failure = True
+
+        monkeypatch.setattr(io, 'restore', lose_reply)
+        for _ in range(24):
+            before = c.snapshot()
+            sim.tick()
+            if sim.terminal:
+                break
+        assert sim.terminal and len(attempts) == 1
+        assert attempts[0] == before['time'] + .5 >= controller.since + 2
+        failed = c.snapshot()
+        assert failed['simulation'] == 'FAILED_SAFE' and failed['time'] == before['time']
+        assert failed['missions'][key]['state'] == 'FAILED'
+        assert failed['facilities'] == before['facilities']
+        corridor = failed['corridor']
+        assert corridor['mode'] == 'FAILED_SAFE' and corridor['signals'] is None
+        assert corridor['restorations'] == controller.restorations == 0
+        assert corridor['passages'] == corridor['grants'] == (0 if cancel else 1)
+        assert corridor['history'] == before['corridor']['history']
+        events = [row['event'] for row in corridor['history']]
+        assert ('CANCELLED' if cancel else 'PASSED') in events
+        assert 'RESTORED' not in events
+        sim.tick()
+        assert len(attempts) == 1 and sim.connection.simulation.getTime() == attempts[0]
+        assert c.snapshot() == failed
