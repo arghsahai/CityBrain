@@ -2,6 +2,14 @@
 
 **Standing authorization, 18 December 2026.** [Owner instruction](V6_USER_AUTHORIZATION_20261218.md) supersedes all earlier intermediate approval holds below, including the 9 and 15 December scopes. Continue from the earliest unfinished M1–M5 requirement with independent verification. Personal testing remains pending. Neither Mac execution nor production readiness is established.
 
+## M1-FOCUS-001 · 22 December · Crew offer focus fixed
+
+The damaged-response browser run timed out when repeated countdown updates detached the Accept button. At normal speed Chromium moved keyboard focus from Accept to the page body between 118 and 117 seconds remaining. The crew screen now updates the countdown text in place. A changed offer ID still replaces the controls and binds the new offer. The same normal-speed check kept focus. All eight damaged-response cases passed in Chromium with no page errors. The four acceptance cases each checked focus across a live countdown change. The script waits for the enabled acknowledgment instead of sampling it after an arbitrary 400 ms. No controller or backend change. Full regression and updated package verification pending.
+
+## M3-QA-001 · Browser timing investigation in progress
+
+The four-tab transport script timed out waiting for EN_ROUTE after the hospital acknowledged a damaged acceptance reply and selected Prepare. Reproduce the sequence while observing simulator times from acceptance through arrival. Inspect the reported state before changing the test or runtime. The independently extracted journey and normal corridor script passed.
+
 ## M4-FAIL-004 · 22 December · Lost restoration read-back verified
 
 [Two additional regressions](../tests/v6/test_v6_corridor.py) lost read-back after the actual TraCI program restoration command. In both cases the session froze with one attempt, no verified restoration, the accepted capacity unchanged and no further movement. The prior measured passage was preserved in the successful crossing case. The simulated blocked exit during clearance caused cancellation with zero grants and passages. Both checks passed in 49.75 s, separately from the earlier full-suite collection. No new defect or runtime change. Next publish the full regression and release records.

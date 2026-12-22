@@ -70,7 +70,7 @@ function render(){
    else if(Object.values(state.missions).some(x=>x.ambulance===ambulance&&x.state==='COMPLETED'))html+='<p class="pill">Handover complete · Ready for dispatch</p> ';
    html+='<span class="pill">● Available</span><h1 style="margin-top:16px">Ready when needed.</h1><p class="muted">New offers appear automatically. Keep this workspace open while a citizen reports a TEST incident.</p><p class="fine">Staged synthetic position. Movement begins only after acceptance in the owned SUMO simulation.</p>';}
   else if(m.state==='OFFERED'){
-   const r=m.offer.route;html+=`<p class="eyebrow">New incident offer</p><h1>A TEST accident nearby</h1><div class="stats"><div><strong>${mins(r.eta_seconds)}</strong><small>Estimated journey</small></div><div><strong>${dist(r.components.reduce((n,c)=>n+c.distance_m,0))}</strong><small>Legal road route</small></div></div><p class="muted">${esc(m.reason)}</p><div class="row">${button('decline','Decline','secondary')}${button('accept','Accept & navigate','primary')}</div><p class="fine">Offer expires in ${Math.max(0,Math.ceil(m.offer.expires-state.time))} simulation seconds. Declines and timeouts try another available resource.</p>`;
+   const r=m.offer.route;html+=`<p class="eyebrow">New incident offer</p><h1>A TEST accident nearby</h1><div class="stats"><div><strong>${mins(r.eta_seconds)}</strong><small>Estimated journey</small></div><div><strong>${dist(r.components.reduce((n,c)=>n+c.distance_m,0))}</strong><small>Legal road route</small></div></div><p class="muted">${esc(m.reason)}</p><div class="row">${button('decline','Decline','secondary')}${button('accept','Accept & navigate','primary')}</div><p class="fine">Offer expires in <span id="offer-seconds"></span> simulation seconds. Declines and timeouts try another available resource.</p>`;
   }else if(['STARTING','EN_ROUTE'].includes(m.state)){
    panel.classList.add('navigation');html=handle+`<p class="eyebrow">${esc(state.fleet[ambulance].name)} · Approximate maneuver</p><div class="maneuver">${esc(m.instruction||'Verifying the route in SUMO…')}</div><div class="stats"><div><strong>${mins(m.remaining_eta??m.route.eta_seconds)}</strong><small>Estimated · simulation time</small></div><div><strong>${dist(m.remaining_distance??m.route.components.reduce((n,c)=>n+c.distance_m,0))}</strong><small>Remaining</small></div></div><div class="destination">◉ ${esc(m.transport?.name||'Reported TEST incident')}</div>${guidance(m)}<div class="nav-meta"><span>${state.fleet[ambulance].source==='ACTUAL_SUMO'?'Actual SUMO · '+state.fleet[ambulance].measured_at.toFixed(1)+'s':'Awaiting actual position'}</span><span>${m.route_verified?'Route read-back verified':'Starting SUMO vehicle'}</span></div><p class="fine">TEST guidance, not field-validated. Free-flow estimates where unobserved; ${state.corridor?.enabled?'Simulated priority only.':'Normal signals.'}</p>`;
   }else if(m.state==='REQUESTED'){
@@ -87,16 +87,22 @@ function render(){
  }else if(role==='control'){
   html+=monitor(state,monitored()?.id,{esc,dist,mins,button});
  }else html+=hospitalHTML(state,facility,{esc,mins,button,canWrite:writable()});
+ // Keep the active offer controls mounted across countdown ticks. The offer ID
+ // still participates in the render key so a replacement rebinds the actions.
+ function updateCountdown(){
+  const clock=$('#offer-seconds'),offer=crewMission()?.offer;
+  if(clock&&offer)clock.textContent=String(Math.max(0,Math.ceil(offer.expires-state.time)));
+ }
  const previous=$('#ambulance');
  if(state.simulation!=='FAILED_SAFE'&&(pointerHeld||document.activeElement===previous||
     (panel.contains(document.activeElement)&&document.activeElement.tagName==='TEXTAREA')))return;
  const key=(active()?.id||crewMission()?.id||'')+'|'+(crewMission()?.offer?.id||'')+'|'+html;
- if(lastHTML===key){showNotice();return;}
+ if(lastHTML===key){updateCountdown();showNotice();return;}
  const focused=document.activeElement,focusSelector=focused?.id=="crew-review"?'#crew-review':focused?.dataset.requirement?`[data-requirement="${focused.dataset.requirement}"][data-patient="${focused.dataset.patient}"]`:null;
  const inventory=$('#inventory');
  const draft=inventory?.open&&!busy?new FormData($('#resources')):null;
  const revision=$('#resources')?.dataset.revision;
- lastHTML=key;panel.innerHTML=html;const stage=role==='crew'&&crewMission()?.state==='AT_INCIDENT'?crewMission().id+'|'+(crewMission().assessment?.phase||'DRAFT')+'|'+(crewMission().assessment?.selected?.id||''):'';if(stage!==assessmentStage){assessmentStage=stage;panel.scrollTop=0;}showNotice();
+ lastHTML=key;panel.innerHTML=html;updateCountdown();const stage=role==='crew'&&crewMission()?.state==='AT_INCIDENT'?crewMission().id+'|'+(crewMission().assessment?.phase||'DRAFT')+'|'+(crewMission().assessment?.selected?.id||''):'';if(stage!==assessmentStage){assessmentStage=stage;panel.scrollTop=0;}showNotice();
  $('#example')?.addEventListener('click',()=>{locationRequest++;pin=[...state.example];confirmed=false;error='';render();draw();focus(pin);});
  $('#confirm')?.addEventListener('click',()=>{locationRequest++;confirmed=true;render();});$('#change')?.addEventListener('click',()=>{locationRequest++;pin=null;confirmed=false;command=null;error='';render();focus(state.example);});
  $('#report')?.addEventListener('click',()=>{command??=crypto.randomUUID();write('report',{command,coordinates:pin,confirmed:true});});

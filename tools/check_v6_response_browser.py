@@ -30,9 +30,16 @@ async def main(output):
      await ctx.route('**/api/v6/'+path,corrupt)
      if damage=='decode-interrupted':
       await page.evaluate("""() => {const original=window.fetch;window.fetch=async (...args)=>{const r=await original(...args);if(args[1]?.method==='POST'){r.json=async()=>{await r.text();throw new TypeError('Response body interrupted after headers');};}return r;};}""")
+     if action=='accept':
+      await page.locator('#accept:enabled').focus()
+      remaining=await page.locator('#offer-seconds').inner_text()
+      await page.wait_for_function("start=>Number(document.querySelector('#offer-seconds')?.textContent)<start",arg=int(remaining))
+      assert await page.locator('#accept:focus').count()==1,'Countdown dropped keyboard focus'
      await page.get_by_role('button',name='Send TEST report' if action=='report' else 'Accept & navigate').click()
-     await until(lambda:bool(committed));await page.wait_for_timeout(400)
-     ack=page.get_by_role('button',name='I reviewed the refreshed state');protected=await ack.count()==1
+     await until(lambda:bool(committed))
+     ack=page.get_by_role('button',name='I reviewed the refreshed state')
+     await page.locator('#ack:enabled').wait_for()
+     protected=await ack.count()==1
      if protected:
       await ack.wait_for();assert await ack.is_enabled()
       if action=='accept':
