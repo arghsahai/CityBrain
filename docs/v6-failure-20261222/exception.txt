@@ -1,0 +1,2 @@
+ Retrying in 1 seconds
+PASS: recovered dispatch, stale offer withdrawn, new acceptance and verified SUMO diversion

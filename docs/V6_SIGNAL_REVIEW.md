@@ -49,3 +49,32 @@ This verifies isolation for one route and demand profile. Keep 7732945699 under 
 | 5 | 3 | 3_0 | 1 | none | 4 | 214.5 → 218.5 |
 
 The audit compares SUMO's incoming connection order with the final internal lane in the junction's ordered list. It verifies via lanes, route and approach link, measured lane transitions and actual arrival. Two right-of-way entries for slot 1 refer to the same opposing approach lane. Keeping both entries preserves the two distinct movements. Internal conflict read-back also pairs movements sharing the same approach. These observations do not prove concurrent clearance, pedestrian safety or recovery across controllers. Slots 2 and 3 have no controlled link. Keep this signal under ordinary control.
+
+## M4-FAIL-003 · Interrupted priority, 22 December
+
+The initial regression reached hospital navigation and priority at 107 s. Injecting loss of read-back for the next step correctly stopped the worker. However the last committed mission still had a live priority badge and maneuver, Citizen claimed ongoing care and the receiving facility displayed zero patients because its summary was withheld. The authoritative failure transaction now withdraws pending requests and live guidance. The map hides the active route. Prior measured positions and successful read-backs remain historical observations. The crew cannot confirm arrival and the accepted reservation stays frozen.
+
+| Workspace | Before | After |
+|---|---|---|
+| Citizen | [Continuing care](v6-failure-20261222/before-citizen.png) | [Journey paused](v6-failure-20261222/after-citizen.png) |
+| Crew | [Highlighted route](v6-failure-20261222/before-crew.png) | [Navigation paused](v6-failure-20261222/after-crew.png) |
+| Hospital | [Incorrect zero count](v6-failure-20261222/before-hospital.png) | [Frozen reservation](v6-failure-20261222/after-hospital.png) |
+| Monitor | [Stale priority badge](v6-failure-20261222/before-control.png) | [Restoration unverified](v6-failure-20261222/after-control.png) |
+
+Run each check in a new directory from the repository root using the Cloud venv.
+
+```bash
+python -m pytest -q tests/v6/test_v6_corridor.py -k withdraws
+PYTHONPATH=. python tools/check_v6_corridor_browser.py --interrupt --output NEW_FAILURE_DIRECTORY
+PYTHONPATH=. python tools/check_v6_corridor_browser.py --output NEW_NORMAL_DIRECTORY
+```
+
+The [interrupted run](v6-failure-20261222/interrupt.json) stopped SUMO at 107.5 s. The last verified application snapshot remained at 107 s because the failed tick rolled back. A further tick did not advance the simulator. There was no observed passage or verified restoration. This test uses a simulated connection fault, without commanding any other signal. The [uninterrupted run](v6-failure-20261222/normal.json) observed passage at 110.5 s, restoration at 124 s and handover at 142.5 s.
+
+## M4-FAIL-004 · Recovery read-back, 22 December
+
+Run `python -m pytest -q tests/v6/test_v6_corridor.py -k unconfirmed_restore`. The test lets the original adapter issue the restoration commands to owned SUMO and injects read-back loss before the worker can verify program, phase, indications and next switch. On the ordinary priority journey the last committed state included a measured passage. In the second case an injected blocked-exit observation during clearance caused cancellation with no grant or passage. Both runs preserved prior history, froze accepted inventory, stopped after a single restore attempt and withheld restoration and live indications. Retrying the tick produced no further movement. This tests the failure response only. It cannot certify what happened to the signal after loss of observation.
+
+## M4-COVERAGE-002 · Ordinary traffic and exit blockage
+
+[Four new traces and the reproduction procedure](v6-movements-20261222/README.md) distinguish waiting inside the left turn from waiting outside a blocked junction. This distinction matters for clearance. A vehicle can still be occupying an internal lane even when no new vehicles are entering. Signal 7732945699 remains observe-only.

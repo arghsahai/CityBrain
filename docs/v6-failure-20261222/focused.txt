@@ -1,0 +1,13 @@
+Movement, corridor, eligibility, and previous priority controller regressions
+33 passed in 355.60s (0:05:55)
+New active grant read-back loss regression before the fix
+FAILED tests/v6/test_v6_corridor.py::test_priority_readback_loss_withdraws_live_guidance
+1 failed, 16 deselected in 27.62s
+After the fix
+1 passed, 16 deselected in 34.51s
+
+Additional focused checks collected after the full regression started
+Left-turn contention
+1 passed in 13.98s
+Recovery after passage and cancellation
+2 passed, 17 deselected in 49.75s

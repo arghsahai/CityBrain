@@ -1,0 +1,45 @@
+{
+  "cases": [
+    {
+      "first": "hospital",
+      "actions": [
+        {
+          "action": "PREPARE",
+          "expected": 2,
+          "sent": 2,
+          "status": 200,
+          "error": null
+        },
+        {
+          "action": "CONFIRM_HOSPITAL",
+          "expected": 3,
+          "sent": 2,
+          "status": 400,
+          "error": "REQUEST_CHANGED"
+        }
+      ],
+      "state": "ARRIVAL_DETECTED"
+    },
+    {
+      "first": "crew",
+      "actions": [
+        {
+          "action": "CONFIRM_HOSPITAL",
+          "expected": 2,
+          "sent": 2,
+          "status": 200,
+          "error": null
+        },
+        {
+          "action": "PREPARE",
+          "expected": 3,
+          "sent": 2,
+          "status": 400,
+          "error": "REQUEST_CHANGED"
+        }
+      ],
+      "state": "AT_HOSPITAL"
+    }
+  ],
+  "errors": []
+}

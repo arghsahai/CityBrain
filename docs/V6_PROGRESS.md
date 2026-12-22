@@ -2,13 +2,15 @@
 
 **Standing authorization, 18 December 2026.** [Owner instruction](V6_USER_AUTHORIZATION_20261218.md) supersedes all earlier intermediate approval holds below, including the 9 and 15 December scopes. Continue from the earliest unfinished M1–M5 requirement with independent verification. Personal testing remains pending. Neither Mac execution nor production readiness is established.
 
+## M3-REV-001 and M3-QA-001 · 22 December · Arrival handover fixed in both orders
+
+A delayed review of a damaged hospital acknowledgment exposed a timing assumption in the transport browser script. It now measures actual movement immediately after acceptance. At arrival a second defect prevented handover. [Both action orders](v6-failure-20261222/order-before.json) sent revision 2 after the other workspace had committed revision 3. The screen labels stayed the same, so the callbacks stayed stale. The crew and hospital render keys now track each displayed transport ticket and revision. No automatic retry or server guard change.
+
+[Both orders passed](v6-failure-20261222/order-after.json). The separate [four-role workflow](v6-failure-20261222/transport.json) measured five positions, second arrival at 201 s and handover at 209.5 s with one occupied bed. [Reproduction, earlier failures and screenshots](v6-failure-20261222/README.md) include one earlier incident confirmation timeout during concurrent testing whose cause remains uncertain. First full regression returned 790 passed and the historical failure. Next verify the updated package and finish expanded regression.
+
 ## M1-FOCUS-001 · 22 December · Crew offer focus fixed
 
 The damaged-response browser run timed out when repeated countdown updates detached the Accept button. At normal speed Chromium moved keyboard focus from Accept to the page body between 118 and 117 seconds remaining. The crew screen now updates the countdown text in place. A changed offer ID still replaces the controls and binds the new offer. The same normal-speed check kept focus. All eight damaged-response cases passed in Chromium with no page errors. The four acceptance cases each checked focus across a live countdown change. The script waits for the enabled acknowledgment instead of sampling it after an arbitrary 400 ms. No controller or backend change. Full regression and updated package verification pending.
-
-## M3-QA-001 · Browser timing investigation in progress
-
-The four-tab transport script timed out waiting for EN_ROUTE after the hospital acknowledged a damaged acceptance reply and selected Prepare. Reproduce the sequence while observing simulator times from acceptance through arrival. Inspect the reported state before changing the test or runtime. The independently extracted journey and normal corridor script passed.
 
 ## M4-FAIL-004 · 22 December · Lost restoration read-back verified
 

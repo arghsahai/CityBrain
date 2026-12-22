@@ -96,7 +96,13 @@ function render(){
  const previous=$('#ambulance');
  if(state.simulation!=='FAILED_SAFE'&&(pointerHeld||document.activeElement===previous||
     (panel.contains(document.activeElement)&&document.activeElement.tagName==='TEXTAREA')))return;
- const key=(active()?.id||crewMission()?.id||'')+'|'+(crewMission()?.offer?.id||'')+'|'+html;
+ // Arrival confirmation and preparation can change the other tab's action
+ // revision without changing its labels. Rebind only the displayed requests.
+ const assigned=crewMission();
+ const requests=role==='hospital'?Object.values(state.missions).filter(m=>m.transport?.facility===facility&&m.state!=='COMPLETED'):
+  role==='crew'&&assigned?.transport?[assigned]:[];
+ const bindings=requests.map(m=>[m.id,m.transport.ticket,m.transport.revision]);
+ const key=JSON.stringify([active()?.id||assigned?.id,assigned?.offer?.id,bindings])+'|'+html;
  if(lastHTML===key){updateCountdown();showNotice();return;}
  const focused=document.activeElement,focusSelector=focused?.id=="crew-review"?'#crew-review':focused?.dataset.requirement?`[data-requirement="${focused.dataset.requirement}"][data-patient="${focused.dataset.patient}"]`:null;
  const inventory=$('#inventory');

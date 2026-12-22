@@ -1,0 +1,27 @@
+response
+playwright._impl._errors.TimeoutError: Locator.click: Timeout 30000ms exceeded.
+- waiting for get_by_role("button", name="Accept & navigate")
+- element was detached from the DOM, retrying
+- element was detached from the DOM, retrying
+- element was detached from the DOM, retrying
+- element was detached from the DOM, retrying
+- element was detached from the DOM, retrying
+- element was detached from the DOM, retrying
+transport
+await until(lambda:c.snapshot()['missions'][key]['state']=='EN_ROUTE')
+AssertionError: Timed out waiting for actual backend condition
+delay
+ack visible 205.5 203.0 EN_ROUTE None
+delayed acknowledgment 246.0 203.0 ARRIVAL_DETECTED {'source': 'SUMO_ARRIVED_ID', 'time': 246.0, 'route_verified': True}
+after prepare 250.5 203.0 ARRIVAL_DETECTED {'source': 'SUMO_ARRIVED_ID', 'time': 246.0, 'route_verified': True}
+await until(lambda:c.snapshot()['missions'][key]['state']=='EN_ROUTE',2)
+AssertionError: Timed out waiting for actual backend condition
+transport2
+playwright._impl._errors.TimeoutError: Locator.click: Timeout 90000ms exceeded.
+- waiting for locator("#arrive")
+- element is not enabled
+- element is not enabled
+- element is not enabled
+transport3
+playwright._impl._errors.TimeoutError: Locator.click: Timeout 30000ms exceeded.
+- waiting for locator("[id^=HANDOVER-]")

@@ -1,0 +1,2 @@
+focus-before Offer expires in 118 simulation seconds. Declines and timeouts try another available resource. Offer expires in 117 simulation seconds. Declines and timeouts try another available resource. BODY
+focus-after Offer expires in 118 simulation seconds. Declines and timeouts try another available resource. Offer expires in 117 simulation seconds. Declines and timeouts try another available resource. BUTTON

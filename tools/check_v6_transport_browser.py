@@ -66,19 +66,40 @@ async def main(output):
                 await route.fulfill(status=200,content_type='application/json',body='{')
             await hospital.route('**/api/v6/hospital',damaged)
             await hospital.locator('[id^=ACCEPT-]').click()
-            await hospital.locator('#ack').wait_for()
-            assert await hospital.locator('[id^=PREPARE-]').is_disabled()
-            await hospital.unroute('**/api/v6/hospital',damaged)
-            await hospital.locator('#ack').click()
-            await hospital.locator('[id^=PREPARE-]').click()
-            await until(lambda:c.snapshot()['missions'][key]['state']=='EN_ROUTE')
+            # The committed acceptance starts the second leg, even while the
+            # hospital is reviewing a damaged reply. Observe it immediately.
+            def mission():
+                return c.snapshot()['missions'][key]
+
+            await until(lambda:mission()['state']=='EN_ROUTE')
+            assert mission()['leg']=='hospital' and mission()['route_verified']
+            vehicle=mission()['ambulance']
             poses=set()
             for _ in range(5):
-                poses.add(tuple(c.snapshot()['fleet']['TEST-1']['position']['coordinates']))
+                ambulance=c.snapshot()['fleet'][vehicle]
+                assert ambulance['source']=='ACTUAL_SUMO'
+                poses.add(tuple(ambulance['position']['coordinates']))
                 await asyncio.sleep(.2)
             assert len(poses)>1
+            await hospital.locator('#ack:enabled').wait_for()
+            prepare=hospital.locator('[id^=PREPARE-]')
+            assert await prepare.is_disabled()
+            await hospital.unroute('**/api/v6/hospital',damaged)
             await shot(crew,'hospital-leg',390,True)
             await shot(monitor,'monitor',1440)
+
+            # Deliberately acknowledge late. Arrival must be independently
+            # measured, and neither preparation nor handover may be inferred.
+            await crew.locator('#hospital-arrive').wait_for(timeout=90000)
+            arrived=mission()
+            assert arrived['state']=='ARRIVAL_DETECTED'
+            assert arrived['arrival']['source']=='SUMO_ARRIVED_ID' and arrived['arrival']['route_verified']
+            assert not arrived['transport']['prepared'] and await prepare.is_disabled()
+            await hospital.locator('#ack').click()
+            await prepare.click()
+            await until(lambda:mission()['transport']['prepared'])
+            assert mission()['state']=='ARRIVAL_DETECTED'
+            assert await hospital.locator('[id^=HANDOVER-]').count()==0
             await crew.locator('#hospital-arrive').click(timeout=90000)
             await hospital.locator('[id^=HANDOVER-]').click()
             await crew.get_by_text('Handover complete · Ready for dispatch').wait_for()
@@ -91,7 +112,8 @@ async def main(output):
             await browser.close()
             result=dict(status='PASS',arrival=m['arrival'],incident=m['incident_arrival'],
                         measured_hospital_positions=len(poses),completed=m['completed'],
-                        disconnect_and_uncertain_accept=True,occupied_beds=1,errors=errors,external=external)
+                        disconnect_and_uncertain_accept=True,arrival_before_ack=True,
+                        accepted=arrived['transport']['accepted'],occupied_beds=1,errors=errors,external=external)
             (output/'result.json').write_text(json.dumps(result,indent=2)+'\n')
             print(result)
 
