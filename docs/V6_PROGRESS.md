@@ -1,6 +1,12 @@
-# V6 active checkpoint · 21 December 2026
+# V6 active checkpoint · 22 December 2026
 
 **Standing authorization, 18 December 2026.** [Owner instruction](V6_USER_AUTHORIZATION_20261218.md) supersedes all earlier intermediate approval holds below, including the 9 and 15 December scopes. Continue from the earliest unfinished M1–M5 requirement with independent verification. Personal testing remains pending. Neither Mac execution nor production readiness is established.
+
+## M4-COVERAGE-001 · 22 December · Four ordinary movements verified
+
+Started at clean 9819c3a. The [movement audit](../tools/audit_v6_movements.py) mapped signal slots 0, 1, 4 and 5 to request rows 0, 1, 2 and 3. All four owned TEST probes followed the predicted internal lane sequences and reached actual simulator arrival. The [observations](v6-movements-20261222/ordinary.json) reproduced in the regression, including the two-part left turn. Four rejection cases also passed. [Scope and timings](V6_SIGNAL_REVIEW.md). No signal or network changes. Additional shared-approach conflicts and the permanent green on slot 4 require separate clearance, simultaneous movement and recovery checks. Keep 7732945699 observe-only.
+
+**M4-FAIL-003 · independent runtime fix in progress.** At the reviewed downstream junction, injected read-back loss during priority reproduced stale guidance and a contradictory citizen status. The browser and coordinator regressions failed on the prior runtime. Working files include coordinator.py, the four-role dashboard, test_v6_corridor.py and check_v6_corridor_browser.py. Initial corrected checks passed. Next verify the normal journey and publish the failure fix independently, then test a clean source package. Broader regression in progress.
 
 ## AUTH-018 · Scheduled development and review
 

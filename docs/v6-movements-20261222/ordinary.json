@@ -1,0 +1,183 @@
+{
+  "junction": "7732945699",
+  "network_sha256": "56df2c21ece2915a6c7c98c498b5f387336f73e498d7d19c30f9f280a6212433",
+  "sumo": "SUMO 1.27.1",
+  "mode": "ordinary program only",
+  "max_probe_speed_mps": 3,
+  "movements": [
+    {
+      "slot": 0,
+      "request": 0,
+      "incoming": "30424374#15_0",
+      "internal": [
+        ":7732945699_0_0"
+      ],
+      "outgoing": "30424374#16_0",
+      "foes": [],
+      "yield_to": [],
+      "internal_foes": {
+        ":7732945699_0_0": [
+          ":7732945699_1_0",
+          ":7732945699_4_0"
+        ]
+      },
+      "additional_internal_conflicts": [
+        1
+      ],
+      "transitions": [
+        {
+          "time_s": 0.5,
+          "lane": "30424374#15_0",
+          "signal": "GgrrGG"
+        },
+        {
+          "time_s": 20.5,
+          "lane": ":7732945699_0_0",
+          "signal": "GgrrGG"
+        },
+        {
+          "time_s": 24.5,
+          "lane": "30424374#16_0",
+          "signal": "GgrrGG"
+        }
+      ],
+      "arrived_s": 31.0
+    },
+    {
+      "slot": 1,
+      "request": 1,
+      "incoming": "30424374#15_0",
+      "internal": [
+        ":7732945699_1_0",
+        ":7732945699_4_0"
+      ],
+      "outgoing": "828342699_0",
+      "foes": [
+        4,
+        5
+      ],
+      "yield_to": [
+        4,
+        5
+      ],
+      "internal_foes": {
+        ":7732945699_1_0": [
+          ":7732945699_0_0",
+          ":7732945699_2_0",
+          ":7732945699_3_0"
+        ],
+        ":7732945699_4_0": [
+          ":7732945699_0_0",
+          ":7732945699_2_0",
+          ":7732945699_3_0"
+        ]
+      },
+      "additional_internal_conflicts": [
+        0
+      ],
+      "transitions": [
+        {
+          "time_s": 31.5,
+          "lane": "30424374#15_0",
+          "signal": "GgrrGG"
+        },
+        {
+          "time_s": 91.0,
+          "lane": ":7732945699_1_0",
+          "signal": "GgrrGG"
+        },
+        {
+          "time_s": 92.0,
+          "lane": ":7732945699_4_0",
+          "signal": "GgrrGG"
+        },
+        {
+          "time_s": 95.0,
+          "lane": "828342699_0",
+          "signal": "GgrrGG"
+        }
+      ],
+      "arrived_s": 101.5
+    },
+    {
+      "slot": 4,
+      "request": 2,
+      "incoming": "-30424374#16_0",
+      "internal": [
+        ":7732945699_2_0"
+      ],
+      "outgoing": "828342699_0",
+      "foes": [
+        1
+      ],
+      "yield_to": [],
+      "internal_foes": {
+        ":7732945699_2_0": [
+          ":7732945699_3_0",
+          ":7732945699_4_0"
+        ]
+      },
+      "additional_internal_conflicts": [
+        5
+      ],
+      "transitions": [
+        {
+          "time_s": 102.0,
+          "lane": "-30424374#16_0",
+          "signal": "GgrrGG"
+        },
+        {
+          "time_s": 153.0,
+          "lane": ":7732945699_2_0",
+          "signal": "rrGGGr"
+        },
+        {
+          "time_s": 156.0,
+          "lane": "828342699_0",
+          "signal": "rrGGGr"
+        }
+      ],
+      "arrived_s": 163.0
+    },
+    {
+      "slot": 5,
+      "request": 3,
+      "incoming": "-30424374#16_0",
+      "internal": [
+        ":7732945699_3_0"
+      ],
+      "outgoing": "-30424374#15_0",
+      "foes": [
+        1
+      ],
+      "yield_to": [],
+      "internal_foes": {
+        ":7732945699_3_0": [
+          ":7732945699_2_0",
+          ":7732945699_4_0"
+        ]
+      },
+      "additional_internal_conflicts": [
+        4
+      ],
+      "transitions": [
+        {
+          "time_s": 163.5,
+          "lane": "-30424374#16_0",
+          "signal": "rrGGGr"
+        },
+        {
+          "time_s": 214.5,
+          "lane": ":7732945699_3_0",
+          "signal": "GgrrGG"
+        },
+        {
+          "time_s": 218.5,
+          "lane": "-30424374#15_0",
+          "signal": "GgrrGG"
+        }
+      ],
+      "arrived_s": 225.0
+    }
+  ]
+}

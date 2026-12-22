@@ -36,3 +36,16 @@ On 21 December the retained XML and owned TraCI both showed six signal slots at 
 Run `python -m pytest -q tests/v6/test_v6_corridor.py -k sparse` in the restored environment. In the normal-demand hospital journey the second leg began at 44.5 s. At 0.5 s intervals through arrival at 142.5 s, the ordinary program ID, phase, indications and next switch matched the original 90 s cycle. TraCI reported the incoming lane at 56.5 s, the internal lane at 91 s and the outgoing lane at 93 s. Downstream the reviewed controller granted at 107 s, recorded passage at 110.5 s and restored at 124 s.
 
 This verifies isolation for one route and demand profile. Keep 7732945699 under ordinary control. Any expansion requires a separate verified mapping from each controlled link through every internal lane to its conflict and yield relations, pedestrian scope, clearance and recovery tests, and coordination of failure across controllers.
+
+## M4-COVERAGE-001 · Movement audit, 22 December
+
+[Owned SUMO 1.27.1 observations](v6-movements-20261222/ordinary.json) cover each mapped connection under program 0. Reproduce with `PYTHONPATH=. python tools/audit_v6_movements.py --output NEW_FILE.json` and `python -m pytest -q tests/v6/test_v6_movements.py`. The tool starts its own disposable simulation, sends one passenger-class TEST probe at a time and never writes a signal. Probe speed is capped at 3 m/s to resolve the 2.74 m first segment of the left turn at half-second intervals. Times are simulator clock readings, unsuitable for estimating priority benefits.
+
+| Signal slot | Request row | Internal lane suffixes in order | Request foes (slots) | Yields to (slots) | Additional internal conflict (slot) | Entry → exit (s) |
+|---|---|---|---|---|---|---|
+| 0 | 0 | 0_0 | none | none | 1 | 20.5 → 24.5 |
+| 1 | 1 | 1_0 → 4_0 | 4, 5 | 4, 5 | 0 | 91 → 95 |
+| 4 | 2 | 2_0 | 1 | none | 5 | 153 → 156 |
+| 5 | 3 | 3_0 | 1 | none | 4 | 214.5 → 218.5 |
+
+The audit compares SUMO's incoming connection order with the final internal lane in the junction's ordered list. It verifies via lanes, route and approach link, measured lane transitions and actual arrival. Two right-of-way entries for slot 1 refer to the same opposing approach lane. Keeping both entries preserves the two distinct movements. Internal conflict read-back also pairs movements sharing the same approach. These observations do not prove concurrent clearance, pedestrian safety or recovery across controllers. Slots 2 and 3 have no controlled link. Keep this signal under ordinary control.
