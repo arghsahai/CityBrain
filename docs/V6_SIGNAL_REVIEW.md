@@ -78,3 +78,7 @@ Run `python -m pytest -q tests/v6/test_v6_corridor.py -k unconfirmed_restore`. T
 ## M4-COVERAGE-002 · Ordinary traffic and exit blockage
 
 [Four new traces and the reproduction procedure](v6-movements-20261222/README.md) distinguish waiting inside the left turn from waiting outside a blocked junction. This distinction matters for clearance. A vehicle can still be occupying an internal lane even when no new vehicles are entering. Signal 7732945699 remains observe-only.
+
+## M4-COVERAGE-003 · Clearance across an ordinary phase change
+
+[Four boundary cases](v6-clearance-20261223/README.md) show a vehicle still on an internal lane after slot 1 went red and a separate vehicle waiting outside a blocked exit until the next green. The second junction remains observe-only. Any wider contract must account for vehicles already inside, including their full extent, the continuously green opposing slot, unmapped indications, pedestrian scope and safe recovery across controllers.

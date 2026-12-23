@@ -1,0 +1,410 @@
+{
+  "junction": "7732945699",
+  "network_sha256": "56df2c21ece2915a6c7c98c498b5f387336f73e498d7d19c30f9f280a6212433",
+  "warmup_s": 30,
+  "max_probe_speed_mps": 3,
+  "cases": {
+    "alone": {
+      "phases": [
+        {
+          "time_s": 30.5,
+          "light": "GgrrGG",
+          "left_lane": "30424374#15_0"
+        },
+        {
+          "time_s": 40.5,
+          "light": "yyrrGy",
+          "left_lane": ":7732945699_4_0"
+        },
+        {
+          "time_s": 45.5,
+          "light": "rrGGGr",
+          "left_lane": "828342699_0"
+        }
+      ],
+      "probes": {
+        "1": {
+          "route": [
+            "30424374#15",
+            "828342699"
+          ],
+          "transitions": [
+            {
+              "time_s": 30.5,
+              "lane": "30424374#15_0",
+              "stopped": false,
+              "position_m": 48.31,
+              "light": "GgrrGG"
+            },
+            {
+              "time_s": 38.0,
+              "lane": ":7732945699_1_0",
+              "stopped": false,
+              "position_m": 1.45,
+              "light": "GgrrGG"
+            },
+            {
+              "time_s": 38.5,
+              "lane": ":7732945699_4_0",
+              "stopped": false,
+              "position_m": 0.21,
+              "light": "GgrrGG"
+            },
+            {
+              "time_s": 41.5,
+              "lane": "828342699_0",
+              "stopped": false,
+              "position_m": 0.25,
+              "light": "yyrrGy"
+            }
+          ],
+          "stopped_on_approach_s": 0,
+          "stopped_inside_s": 0,
+          "length_past_exit": {
+            "time_s": 43.5,
+            "light": "yyrrGy",
+            "length_m": 5.0,
+            "position_m": 6.25
+          },
+          "arrival_s": 46.5
+        }
+      }
+    },
+    "4": {
+      "phases": [
+        {
+          "time_s": 30.5,
+          "light": "GgrrGG",
+          "left_lane": "30424374#15_0"
+        },
+        {
+          "time_s": 40.5,
+          "light": "yyrrGy",
+          "left_lane": ":7732945699_1_0"
+        },
+        {
+          "time_s": 45.5,
+          "light": "rrGGGr",
+          "left_lane": "828342699_0"
+        }
+      ],
+      "probes": {
+        "1": {
+          "route": [
+            "30424374#15",
+            "828342699"
+          ],
+          "transitions": [
+            {
+              "time_s": 30.5,
+              "lane": "30424374#15_0",
+              "stopped": false,
+              "position_m": 48.31,
+              "light": "GgrrGG"
+            },
+            {
+              "time_s": 38.0,
+              "lane": ":7732945699_1_0",
+              "stopped": false,
+              "position_m": 1.45,
+              "light": "GgrrGG"
+            },
+            {
+              "time_s": 39.0,
+              "lane": ":7732945699_1_0",
+              "stopped": true,
+              "position_m": 2.64,
+              "light": "GgrrGG"
+            },
+            {
+              "time_s": 41.5,
+              "lane": ":7732945699_4_0",
+              "stopped": false,
+              "position_m": 0.55,
+              "light": "yyrrGy"
+            },
+            {
+              "time_s": 45.0,
+              "lane": "828342699_0",
+              "stopped": false,
+              "position_m": 1.07,
+              "light": "yyrrGy"
+            }
+          ],
+          "stopped_on_approach_s": 0,
+          "stopped_inside_s": 2.5,
+          "length_past_exit": {
+            "time_s": 46.5,
+            "light": "rrGGGr",
+            "length_m": 5.0,
+            "position_m": 5.53
+          },
+          "arrival_s": 50.0
+        },
+        "4": {
+          "route": [
+            "-30424374#16",
+            "828342699"
+          ],
+          "transitions": [
+            {
+              "time_s": 30.5,
+              "lane": "-30424374#16_0",
+              "stopped": false,
+              "position_m": 139.64,
+              "light": "GgrrGG"
+            },
+            {
+              "time_s": 38.5,
+              "lane": ":7732945699_2_0",
+              "stopped": false,
+              "position_m": 0.95,
+              "light": "GgrrGG"
+            },
+            {
+              "time_s": 41.5,
+              "lane": "828342699_0",
+              "stopped": false,
+              "position_m": 1.01,
+              "light": "yyrrGy"
+            }
+          ],
+          "stopped_on_approach_s": 0,
+          "stopped_inside_s": 0,
+          "length_past_exit": {
+            "time_s": 43.0,
+            "light": "yyrrGy",
+            "length_m": 5.0,
+            "position_m": 5.51
+          },
+          "arrival_s": 46.5
+        }
+      }
+    },
+    "5": {
+      "phases": [
+        {
+          "time_s": 30.5,
+          "light": "GgrrGG",
+          "left_lane": "30424374#15_0"
+        },
+        {
+          "time_s": 40.5,
+          "light": "yyrrGy",
+          "left_lane": ":7732945699_1_0"
+        },
+        {
+          "time_s": 45.5,
+          "light": "rrGGGr",
+          "left_lane": ":7732945699_4_0"
+        }
+      ],
+      "probes": {
+        "1": {
+          "route": [
+            "30424374#15",
+            "828342699"
+          ],
+          "transitions": [
+            {
+              "time_s": 30.5,
+              "lane": "30424374#15_0",
+              "stopped": false,
+              "position_m": 48.31,
+              "light": "GgrrGG"
+            },
+            {
+              "time_s": 38.0,
+              "lane": ":7732945699_1_0",
+              "stopped": false,
+              "position_m": 1.45,
+              "light": "GgrrGG"
+            },
+            {
+              "time_s": 39.0,
+              "lane": ":7732945699_1_0",
+              "stopped": true,
+              "position_m": 2.64,
+              "light": "GgrrGG"
+            },
+            {
+              "time_s": 43.5,
+              "lane": ":7732945699_4_0",
+              "stopped": false,
+              "position_m": 0.55,
+              "light": "yyrrGy"
+            },
+            {
+              "time_s": 46.5,
+              "lane": "828342699_0",
+              "stopped": false,
+              "position_m": 0.39,
+              "light": "rrGGGr"
+            }
+          ],
+          "stopped_on_approach_s": 0,
+          "stopped_inside_s": 4.5,
+          "length_past_exit": {
+            "time_s": 48.5,
+            "light": "rrGGGr",
+            "length_m": 5.0,
+            "position_m": 6.39
+          },
+          "arrival_s": 51.5
+        },
+        "5": {
+          "route": [
+            "-30424374#16",
+            "-30424374#15"
+          ],
+          "transitions": [
+            {
+              "time_s": 30.5,
+              "lane": "-30424374#16_0",
+              "stopped": false,
+              "position_m": 139.64,
+              "light": "GgrrGG"
+            },
+            {
+              "time_s": 38.5,
+              "lane": ":7732945699_3_0",
+              "stopped": false,
+              "position_m": 0.95,
+              "light": "GgrrGG"
+            },
+            {
+              "time_s": 42.0,
+              "lane": "-30424374#15_0",
+              "stopped": false,
+              "position_m": 0.38,
+              "light": "yyrrGy"
+            }
+          ],
+          "stopped_on_approach_s": 0,
+          "stopped_inside_s": 0,
+          "length_past_exit": {
+            "time_s": 44.0,
+            "light": "yyrrGy",
+            "length_m": 5.0,
+            "position_m": 6.38
+          },
+          "arrival_s": 47.0
+        }
+      }
+    },
+    "blocked": {
+      "phases": [
+        {
+          "time_s": 30.5,
+          "light": "GgrrGG",
+          "left_lane": "30424374#15_0"
+        },
+        {
+          "time_s": 40.5,
+          "light": "yyrrGy",
+          "left_lane": "30424374#15_0"
+        },
+        {
+          "time_s": 45.5,
+          "light": "rrGGGr",
+          "left_lane": "30424374#15_0"
+        },
+        {
+          "time_s": 85.5,
+          "light": "rryyGr",
+          "left_lane": "30424374#15_0"
+        },
+        {
+          "time_s": 90.5,
+          "light": "GgrrGG",
+          "left_lane": ":7732945699_1_0"
+        }
+      ],
+      "probes": {
+        "1": {
+          "route": [
+            "30424374#15",
+            "828342699"
+          ],
+          "transitions": [
+            {
+              "time_s": 30.5,
+              "lane": "30424374#15_0",
+              "stopped": false,
+              "position_m": 48.31,
+              "light": "GgrrGG"
+            },
+            {
+              "time_s": 38.5,
+              "lane": "30424374#15_0",
+              "stopped": true,
+              "position_m": 68.21,
+              "light": "GgrrGG"
+            },
+            {
+              "time_s": 90.5,
+              "lane": ":7732945699_1_0",
+              "stopped": false,
+              "position_m": 0.55,
+              "light": "GgrrGG"
+            },
+            {
+              "time_s": 91.5,
+              "lane": ":7732945699_4_0",
+              "stopped": false,
+              "position_m": 0.61,
+              "light": "GgrrGG"
+            },
+            {
+              "time_s": 94.5,
+              "lane": "828342699_0",
+              "stopped": false,
+              "position_m": 0.65,
+              "light": "GgrrGG"
+            }
+          ],
+          "stopped_on_approach_s": 52.0,
+          "stopped_inside_s": 0,
+          "length_past_exit": {
+            "time_s": 96.0,
+            "light": "GgrrGG",
+            "length_m": 5.0,
+            "position_m": 5.15
+          },
+          "arrival_s": 99.5
+        },
+        "blocker": {
+          "route": [
+            "828342699"
+          ],
+          "transitions": [
+            {
+              "time_s": 30.5,
+              "lane": "828342699_0",
+              "stopped": false,
+              "position_m": 5.0,
+              "light": "GgrrGG"
+            },
+            {
+              "time_s": 32.5,
+              "lane": "828342699_0",
+              "stopped": true,
+              "position_m": 8.0,
+              "light": "GgrrGG"
+            },
+            {
+              "time_s": 48.5,
+              "lane": "828342699_0",
+              "stopped": false,
+              "position_m": 8.65,
+              "light": "rrGGGr"
+            }
+          ],
+          "stopped_on_approach_s": 0,
+          "stopped_inside_s": 0,
+          "arrival_s": 59.0
+        }
+      }
+    }
+  }
+}

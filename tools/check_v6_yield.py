@@ -14,13 +14,14 @@ from citybrain.v6.simulation import Simulation
 from tools.audit_v6_movements import JUNCTION, check, movements
 
 
-def observe(sim, rows, scenario):
+def observe(sim, rows, scenario, *, clearance=False):
     conn = sim.connection
     vehicles = conn.vehicle
     active, records = set(), {}
     left = rows[1]
     start = conn.simulation.getTime()
-    check(start % 90 == 0, 'Unmatched ordinary cycle')
+    check(start == (30 if clearance else 0), 'Unmatched ordinary cycle')
+    phases = []
 
     def insert(key, edges, position, end):
         conn.route.add(key, edges)
@@ -42,15 +43,21 @@ def observe(sim, rows, scenario):
     elif scenario != 'alone':
         approach(int(scenario), 22)
 
-    for step in range(1, 81):
+    for step in range(1, 201 if clearance else 81):
         sim.tick()
         check(not sim.terminal, 'Simulator failed')
-        now = conn.simulation.getTime() - start
-        check(now == step * .5 and not conn.simulation.getCollidingVehiclesIDList()
+        now = conn.simulation.getTime()
+        check(now == start + step * .5 and not conn.simulation.getCollidingVehiclesIDList()
               and not conn.person.getIDList(), 'Clock, collision or pedestrian mismatch')
-        check(conn.trafficlight.getProgram(JUNCTION) == '0'
-              and conn.trafficlight.getRedYellowGreenState(JUNCTION) == 'GgrrGG',
-              'Expected ordinary opening phase')
+        check(not conn.simulation.getStartingTeleportIDList(), 'Unexpected teleport')
+        light = conn.trafficlight.getRedYellowGreenState(JUNCTION)
+        check(conn.trafficlight.getProgram(JUNCTION) == '0', 'Expected ordinary program')
+        if clearance:
+            if not phases or light != phases[-1]['light']:
+                phases.append(dict(time_s=now, light=light,
+                                   left_lane=vehicles.getLaneID('1') if '1' in vehicles.getIDList() else None))
+        else:
+            check(light == 'GgrrGG', 'Expected ordinary opening phase')
         for key in sorted(active):
             record = records[key]
             if key in conn.simulation.getArrivedIDList():
@@ -76,9 +83,18 @@ def observe(sim, rows, scenario):
             if not changes or (lane, stopped) != (changes[-1]['lane'], changes[-1]['stopped']):
                 changes.append(dict(time_s=now, lane=lane, stopped=stopped,
                                     position_m=round(vehicles.getLanePosition(key), 2)))
+                if clearance:
+                    changes[-1].update(light=light)
+            if clearance and key != 'blocker' and lane == rows[int(key)]['outgoing']:
+                # The first outgoing sample only locates the vehicle front.
+                length = vehicles.getLength(key)
+                position = vehicles.getLanePosition(key)
+                if position >= length and 'length_past_exit' not in record:
+                    record['length_past_exit'] = dict(time_s=now, light=light,
+                                                      length_m=length, position_m=round(position, 2))
         if not active:
             break
-    check(not active, 'Missing arrival in first ordinary phase')
+    check(not active, 'Missing arrival within observation window')
     for key, record in records.items():
         if key == 'blocker':
             continue
@@ -88,10 +104,12 @@ def observe(sim, rows, scenario):
             if not observed or sample['lane'] != observed[-1]:
                 observed.append(sample['lane'])
         check(observed == [row['incoming'], *row['internal'], row['outgoing']], 'Incomplete path')
+    if clearance:
+        return dict(phases=phases, probes=records)
     return records
 
 
-def challenge():
+def challenge(*, clearance=False):
     check(sha256(NET.read_bytes()).hexdigest() == NETWORK, 'Unreviewed network')
     node = sumolib.net.readNet(str(NET), withInternal=True).getNode(JUNCTION)
     cases = {}
@@ -105,10 +123,17 @@ def challenge():
             try:
                 sim.start(False)
                 rows = movements(sim.connection, node)
-                cases[case] = observe(sim, rows, case)
+                if clearance:
+                    for _ in range(60):
+                        sim.tick()
+                        check(not sim.terminal, 'Warmup failed')
+                cases[case] = observe(sim, rows, case, clearance=clearance)
             finally:
                 sim.close()
                 coordinator.db.close()
+    if clearance:
+        return dict(junction=JUNCTION, network_sha256=NETWORK, warmup_s=30,
+                    max_probe_speed_mps=3, cases=cases)
     return dict(junction=JUNCTION, network_sha256=NETWORK, phase='GgrrGG',
                 max_probe_speed_mps=3, cases=cases)
 
@@ -116,8 +141,10 @@ def challenge():
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, required=True)
-    output = parser.parse_args().output
-    result = challenge()
+    parser.add_argument('--clearance', action='store_true', help='Start 30 s into the ordinary cycle')
+    args = parser.parse_args()
+    output = args.output
+    result = challenge(clearance=args.clearance)
     with output.open('x') as f:
         json.dump(result, f, indent=2)
         f.write('\n')

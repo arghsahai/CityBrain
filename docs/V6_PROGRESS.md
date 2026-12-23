@@ -2,6 +2,10 @@
 
 **Standing authorization, 18 December 2026.** [Owner instruction](V6_USER_AUTHORIZATION_20261218.md) supersedes all earlier intermediate approval holds below, including the 9 and 15 December scopes. Continue from the earliest unfinished M1–M5 requirement with independent verification. Personal testing remains pending. Neither Mac execution nor production readiness is established.
 
+## M4-COVERAGE-003 · 23 December · Ordinary clearance measured
+
+At 4457e05 extended `tools/check_v6_yield.py` with a 30 s warmup and read-back of ordinary signal changes, entry, exit and vehicle-length distance. With opposing slot 5 the turn entered at 38 s and remained inside at the first red sample at 45.5 s. Its front reached the exit at 46.5 s. A blocked turn waited for the next green. [Measurements and reproduction](v6-clearance-20261223/README.md). Both the prior yield and new clearance regressions passed in 14.49 s. No controller writes or package changes. Keep the second junction observe-only pending verified occupancy, pedestrian and cross-controller recovery contracts.
+
 ## M1-MAP-003 · 23 December · Crew framing and position source
 
 At ebb0ebf both idle crews were [offscreen](v6-recovery-20261223/idle-before.png) at 390, 430 and 800 px ([six of eight cases](v6-recovery-20261223/idle-before.json)). Handover returned a SUMO endpoint but [described it as staged](v6-recovery-20261223/return-before.png) in [both action orders](v6-recovery-20261223/return-before.json). Crew now frames the selected idle ambulance once, preserves manual navigation across clock updates, labels confirmed hospital endpoints and shows paused dispatch on simulator failure.
