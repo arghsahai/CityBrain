@@ -1,0 +1,34 @@
+[
+  {
+    "role": "citizen",
+    "failed": "state",
+    "retry": true,
+    "locked": true,
+    "errors": [],
+    "recovered": true
+  },
+  {
+    "role": "crew",
+    "failed": "geography",
+    "retry": true,
+    "locked": true,
+    "errors": [],
+    "recovered": true
+  },
+  {
+    "role": "hospital",
+    "failed": "state",
+    "retry": true,
+    "locked": true,
+    "errors": [],
+    "recovered": true
+  },
+  {
+    "role": "control",
+    "failed": "geography",
+    "retry": true,
+    "locked": true,
+    "errors": [],
+    "recovered": true
+  }
+]

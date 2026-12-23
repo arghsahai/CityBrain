@@ -25,6 +25,12 @@ Each fresh coordinator/database creates a stable opaque `session_id`; event vers
 
 An established tab receiving a different session identity clears prior report/pin/route/state, closes its stream, increments its async generation and pauses all writes. It presents an explicit Open fresh TEST session action that reloads the page. Late old successes/failures cannot restore the previous view; no report/action is replayed and no old mission restoration is claimed. Lower versions within the same session are still discarded. Reconnecting to the same session continues ordinary authoritative refresh/uncertain-write acknowledgment.
 
+### Startup and recovery · 23 December
+
+The map and initial workspace state must load before any commands are available. Each read has an eight-second deadline. Startup failure presents an explicit retry. A follow-up read after a command may time out while the event stream continues. A newer snapshot from the same session remains usable. Otherwise the UI pauses actions until a fresh snapshot arrives. An uncertain command still needs explicit acknowledgment and is never automatically replayed. Page exit invalidates pending callbacks. The [browser checks](V6_PROGRESS.md) cover both intact and damaged acceptance replies.
+
+The idle crew camera frames the selected vehicle once on entry or change of ambulance. Subsequent clock updates retain manual map positioning. Completed trips use the recorded endpoint. A staged starting point is identified separately.
+
 ## Authorized bounded M2 —15December2026 IST
 
 Isolated assessment.py supplies small deterministic English TEST rules with explicit negation/uncertainty/contradiction/unsupported-word warnings. Separate patient cards establish association; no pronoun-based multi-patient inference or clinical protocol validation. No ML/LLM/provider request or diagnosis. Chips/text share one observation model. Positive illustrative proposals require explicit editable crew confirmation; one bed per patient is a fictional resource accounting rule, not a care prescription. Ventilators are never inferred.
