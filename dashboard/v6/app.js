@@ -98,9 +98,16 @@ function render(){
   const m=crewMission();html+=`<div class="selection"><span class="eyebrow">Crew · synthetic resource</span><select id="ambulance" aria-label="Select TEST ambulance" ${busy||uncertain||m&&['STARTING','EN_ROUTE','ARRIVAL_DETECTED'].includes(m.state)?'disabled':''}>${Object.values(state.fleet).map(a=>`<option value="${a.id}" ${a.id===ambulance?'selected':''}>${esc(a.name)}</option>`).join('')}</select></div>`;
   if(m&&['STARTING','EN_ROUTE','ARRIVAL_DETECTED'].includes(m.state))html=handle+`<p class="eyebrow">${esc(state.fleet[ambulance].name)} · TEST crew</p>`;
   if(!m){
-   if(state.fleet[ambulance]?.offer_route_lost)html+='<p class="warning" role="status">The offered route closed. No assignment was made. Watch for a new offer.</p>';
-   else if(Object.values(state.missions).some(x=>x.ambulance===ambulance&&x.state==='COMPLETED'))html+='<p class="pill">Handover complete · Ready for dispatch</p> ';
-   html+='<span class="pill">● Available</span><h1 style="margin-top:16px">Ready when needed.</h1><p class="muted">New offers appear automatically. Keep this workspace open while a citizen reports a TEST incident.</p><p class="fine">Staged synthetic position. Movement begins only after acceptance in the owned SUMO simulation.</p>';}
+   const unit=state.fleet[ambulance];
+   const arrived=unit?.source==='SUMO_ARRIVED_ENDPOINT';
+   const stopped=state.simulation==='FAILED_SAFE';
+   if(unit?.offer_route_lost)html+='<p class="warning" role="status">The offered route closed. No assignment was made. Watch for a new offer.</p>';
+   const status=stopped?'Dispatch paused':arrived?'Handover complete · Ready for dispatch':'● Available';
+   html+=`<span class="pill">${status}</span>
+    <h1 style="margin-top:16px">${stopped?'Simulator stopped':'Ready when needed.'}</h1>
+    <p class="muted">${stopped?'Restart a fresh TEST session to receive offers.':'New offers appear here automatically.'}</p>
+    <p class="fine">${arrived?'Last confirmed SUMO arrival · Hospital':'Staged TEST position'} · ${esc(unit?.name)}</p>`;
+  }
   else if(m.state==='OFFERED'){
    const r=m.offer.route;html+=`<p class="eyebrow">New incident offer</p><h1>A TEST accident nearby</h1><div class="stats"><div><strong>${mins(r.eta_seconds)}</strong><small>Estimated journey</small></div><div><strong>${dist(r.components.reduce((n,c)=>n+c.distance_m,0))}</strong><small>Legal road route</small></div></div><p class="muted">${esc(m.reason)}</p><div class="row">${button('decline','Decline','secondary')}${button('accept','Accept & navigate','primary')}</div><p class="fine">Offer expires in <span id="offer-seconds"></span> simulation seconds. Declines and timeouts try another available resource.</p>`;
   }else if(['STARTING','EN_ROUTE'].includes(m.state)){
@@ -189,7 +196,12 @@ function project(p){const c=world(view.center),a=world(p),scale=512*2**view.zoom
 function unproject(x,y){const c=world(view.center),scale=512*2**view.zoom;return inverse([c[0]+(x-innerWidth/2)/scale,c[1]+(y-innerHeight/2)/scale]);}
 function draw(){if(!state||!geo||!view)return;const {m,route,points}=features();
  const fitKey=[m?.id,m?.leg,m?.transport?.ticket,m?.changed_at,facility].join('|');
- if(fitMission!==fitKey&&(route||['hospital','control'].includes(role)||m?.transport)){
+ // Fit the selected idle crew once, including on return from a mission.
+ // Clock updates must leave a manually panned or zoomed map alone.
+ if(role==='crew'&&!m&&state.fleet[ambulance]){
+  const idleKey='idle|'+ambulance;
+  if(fitMission!==idleKey){view=camera([state.fleet[ambulance].position.coordinates],15.7);fitMission=idleKey;}
+ }else if(fitMission!==fitKey&&(route||['hospital','control'].includes(role)||m?.transport)){
   fit([...(route?.geometry.flatMap(g=>g.coordinates)||[]),...points.map(x=>x.p)]);fitMission=fitKey;
  }
  if(role==='crew'&&m?.state==='EN_ROUTE'&&follow){const p=state.fleet[ambulance].position.coordinates,[x,y]=project(p),pad=padding();if(x<pad.left-8||x>innerWidth-pad.right+8||y<pad.top-8||y>innerHeight-pad.bottom+8){

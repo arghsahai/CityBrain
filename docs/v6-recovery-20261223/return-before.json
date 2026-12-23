@@ -1,0 +1,63 @@
+{
+  "cases": [
+    {
+      "first": "hospital",
+      "actions": [
+        {
+          "action": "PREPARE",
+          "expected": 2,
+          "sent": 2,
+          "status": 200,
+          "error": null
+        },
+        {
+          "action": "CONFIRM_HOSPITAL",
+          "expected": 3,
+          "sent": 3,
+          "status": 200,
+          "error": null
+        },
+        {
+          "action": "HANDOVER",
+          "expected": 4,
+          "sent": 4,
+          "status": 200,
+          "error": null
+        }
+      ],
+      "state": "COMPLETED",
+      "pose_source": "SUMO_ARRIVED_ENDPOINT",
+      "shows_arrival": false
+    },
+    {
+      "first": "crew",
+      "actions": [
+        {
+          "action": "CONFIRM_HOSPITAL",
+          "expected": 2,
+          "sent": 2,
+          "status": 200,
+          "error": null
+        },
+        {
+          "action": "PREPARE",
+          "expected": 3,
+          "sent": 3,
+          "status": 200,
+          "error": null
+        },
+        {
+          "action": "HANDOVER",
+          "expected": 4,
+          "sent": 4,
+          "status": 200,
+          "error": null
+        }
+      ],
+      "state": "COMPLETED",
+      "pose_source": "SUMO_ARRIVED_ENDPOINT",
+      "shows_arrival": false
+    }
+  ],
+  "errors": []
+}

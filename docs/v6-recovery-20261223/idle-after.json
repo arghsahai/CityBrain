@@ -1,0 +1,50 @@
+[
+  {
+    "width": 390,
+    "ambulance": 1,
+    "visible": true,
+    "road": 0.47671158624892573
+  },
+  {
+    "width": 390,
+    "ambulance": 2,
+    "visible": true,
+    "road": 0.49715790838636603
+  },
+  {
+    "width": 430,
+    "ambulance": 1,
+    "visible": true,
+    "road": 0.47671158624892573
+  },
+  {
+    "width": 430,
+    "ambulance": 2,
+    "visible": true,
+    "road": 0.49715790838636603
+  },
+  {
+    "width": 800,
+    "ambulance": 1,
+    "visible": true,
+    "road": 0.47671237527441707
+  },
+  {
+    "width": 800,
+    "ambulance": 2,
+    "visible": true,
+    "road": 0.4971738156701863
+  },
+  {
+    "width": 1440,
+    "ambulance": 1,
+    "visible": true,
+    "road": 0.47671237527441707
+  },
+  {
+    "width": 1440,
+    "ambulance": 2,
+    "visible": true,
+    "road": 0.4971738156701863
+  }
+]

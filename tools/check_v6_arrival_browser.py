@@ -85,6 +85,13 @@ async def run(output):
                         other = pages['crew' if first == 'hospital' else 'hospital']
                         await other.locator('#clock', has_text=f'{now:.1f}s').wait_for()
                 case['state'] = c.snapshot()['missions'][key]['state']
+                if case['state'] == 'COMPLETED':
+                    crew = pages['crew']
+                    await crew.get_by_text('Handover complete · Ready for dispatch').wait_for()
+                    ambulance = c.state['missions'][key]['ambulance']
+                    case['pose_source'] = c.state['fleet'][ambulance]['source']
+                    case['shows_arrival'] = await crew.get_by_text('Last confirmed SUMO arrival', exact=False).is_visible()
+                    await crew.screenshot(path=output/(first+'-complete.png'))
                 await ctx.close()
         await browser.close()
     data = dict(cases=cases, errors=errors)
@@ -93,6 +100,7 @@ async def run(output):
     assert not errors
     for case in cases:
         assert case['state'] == 'COMPLETED' and len(case['actions']) == 3
+        assert case['pose_source'] == 'SUMO_ARRIVED_ENDPOINT' and case['shows_arrival']
         assert all(a['status'] == 200 and a['sent'] == a['expected'] for a in case['actions'])
 
 

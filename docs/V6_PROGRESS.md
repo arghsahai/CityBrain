@@ -2,6 +2,12 @@
 
 **Standing authorization, 18 December 2026.** [Owner instruction](V6_USER_AUTHORIZATION_20261218.md) supersedes all earlier intermediate approval holds below, including the 9 and 15 December scopes. Continue from the earliest unfinished M1–M5 requirement with independent verification. Personal testing remains pending. Neither Mac execution nor production readiness is established.
 
+## M1-MAP-003 · 23 December · Crew framing and position source
+
+At ebb0ebf both idle crews were [offscreen](v6-recovery-20261223/idle-before.png) at 390, 430 and 800 px ([six of eight cases](v6-recovery-20261223/idle-before.json)). Handover returned a SUMO endpoint but [described it as staged](v6-recovery-20261223/return-before.png) in [both action orders](v6-recovery-20261223/return-before.json). Crew now frames the selected idle ambulance once, preserves manual navigation across clock updates, labels confirmed hospital endpoints and shows paused dispatch on simulator failure.
+
+Run `PYTHONPATH=. python tools/check_v6_idle_browser.py --output NEW_DIR` and repeat with `check_v6_arrival_browser.py` and a separate output. [Eight visible markers](v6-recovery-20261223/idle-after.json), under 0.5 CSS px from the rendered road, pan retained through a simulated tick. Inspected [mobile](v6-recovery-20261223/idle-after.png), [desktop](v6-recovery-20261223/idle-desktop.png) and [completed handover](v6-recovery-20261223/arrival-after.png). [Both orders](v6-recovery-20261223/arrival-after.json) returned COMPLETED with the correct source. Next verify the clean bundle and integrated journey.
+
 ## M1-START-002 · 23 December · Recoverable workspace startup
 
 On 7406b0f initial HTTP 503 responses left [Citizen waiting indefinitely](v6-recovery-20261223/pending-state.png) and [Crew with controls over blank roads](v6-recovery-20261223/blank-roads.png). [None of the four roles could retry](v6-recovery-20261223/start-before.json). Startup in dashboard/v6/app.js now checks both reads, bounds them, keeps controls unavailable on failure and offers [Retry connection](v6-recovery-20261223/citizen-failure.png). It discards obsolete startup work on navigation.
