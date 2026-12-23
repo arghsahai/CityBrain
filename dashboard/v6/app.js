@@ -6,6 +6,7 @@ let facility='F-2';
 import {assessmentHTML,bindAssessment,resetAssessment} from '/assessment.js';
 const role=['citizen','crew','control','hospital'].includes(location.pathname.slice(1))?location.pathname.slice(1):'citizen';
 const $=s=>document.querySelector(s),panel=$('#panel');
+let opening=false,startFailed=false;
 let assessmentStage='',pointerHeld=false,lastHTML='',lastNotice='',locationRequest=0,lastScene='';
 panel.addEventListener('pointerdown',()=>{pointerHeld=true;});
 addEventListener('pointerup',()=>{setTimeout(()=>{pointerHeld=false;render();},60);});
@@ -31,12 +32,18 @@ function showNotice(){const box=$('#notice');box.hidden=!error&&!uncertain;const
 async function write(path,body){if(!writable())return;busy=true;error='';const g=generation;render();let authoritative=false;try{const response=await fetch('/api/v6/'+path,{method:'POST',headers:{'Content-Type':'application/json','X-CityBrain-Test':'local-only','X-CityBrain-Session':state.session_id},body:JSON.stringify(body),signal:AbortSignal.timeout(8000)});const result=await response.json();if(g!==generation)return;const object=result&&typeof result==='object'&&!Array.isArray(result);if(object&&result.error==='TEST_SESSION_CHANGED'){replacementSession();return;}if(!response.ok){authoritative=response.status>=400&&response.status<500&&object&&typeof result.error==='string';throw new Error(texts[result?.error]||'That action could not be completed. Check the latest TEST state.');}if(path==='hospital'){if(!object||result.applied!==true||result.action!==body.action||!Number.isInteger(result.version))throw new Error('Unconfirmed hospital action');}else if(!object||typeof result.id!=='string'||!/^[a-f0-9]{24}$/.test(result.id)||typeof result.command!=='string'||!Array.isArray(result.coordinates)||result.coordinates.length!==2||!result.coordinates.every(Number.isFinite)||!['REPORTED','QUEUED','OFFERED','UNAVAILABLE','STARTING','EN_ROUTE','ARRIVAL_DETECTED','AT_INCIDENT','REQUESTED','NO_CAPACITY','AT_HOSPITAL','COMPLETED','FAILED'].includes(result.state)||(['action','assessment'].includes(path)&&result.id!==body.mission))throw new Error('Unconfirmed mutation response');authoritative=true;if(path==='report')missionId=result.id;await refresh();if(g===generation)return result;}catch(e){if(g!==generation)return;if(authoritative)error=e.message;else{uncertain=true;refreshed=false;await refresh();}}finally{if(g===generation){busy=false;render();}}}
 function replacementSession(){sessionChanged=true;generation++;locationRequest++;stream?.close();online=false;busy=false;uncertain=false;refreshed=false;error='';state=null;pin=null;confirmed=false;missionId=null;command=null;resetAssessment();view=null;fitMission=null;pointers.clear();drag=null;pinch=null;lastHTML='';lastNotice='';lastScene='';$('#fallback').replaceChildren();render();}
 function apply(s){if(sessionChanged||!navigator.onLine)return;if(state&&s.session_id!==state.session_id){replacementSession();return;}if(state&&s.version<state.version)return;state=s;online=true;if(uncertain)refreshed=true;if(!missionId&&command){const m=Object.values(s.missions).find(m=>m.command===command||(m.state!=='COMPLETED'&&pin&&s.time-m.created<300&&m.coordinates.reduce((n,v,i)=>n+(v-pin[i])**2,0)<1e-10));if(m)missionId=m.id;}render();draw();}
+async function readJSON(path){
+ const response=await fetch(path,{cache:'no-store',signal:AbortSignal.timeout(8000)});
+ if(!response.ok)throw new Error('Read unavailable');
+ return response.json();
+}
 async function refresh(){
  const g=generation,previous=state;
  try{
-  const r=await fetch('/api/v6/state'+workspaceQuery(),{cache:'no-store',signal:AbortSignal.timeout(8000)});
-  if(!r.ok)throw new Error('State unavailable');
-  const snapshot=await r.json();
+  const snapshot=await readJSON('/api/v6/state'+workspaceQuery());
+  if(!snapshot?.session_id||!Number.isInteger(snapshot.version)||!Number.isFinite(snapshot.time)||
+     !snapshot.fleet||!snapshot.missions||!snapshot.facilities||!Array.isArray(snapshot.example))
+   throw new Error('Incomplete TEST state');
   if(g===generation)apply(snapshot);
  }catch{
   // A slow follow-up GET must release the write lock. A newer live snapshot
@@ -46,7 +53,14 @@ async function refresh(){
 }
 function workspaceQuery(){return '?workspace='+role+'&ambulance='+encodeURIComponent(ambulance)+'&facility='+encodeURIComponent(facility);}
 addEventListener('offline',()=>{stream?.close();stream=null;online=false;render();});
-addEventListener('online',()=>{if(!sessionChanged)refresh().then(connect);});
+async function reconnect(){
+ if(sessionChanged)return;
+ if(!state)return openWorkspace();
+ const g=generation;
+ await refresh();
+ if(g===generation)connect();
+}
+addEventListener('online',reconnect);
 function connect(){stream?.close();if(sessionChanged)return;const g=generation,source=new EventSource('/api/v6/events'+workspaceQuery());stream=source;source.onmessage=e=>{if(g!==generation||stream!==source)return;try{apply(JSON.parse(e.data));}catch{online=false;render();}};source.onerror=()=>{if(g!==generation||stream!==source)return;online=false;render();};}
 function timeline(m){const levels={OFFERED:1,UNAVAILABLE:1,STARTING:2,EN_ROUTE:3,ARRIVAL_DETECTED:4,AT_INCIDENT:5,FAILED:1};return `<ol class="timeline">${['TEST report received','Ambulance accepted','Ambulance on the way','SUMO arrival detected','Crew confirmed arrival'].map((s,i)=>`<li class="${i<(m.incident_arrival||['REQUESTED','NO_CAPACITY'].includes(m.state)?5:levels[m.state]||1)?'done':''}">${s}</li>`).join('')}</ol>`;}
 function action(m,kind){write('action',{mission:m.id,action:kind,offer:m.offer?.id,ambulance});}
@@ -56,12 +70,18 @@ function render(){
  mapControls();
  document.title=`CityBrain · ${role==='crew'?'Ambulance':role} TEST`;
  document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.pathname===location.pathname));
- $('#connection').textContent=sessionChanged?'TEST session changed · reload needed':!online?'Disconnected · actions paused':state?.simulation==='FAILED_SAFE'?'Simulator stopped':`SUMO connected · ×${state?.simulation_speed||1}`;
+ $('#connection').textContent=sessionChanged?'TEST session changed · reload needed':opening&&!state?'Connecting…':!online?'Disconnected · actions paused':state?.simulation==='FAILED_SAFE'?'Simulator stopped':`SUMO connected · ×${state?.simulation_speed||1}`;
  $('#clock').textContent=state?`· ${state.time.toFixed(1)}s`:'';
  if(state?.simulation==='FAILED_SAFE')error=state.failure;
  let html=handle;panel.className='sheet';
  if(sessionChanged){if(lastHTML!=='SESSION_REPLACED'){panel.innerHTML=handle+'<p class="eyebrow">New disposable TEST server</p><h1>TEST session restarted.</h1><p class="muted">The previous mission was not restored. Open the fresh session to continue. No previous report or action will be replayed.</p><button id="new-session" class="primary wide">Open fresh TEST session</button>'+safety;lastHTML='SESSION_REPLACED';$('#new-session').onclick=()=>location.reload();}showNotice();return;}
- if(!state){panel.innerHTML=html+'<p class="eyebrow">CityBrain</p><h1>Opening your TEST map…</h1><p class="muted">Connecting to the local simulator.</p>';showNotice();return;}
+ if(!state){
+  panel.innerHTML=html+'<p class="eyebrow">CityBrain · TEST</p>'+(startFailed?
+   '<h1>Map unavailable</h1><p class="muted">Check that the local TEST app is running. Retry to load the map and current status.</p><button id="retry-start" class="primary wide">Retry connection</button>':
+   '<h1>Opening your TEST map…</h1><p class="muted">Connecting to the local simulator.</p>')+(role==='citizen'?safety:'');
+  $('#retry-start')?.addEventListener('click',openWorkspace);
+  return;
+ }
  if(role==='citizen'){
   const m=active();
   if(m){
@@ -125,7 +145,7 @@ function render(){
  $('#confirm')?.addEventListener('click',()=>{locationRequest++;confirmed=true;render();});$('#change')?.addEventListener('click',()=>{locationRequest++;pin=null;confirmed=false;command=null;error='';render();focus(state.example);});
  $('#report')?.addEventListener('click',()=>{command??=crypto.randomUUID();write('report',{command,coordinates:pin,confirmed:true});});
  $('#locate')?.addEventListener('click',locate);
- $('#ambulance')?.addEventListener('change',e=>{ambulance=e.target.value;generation++;stream?.close();resetAssessment();follow=true;fitMission=null;online=false;render();refresh().then(connect);draw();});
+ $('#ambulance')?.addEventListener('change',e=>{ambulance=e.target.value;generation++;stream?.close();resetAssessment();follow=true;fitMission=null;online=false;render();reconnect();draw();});
  if(role==='control')for(const item of Object.values(state.missions)){
   const retry=document.getElementById('retry-'+item.id);
   if(retry)retry.onclick=()=>write('action',{action:'RECHECK',mission:item.id,revision:item.retry_revision});
@@ -134,7 +154,7 @@ function render(){
  const m=crewMission();$('#accept')?.addEventListener('click',()=>action(m,'ACCEPT'));$('#decline')?.addEventListener('click',()=>action(m,'DECLINE'));$('#arrive')?.addEventListener('click',()=>action(m,'CONFIRM_ARRIVAL'));
  if(role==='hospital'){
   bindHospital(state,facility,write,id=>{
-   facility=id;generation++;stream?.close();online=false;fitMission=null;lastHTML='';panel.replaceChildren();render();focus(state.facilities[id].position.coordinates);refresh().then(connect);
+   facility=id;generation++;stream?.close();online=false;fitMission=null;lastHTML='';panel.replaceChildren();render();focus(state.facilities[id].position.coordinates);reconnect();
   });
   const form=$('#resources');
   form.dataset.revision=state.facilities[facility].revision;
@@ -181,7 +201,7 @@ function draw(){if(!state||!geo||!view)return;const {m,route,points}=features();
  const path=ps=>ps.map((p,i)=>(i?'L':'M')+project(p).map(v=>v.toFixed(2)).join(',')).join(' ');const roads=Object.values(geo.roads).map(r=>`<path d="${path(r.coordinates)}"/>`).join('');const lines=route?.geometry.map(g=>`<path d="${path(g.coordinates)}"/>`).join('')||'';
  svg.innerHTML=`<g fill="none" stroke="${dark?'#405b68':'#d4e0da'}" stroke-width="7" stroke-linejoin="round">${roads}</g><g fill="none" stroke="${dark?'#7f9aa8':'#fff'}" stroke-width="3" stroke-linejoin="round">${roads}</g><path d="${path([[b[0],b[1]],[b[2],b[1]],[b[2],b[3]],[b[0],b[3]],[b[0],b[1]]])}" fill="none" stroke="#609a9f" stroke-width="2" stroke-dasharray="5 5"/><g fill="none" stroke="${dark?'#153e61':'#c7defe'}" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">${lines}</g><g fill="none" stroke="#0876f8" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">${lines}</g>${points.map(i=>{const [x,y]=project(i.p);return `<g role="img" aria-label="${esc(i.label)}" transform="translate(${x.toFixed(2)},${y.toFixed(2)})"><circle r="${i.type==='incident'&&m?.state==='REQUESTED'?22:16}" fill="${i.type==='ambulance'?'#0869e1':i.type==='hospital'?'#0c6473':i.type==='signal'?'#273948':'#be3449'}" stroke="white" stroke-width="3"/>${i.type==='signal'?'<text text-anchor="middle" y="5" fill="white" font-size="14" font-weight="800">S</text>':i.type==='hospital'?'<text text-anchor="middle" y="5" fill="white" font-size="14" font-weight="800">H</text>':i.type==='ambulance'?'<path d="M-6,0H6M0,-6V6" stroke="white" stroke-width="3"/>':'<circle r="4" fill="white"/>'}</g>`;}).join('')}`;
 }
-async function initMap(){if(!state||sessionChanged)return;view=camera([state.example],15.7);$('#map').hidden=true;$('#fallback').removeAttribute('hidden');$('#renderer').textContent='· offline 2D map';mapControls();draw();}
+function initMap(){if(!state||sessionChanged)return;view=camera([state.example],15.7);$('#map').hidden=true;$('#fallback').removeAttribute('hidden');$('#renderer').textContent='· offline 2D map';mapControls();draw();}
 const svg=$('#fallback'),pointers=new Map();let drag=null,pinch=null;
 function zoomAt(level,x,y,anchor=null){if(!mapReady())return;anchor??=unproject(x,y);const p=world(anchor);view.zoom=Math.max(12,Math.min(19,level));const scale=512*2**view.zoom;view.center=inverse([p[0]-(x-innerWidth/2)/scale,p[1]-(y-innerHeight/2)/scale]);draw();}
 function mapCenter(){const p=padding();return [(innerWidth+p.left-p.right)/2,(innerHeight+p.top-p.bottom)/2];}
@@ -194,5 +214,37 @@ svg.addEventListener('wheel',e=>{if(!mapReady())return;e.preventDefault();follow
 svg.addEventListener('keydown',e=>{if(!mapReady())return;const step=50,delta={ArrowLeft:[step,0],ArrowRight:[-step,0],ArrowUp:[0,step],ArrowDown:[0,-step]}[e.key];if(delta){e.preventDefault();follow=false;const c=world(view.center),scale=512*2**view.zoom;view.center=inverse([c[0]-delta[0]/scale,c[1]-delta[1]/scale]);draw();}else if(['+','=','-'].includes(e.key)){e.preventDefault();follow=false;zoomAt(view.zoom+(e.key==='-'?-1:1),...mapCenter());}});
 $('#recenter').onclick=()=>{if(!mapReady())return;follow=true;const {points,route}=features();if(role==='crew'&&state.fleet[ambulance])focus(state.fleet[ambulance].position.coordinates);else if(role==='hospital'||route){fit([...(route?.geometry.flatMap(g=>g.coordinates)||[]),...points.map(x=>x.p)]);draw();}else focus(pin||state.example);};$('#zoom-in').onclick=()=>{if(mapReady())zoomAt(view.zoom+1,...mapCenter());};$('#zoom-out').onclick=()=>{if(mapReady())zoomAt(view.zoom-1,...mapCenter());};
 addEventListener('resize',()=>{if(state&&geo){const {route,points}=features();if(follow)fit([...(route?.geometry.flatMap(g=>g.coordinates)||[]),...points.map(i=>i.p)]);draw();}});document.addEventListener('visibilitychange',()=>{if(!document.hidden)draw();});
-addEventListener('pagehide',()=>{generation++;locationRequest++;stream?.close();pointers.clear();drag=null;pinch=null;view=null;missionId=null;command=null;resetAssessment();pin=null;confirmed=false;state=null;panel.replaceChildren();lastHTML='';lastScene='';svg.replaceChildren();});addEventListener('pageshow',e=>{if(e.persisted){generation++;refresh().then(()=>{if(state)initMap();connect();});}});
-try{const r=await fetch('/api/v6/geography');geo=await r.json();await refresh();if(state){await initMap();connect();}}catch{error='Local TEST service unavailable. Start python -m citybrain.v6 --local-test, then reopen this page.';render();}
+async function openWorkspace(){
+ if(opening||sessionChanged||state)return;
+ const g=generation;
+ opening=true;startFailed=false;render();
+ try{
+  const roads=await readJSON('/api/v6/geography');
+  if(g!==generation)return;
+  if(!Array.isArray(roads?.bounds)||roads.bounds.length!==4||!roads.bounds.every(Number.isFinite)||
+     !roads.roads||!Object.keys(roads.roads).length)throw new Error('Incomplete TEST map');
+  geo=roads;
+  await refresh();
+  if(g!==generation)return;
+  if(!state)throw new Error('Initial state unavailable');
+  initMap();
+  connect();
+ }catch{
+  if(g!==generation)return;
+  state=null;geo=null;view=null;online=false;startFailed=true;
+  lastHTML='';lastScene='';svg.replaceChildren();
+ }finally{
+  if(g===generation){opening=false;render();}
+ }
+}
+addEventListener('pagehide',()=>{
+ generation++;locationRequest++;stream?.close();opening=false;online=false;
+ pointers.clear();drag=null;pinch=null;view=null;fitMission=null;missionId=null;command=null;
+ resetAssessment();pin=null;confirmed=false;state=null;geo=null;panel.replaceChildren();
+ lastHTML='';lastScene='';svg.replaceChildren();
+ if(busy)uncertain=true;
+ busy=false;refreshed=false;error='';lastNotice='';
+ $('#notice').hidden=true;$('#notice').replaceChildren();
+});
+addEventListener('pageshow',e=>{if(e.persisted){if(sessionChanged)render();else openWorkspace();}});
+await openWorkspace();

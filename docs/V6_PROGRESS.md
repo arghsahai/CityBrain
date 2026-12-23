@@ -2,6 +2,12 @@
 
 **Standing authorization, 18 December 2026.** [Owner instruction](V6_USER_AUTHORIZATION_20261218.md) supersedes all earlier intermediate approval holds below, including the 9 and 15 December scopes. Continue from the earliest unfinished M1–M5 requirement with independent verification. Personal testing remains pending. Neither Mac execution nor production readiness is established.
 
+## M1-START-002 · 23 December · Recoverable workspace startup
+
+On 7406b0f initial HTTP 503 responses left [Citizen waiting indefinitely](v6-recovery-20261223/pending-state.png) and [Crew with controls over blank roads](v6-recovery-20261223/blank-roads.png). [None of the four roles could retry](v6-recovery-20261223/start-before.json). Startup in dashboard/v6/app.js now checks both reads, bounds them, keeps controls unavailable on failure and offers [Retry connection](v6-recovery-20261223/citizen-failure.png). It discards obsolete startup work on navigation.
+
+[All four Chromium cases](v6-recovery-20261223/start-after.json) recovered with GETs only, no mission created and no page errors. Inspected the 390 px light and dark views including the [restored citizen pin](v6-recovery-20261223/citizen-ready.png). [Disposable server replacement](v6-recovery-20261223/restart.json) still required explicit reload. Run `PYTHONPATH=. python tools/check_v6_start_browser.py --output NEW_DIRECTORY`. Next check the idle crew marker, which was missing from the visible area after successful recovery.
+
 ## M1-RECOVERY-003 · 23 December · Stalled arrival confirmation fixed
 
 Started at clean fc1360a. With the post-accept GET held indefinitely, the [connected crew screen](v6-recovery-20261223/before.png) kept confirmation disabled despite [actual SUMO arrival at 74 s](v6-recovery-20261223/before.json). The write waited for a follow-up read with no deadline. This reproduces a possible cause of the 22 December symptom. No pending-request trace exists for that earlier timeout.
