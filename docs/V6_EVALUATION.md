@@ -92,3 +92,42 @@ Run `PYTHONPATH=. python tools/study_v6_queue.py --output NEW_DIRECTORY` and `py
 ### Runtime replication
 
 [Six original queue records](v6-review-20261221/reproduced.txt) were checked at 43e94c3 before the candidate study. Running the same eleven pairs again at 2df58f3e6b8f4e82d516f5aaedf022fa54a8c89b produced an identical paired CSV. [All 22 arms matched](v6-review-20261221/replication.json) including legal route sequences, measured headways, grant checks, network hash, outcomes and signal history. Only wall-clock decision_ms samples and their decision_mean_ms and decision_max_ms summaries were excluded from the JSON comparison. This repeated execution checks reproducibility after the transaction fixes. It adds no independent seeds to the sample.
+
+## M5-QUEUE-003 · Waiting before entry, 23 December 2026
+
+[Paired results](v6-entry-20261223/paired.csv) · [Raw per-arm traces](v6-entry-20261223/) · [Reproduction code](../tools/study_v6_entry.py)
+
+The earlier cost measure sums SUMO tripinfo timeLoss for background vehicles that entered the network. The arms admitted different numbers. To measure unmet demand we now also integrate the queue **outside** the network. Both measures stop at 240 s. Waiting after that horizon is unknown.
+
+The same fixed-period flow definitions schedule 374 vehicles per run in [0, 240) s. Every half second the read-only observer collects newly departed IDs and counts TraCI pending background IDs. At the horizon, the departed and pending sets must be disjoint and together equal the scheduled IDs. The area under the pending count must exactly equal the sum of two quantities.
+
+1. For vehicles that entered, elapsed time between scheduled and actual insertion. SUMO reports these departures on the step ending 0.5 s after its start.
+2. For vehicles still pending, elapsed time from scheduled departure to the horizon.
+
+Tripinfo must independently agree on the number admitted. The original background time loss and this additional pre-entry wait are reported separately. Vehicles that entered but did not complete still contribute measured loss. No penalty is assigned for events after the horizon.
+
+This uses the same queue, first-facility rejection, staging, pilot routes, clocks and eligibility filter as the 21 December comparison. All ten arms for seeds 42–46 matched the saved traces, excluding only the new entry fields and three wall-clock latency fields. Seeds 47–51 are additional replications of that same synthetic process. All differences below are **candidate minus existing**. Time to hospital is measured from the report. Both cost columns are vehicle-seconds. Pending is the change in vehicles still outside at 240 s.
+
+| Seed | Existing → candidate | Δ hospital (s) | Δ in-network loss | Δ pre-entry wait | Δ pending |
+|---:|---|---:|---:|---:|---:|
+| 42 | ineffective → ineffective | 0.0 | 0.0 | 0.0 | 0 |
+| 43 | ineffective → no request | 2.0 | -3838.35 | -2698.5 | -29 |
+| 44 | ineffective → ineffective | 0.0 | 0.0 | 0.0 | 0 |
+| 45 | ineffective → no request | 2.0 | -3606.32 | -2737.0 | -32 |
+| 46 | ineffective → no request | 3.0 | -4052.01 | -2612.5 | -29 |
+| 47 | ineffective → no request | 2.0 | -3613.9 | -2781.0 | -30 |
+| 48 | ineffective → no request | 0.5 | -3752.22 | -2610.5 | -29 |
+| 49 | ineffective → no request | 1.5 | -3979.96 | -2693.5 | -30 |
+| 50 | ineffective → ineffective | 0.0 | 0.0 | 0.0 | 0 |
+| 51 | ineffective → no request | 1.5 | -3576.28 | -2508.5 | -26 |
+| 42–46 | Mean | 1.40 | -2299.34 | -1609.60 | -18.00 |
+| 47–51 | Mean | 1.10 | -2984.47 | -2118.70 | -23.00 |
+
+**Retain the runtime controller.** The candidate withheld seven ineffective interventions but left three ineffective grants. Neither arm produced a protected-window passage in this queue sample. All 13 granted interventions restored. No sampled conflicting protected greens, reported collisions or blocked exits at grant were observed. In the seven changed pairs, 38–44 more background vehicles completed their trips by 240 s. Hospital arrival took 0.5–3 s longer. Lower entry delay reinforces the measured trade-off. It does not establish how to weight those outcomes. Changing seeds cannot validate independent demand, a benefit outside this scenario or safe operation in the field.
+
+Run with the restored environment and an unused output directory. The runner performs 20 fresh owned simulations and creates paired.csv plus ten JSON files. To check replication, compare each arm for seeds 42–46 against the corresponding v6-eligibility-20261221/pilot-queue-SEED.json after excluding entry, decision_ms, metrics.decision_mean_ms and metrics.decision_max_ms. Leave the published records unchanged.
+
+```bash
+PYTHONPATH=. python tools/study_v6_entry.py --output NEW_DIRECTORY
+python -m pytest -q tests/v6/test_v6_entry.py
+```

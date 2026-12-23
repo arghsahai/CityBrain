@@ -1,0 +1,11 @@
+seed,existing,existing_hospital_s,existing_background_loss_s,existing_background_unfinished,existing_due,existing_entered,existing_pending,existing_admitted_wait_s,existing_pending_wait_s,existing_entry_wait_s,candidate,candidate_hospital_s,candidate_background_loss_s,candidate_background_unfinished,candidate_due,candidate_entered,candidate_pending,candidate_admitted_wait_s,candidate_pending_wait_s,candidate_entry_wait_s,delta_hospital_s,delta_background_loss_s,delta_entry_wait_s,delta_pending
+42,ineffective,193.5,15899.88,192,374,327,47,3003.0,1692.0,4695.0,ineffective,193.5,15899.88,192,374,327,47,3003.0,1692.0,4695.0,0.0,0.0,0.0,0
+43,ineffective,194.0,15842.57,191,374,326,48,2944.0,1764.0,4708.0,no request,196.0,12004.22,179,374,355,19,1724.5,285.0,2009.5,2.0,-3838.35,-2698.5,-29
+44,ineffective,191.0,15898.15,192,374,326,48,2809.5,1764.0,4573.5,ineffective,191.0,15898.15,192,374,326,48,2809.5,1764.0,4573.5,0.0,0.0,0.0,0
+45,ineffective,209.0,15790.66,189,374,326,48,2806.0,1764.0,4570.0,no request,211.0,12184.34,183,374,358,16,1629.0,204.0,1833.0,2.0,-3606.32,-2737.0,-32
+46,ineffective,190.0,15809.73,188,374,325,49,2864.0,1837.5,4701.5,no request,193.0,11757.72,175,374,354,20,1774.0,315.0,2089.0,3.0,-4052.01,-2612.5,-29
+47,ineffective,205.0,15614.45,194,374,327,47,2864.0,1692.0,4556.0,no request,207.0,12000.55,182,374,357,17,1545.5,229.5,1775.0,2.0,-3613.9,-2781.0,-30
+48,ineffective,197.0,15995.9,193,374,326,48,2804.0,1764.0,4568.0,no request,197.5,12243.68,181,374,355,19,1672.5,285.0,1957.5,0.5,-3752.22,-2610.5,-29
+49,ineffective,200.0,15766.81,189,374,326,48,2794.5,1764.0,4558.5,no request,201.5,11786.85,175,374,356,18,1608.5,256.5,1865.0,1.5,-3979.96,-2693.5,-30
+50,ineffective,205.0,15448.05,188,374,326,48,2792.5,1764.0,4556.5,ineffective,205.0,15448.05,188,374,326,48,2792.5,1764.0,4556.5,0.0,0.0,0.0,0
+51,ineffective,199.0,15680.94,191,374,326,48,2999.5,1764.0,4763.5,no request,200.5,12104.66,178,374,352,22,1875.5,379.5,2255.0,1.5,-3576.28,-2508.5,-26

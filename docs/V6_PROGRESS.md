@@ -2,6 +2,10 @@
 
 **Standing authorization, 18 December 2026.** [Owner instruction](V6_USER_AUTHORIZATION_20261218.md) supersedes all earlier intermediate approval holds below, including the 9 and 15 December scopes. Continue from the earliest unfinished M1–M5 requirement with independent verification. Personal testing remains pending. Neither Mac execution nor production readiness is established.
 
+## M5-QUEUE-003 · 23 December · Pre-entry waiting measured
+
+At 4eda184 the [study](../tools/study_v6_entry.py) reconciled each arm's 374 scheduled IDs with actual insertions and pending vehicles. The queue integral matched individual waits in all 20 runs. Seven [tests](../tests/v6/test_v6_entry.py) passed. Seeds 42–46 reproduced the earlier records excluding wall-clock latency and the new fields. For seeds 47–51 the candidate reduced mean pre-entry wait by 2,118.7 vehicle-seconds and mean trip time loss by 2,984.47 vehicle-seconds. Mean report-to-hospital time increased by 1.1 s. [Paired data](v6-entry-20261223/paired.csv) and [limitations](V6_EVALUATION.md). No additional protected-window passages. Retain the runtime policy pending independent demand and a reviewed trade-off objective.
+
 ## M4-COVERAGE-003 · 23 December · Ordinary clearance measured
 
 At 4457e05 extended `tools/check_v6_yield.py` with a 30 s warmup and read-back of ordinary signal changes, entry, exit and vehicle-length distance. With opposing slot 5 the turn entered at 38 s and remained inside at the first red sample at 45.5 s. Its front reached the exit at 46.5 s. A blocked turn waited for the next green. [Measurements and reproduction](v6-clearance-20261223/README.md). Both the prior yield and new clearance regressions passed in 14.49 s. No controller writes or package changes. Keep the second junction observe-only pending verified occupancy, pedestrian and cross-controller recovery contracts.
