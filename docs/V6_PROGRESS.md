@@ -1,6 +1,12 @@
-# V6 active checkpoint · 22 December 2026
+# V6 active checkpoint · 23 December 2026
 
 **Standing authorization, 18 December 2026.** [Owner instruction](V6_USER_AUTHORIZATION_20261218.md) supersedes all earlier intermediate approval holds below, including the 9 and 15 December scopes. Continue from the earliest unfinished M1–M5 requirement with independent verification. Personal testing remains pending. Neither Mac execution nor production readiness is established.
+
+## M1-RECOVERY-003 · 23 December · Stalled arrival confirmation fixed
+
+Started at clean fc1360a. With the post-accept GET held indefinitely, the [connected crew screen](v6-recovery-20261223/before.png) kept confirmation disabled despite [actual SUMO arrival at 74 s](v6-recovery-20261223/before.json). The write waited for a follow-up read with no deadline. This reproduces a possible cause of the 22 December symptom. No pending-request trace exists for that earlier timeout.
+
+In dashboard/v6/app.js, state reads now time out after eight seconds. If no newer snapshot has arrived the workspace waits offline for the stream. The [intact acceptance](v6-recovery-20261223/intact.png) allowed explicit confirmation. A damaged acceptance reply still [required review](v6-recovery-20261223/before-ack.png). Both real Chromium journeys reached the assessment screen with exactly one accept and one confirmation. Reproduce with `PYTHONPATH=. python tools/check_v6_refresh_browser.py --output NEW_DIRECTORY`. All seven V6 HTTP tests passed. Next investigate failed first-page reads and interrupted startup.
 
 ## Release checkpoint · 22 December
 

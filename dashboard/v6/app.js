@@ -31,7 +31,19 @@ function showNotice(){const box=$('#notice');box.hidden=!error&&!uncertain;const
 async function write(path,body){if(!writable())return;busy=true;error='';const g=generation;render();let authoritative=false;try{const response=await fetch('/api/v6/'+path,{method:'POST',headers:{'Content-Type':'application/json','X-CityBrain-Test':'local-only','X-CityBrain-Session':state.session_id},body:JSON.stringify(body),signal:AbortSignal.timeout(8000)});const result=await response.json();if(g!==generation)return;const object=result&&typeof result==='object'&&!Array.isArray(result);if(object&&result.error==='TEST_SESSION_CHANGED'){replacementSession();return;}if(!response.ok){authoritative=response.status>=400&&response.status<500&&object&&typeof result.error==='string';throw new Error(texts[result?.error]||'That action could not be completed. Check the latest TEST state.');}if(path==='hospital'){if(!object||result.applied!==true||result.action!==body.action||!Number.isInteger(result.version))throw new Error('Unconfirmed hospital action');}else if(!object||typeof result.id!=='string'||!/^[a-f0-9]{24}$/.test(result.id)||typeof result.command!=='string'||!Array.isArray(result.coordinates)||result.coordinates.length!==2||!result.coordinates.every(Number.isFinite)||!['REPORTED','QUEUED','OFFERED','UNAVAILABLE','STARTING','EN_ROUTE','ARRIVAL_DETECTED','AT_INCIDENT','REQUESTED','NO_CAPACITY','AT_HOSPITAL','COMPLETED','FAILED'].includes(result.state)||(['action','assessment'].includes(path)&&result.id!==body.mission))throw new Error('Unconfirmed mutation response');authoritative=true;if(path==='report')missionId=result.id;await refresh();if(g===generation)return result;}catch(e){if(g!==generation)return;if(authoritative)error=e.message;else{uncertain=true;refreshed=false;await refresh();}}finally{if(g===generation){busy=false;render();}}}
 function replacementSession(){sessionChanged=true;generation++;locationRequest++;stream?.close();online=false;busy=false;uncertain=false;refreshed=false;error='';state=null;pin=null;confirmed=false;missionId=null;command=null;resetAssessment();view=null;fitMission=null;pointers.clear();drag=null;pinch=null;lastHTML='';lastNotice='';lastScene='';$('#fallback').replaceChildren();render();}
 function apply(s){if(sessionChanged||!navigator.onLine)return;if(state&&s.session_id!==state.session_id){replacementSession();return;}if(state&&s.version<state.version)return;state=s;online=true;if(uncertain)refreshed=true;if(!missionId&&command){const m=Object.values(s.missions).find(m=>m.command===command||(m.state!=='COMPLETED'&&pin&&s.time-m.created<300&&m.coordinates.reduce((n,v,i)=>n+(v-pin[i])**2,0)<1e-10));if(m)missionId=m.id;}render();draw();}
-async function refresh(){const g=generation;try{const r=await fetch('/api/v6/state'+workspaceQuery(),{cache:'no-store'});const s=await r.json();if(r.ok&&g===generation)apply(s);}catch{if(g===generation){online=false;render();}}}
+async function refresh(){
+ const g=generation,previous=state;
+ try{
+  const r=await fetch('/api/v6/state'+workspaceQuery(),{cache:'no-store',signal:AbortSignal.timeout(8000)});
+  if(!r.ok)throw new Error('State unavailable');
+  const snapshot=await r.json();
+  if(g===generation)apply(snapshot);
+ }catch{
+  // A slow follow-up GET must release the write lock. A newer live snapshot
+  // remains authoritative, otherwise wait for the stream before allowing writes.
+  if(g===generation&&state===previous){online=false;render();}
+ }
+}
 function workspaceQuery(){return '?workspace='+role+'&ambulance='+encodeURIComponent(ambulance)+'&facility='+encodeURIComponent(facility);}
 addEventListener('offline',()=>{stream?.close();stream=null;online=false;render();});
 addEventListener('online',()=>{if(!sessionChanged)refresh().then(connect);});

@@ -1,0 +1,14 @@
+{
+  "arrival": {
+    "source": "SUMO_ARRIVED_ID",
+    "time": 74.0,
+    "route_verified": true
+  },
+  "damaged": false,
+  "pending_get": true,
+  "connected": true,
+  "confirm_enabled": false,
+  "actions": [
+    "ACCEPT"
+  ]
+}
