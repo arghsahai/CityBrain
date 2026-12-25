@@ -131,3 +131,35 @@ Run with the restored environment and an unused output directory. The runner per
 PYTHONPATH=. python tools/study_v6_entry.py --output NEW_DIRECTORY
 python -m pytest -q tests/v6/test_v6_entry.py
 ```
+
+## M5-CLEAR-001 · Integrated replay after the clearance fix, 25 December
+
+The [new controller predicate](V6_SIGNAL_REVIEW.md) delayed two transitions in a dedicated slow-vehicle challenge. It did not change measured ambulance trips, background loss or signal events in the six integrated V6 scenarios below. [Raw results](v6-clearance-20261225/replay/) are fresh owned SUMO runs on runtime 792b94b. The [comparison test](../tests/v6/test_v6_clearance_replay.py) compares saved outputs with the V6 arms of 19 and 20 December, including all previously recorded queue traces. It excludes wall-clock decision latencies. This was a regression check. No new demand source, baseline arm or performance claim is implied.
+
+| Demand | Seed | First observed exit (simulation s) | Phase at exit | Report to hospital (s) | Background loss (vehicle-s) |
+|---|---:|---:|---|---:|---:|
+| Normal | 42 | 110.5 | Protected | 122.5 | 470.66 |
+| Moderate | 42 | 113.5 | Protected | 125.5 | 1,629.94 |
+| Heavy | 42 | 118 | Return yellow | 130 | 7,784.15 |
+| Queue | 42 | 156.5 | Ordinary | 193.5 | 15,899.88 |
+| Queue | 43 | 154 | Ordinary | 194 | 15,842.57 |
+| Queue | 44 | 156.5 | Ordinary | 191 | 15,898.15 |
+
+All six grants ran from 107 to 117 s and restored at 124 s. Two exits occurred under protected green. One was measured during yellow. All three queue exits followed restoration. Under the existing evaluation definition four grants were ineffective.
+
+To repeat into a fresh directory from the repository root with the restored environment, run the following. The pytest command checks the committed evidence independently of the new directory.
+
+```bash
+python - <<'PY'
+import json
+from pathlib import Path
+from tools.evaluate_v6 import run
+out = Path('NEW_REPLAY_DIRECTORY')
+out.mkdir()
+for demand in ('normal', 'moderate', 'heavy', 'queue'):
+    for seed in ((42, 43, 44) if demand == 'queue' else (42,)):
+        result = run('V6', demand, seed)
+        (out/f'{demand}-{seed}.json').write_text(json.dumps(result, indent=2) + '\n')
+PY
+python -m pytest -q tests/v6/test_v6_clearance_replay.py
+```

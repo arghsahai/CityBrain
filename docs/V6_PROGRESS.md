@@ -6,7 +6,9 @@
 
 At 792b94b, removing one residential approach from a disposable topology reproduced both unused slots and the ordinary phase program. [Signal review](V6_SIGNAL_REVIEW.md) and [observations](v6-clearance-20261225/slots.json). Both junctions permit the pedestrian class. Two additional owned simulations stopped on unexpected pedestrian presence before grant or restoration. [All three checks passed](v6-clearance-20261225/scope.txt). No change to runtime, network files or signal authority. The second junction still needs an independently reviewed clearance and joint recovery design.
 
-**M5-CLEAR-001 · recheck underway.** Run the integrated V6 arm on normal, moderate and heavy demand at seed 42 and queue demand at 42–44. Compare measured outputs against the recorded pilot, preserving the originals. This checks whether the new occupancy predicate affects published examples.
+## M5-CLEAR-001 · 25 December · Six integrated scenarios rechecked
+
+After the 792b94b change, six new owned SUMO runs matched the original measured trips, background loss and signal events. Six record comparisons passed separately. Only the normal and moderate runs exited under protected green. Heavy traffic exited during yellow and all three queue cases exited after restoration. [Raw results](v6-clearance-20261225/replay/) and [interpretation](V6_EVALUATION.md). Keep current timings and eligibility. Independent demand and a reviewed objective are still needed.
 
 ## M4-CLEAR-001 · 25 December · Premature grant and restoration fixed
 
