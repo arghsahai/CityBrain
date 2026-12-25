@@ -1,0 +1,3 @@
+FAILED tests/v6/test_v6_partial_clearance.py::test_both_transitions_wait_until_the_tail_leaves[ALL_RED-PRIORITY]
+FAILED tests/v6/test_v6_partial_clearance.py::test_both_transitions_wait_until_the_tail_leaves[RETURN_RED-NORMAL]
+2 failed in 2.12s

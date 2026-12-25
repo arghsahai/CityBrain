@@ -93,7 +93,11 @@ class Corridor:
                     for k in domain.getLastStepVehicleIDs(lane)))
 
     def clear(self):
-        return not any(self.conn.lane.getLastStepVehicleNumber(l) for l in self.internal)
+        # Counts follow vehicle fronts. A tail can still occupy the via
+        # after SUMO assigns the front to the receiving lane.
+        lanes = self.conn.lane
+        return all(lanes.getLastStepVehicleNumber(lane) == 0 and
+                   lanes.getLastStepOccupancy(lane) == 0 for lane in self.internal)
 
     def restore(self, now):
         # Rejoin the original cycle at its counterfactual phase. Newly enabled

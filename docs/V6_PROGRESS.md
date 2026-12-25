@@ -1,6 +1,12 @@
-# V6 active checkpoint · 23 December 2026
+# V6 active checkpoint · 25 December 2026
 
 **Standing authorization, 18 December 2026.** [Owner instruction](V6_USER_AUTHORIZATION_20261218.md) supersedes all earlier intermediate approval holds below, including the 9 and 15 December scopes. Continue from the earliest unfinished M1–M5 requirement with independent verification. Personal testing remains pending. Neither Mac execution nor production readiness is established.
+
+## M4-CLEAR-001 · 25 December · Premature grant and restoration fixed
+
+Starting from clean ea23d84, [two failing probes](v6-clearance-20261225/reproduction.txt) showed that a zero internal vehicle count can coexist with partial occupancy at both transitions. The V6 controller now checks the occupancy as well. [Read-back and reproduction](V6_SIGNAL_REVIEW.md) distinguish front passage at 38 s from verified restoration at 41.5 s. The grant remained ten seconds. The second junction remains observe-only.
+
+[27 focused tests](v6-clearance-20261225/focused.txt) and both normal and interrupted Chromium priority journeys passed. Ten legacy scripts exited zero. Historical integrity failed with the known 2,148 missing files and no other discrepancies. Full regression in progress. Next test the clean package and trace the unassigned movements in the second junction's retained inputs.
 
 ## Release checkpoint · 23 December 2026
 

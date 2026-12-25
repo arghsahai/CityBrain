@@ -1,0 +1,301 @@
+{
+  "junction": "cluster_1945600982_308878067",
+  "sumo": "SUMO 1.27.1",
+  "samples": [
+    {
+      "time_s": 15.5,
+      "before": "ALL_RED",
+      "after": "ALL_RED",
+      "subject": "cross",
+      "front_on_exit": false,
+      "length_m": 5.0,
+      "front_m": 12.65,
+      "internal_count": 1,
+      "internal_occupancy": 0.361011
+    },
+    {
+      "time_s": 16.0,
+      "before": "ALL_RED",
+      "after": "ALL_RED",
+      "subject": "cross",
+      "front_on_exit": false,
+      "length_m": 5.0,
+      "front_m": 13.65,
+      "internal_count": 1,
+      "internal_occupancy": 0.361011
+    },
+    {
+      "time_s": 16.5,
+      "before": "ALL_RED",
+      "after": "ALL_RED",
+      "subject": "cross",
+      "front_on_exit": true,
+      "length_m": 5.0,
+      "front_m": 0.8,
+      "internal_count": 0,
+      "internal_occupancy": 0.303249
+    },
+    {
+      "time_s": 17.0,
+      "before": "ALL_RED",
+      "after": "ALL_RED",
+      "subject": "cross",
+      "front_on_exit": true,
+      "length_m": 5.0,
+      "front_m": 1.8,
+      "internal_count": 0,
+      "internal_occupancy": 0.231047
+    },
+    {
+      "time_s": 17.5,
+      "before": "ALL_RED",
+      "after": "ALL_RED",
+      "subject": "cross",
+      "front_on_exit": true,
+      "length_m": 5.0,
+      "front_m": 2.8,
+      "internal_count": 0,
+      "internal_occupancy": 0.158845
+    },
+    {
+      "time_s": 18.0,
+      "before": "ALL_RED",
+      "after": "ALL_RED",
+      "subject": "cross",
+      "front_on_exit": true,
+      "length_m": 5.0,
+      "front_m": 3.8,
+      "internal_count": 0,
+      "internal_occupancy": 0.086643
+    },
+    {
+      "time_s": 18.5,
+      "before": "ALL_RED",
+      "after": "ALL_RED",
+      "subject": "cross",
+      "front_on_exit": true,
+      "length_m": 5.0,
+      "front_m": 4.8,
+      "internal_count": 0,
+      "internal_occupancy": 0.01444
+    },
+    {
+      "time_s": 19.0,
+      "before": "ALL_RED",
+      "after": "PRIORITY",
+      "subject": "cross",
+      "front_on_exit": true,
+      "length_m": 5.0,
+      "front_m": 5.8,
+      "internal_count": 0,
+      "internal_occupancy": 0.0
+    },
+    {
+      "time_s": 34.5,
+      "before": "RETURN_RED",
+      "after": "RETURN_RED",
+      "subject": "ambulance",
+      "front_on_exit": false,
+      "length_m": 5.0,
+      "front_m": 15.15,
+      "internal_count": 1,
+      "internal_occupancy": 0.246792
+    },
+    {
+      "time_s": 35.0,
+      "before": "RETURN_RED",
+      "after": "RETURN_RED",
+      "subject": "ambulance",
+      "front_on_exit": false,
+      "length_m": 5.0,
+      "front_m": 15.9,
+      "internal_count": 1,
+      "internal_occupancy": 0.246792
+    },
+    {
+      "time_s": 35.5,
+      "before": "RETURN_RED",
+      "after": "RETURN_RED",
+      "subject": "ambulance",
+      "front_on_exit": false,
+      "length_m": 5.0,
+      "front_m": 16.65,
+      "internal_count": 1,
+      "internal_occupancy": 0.246792
+    },
+    {
+      "time_s": 36.0,
+      "before": "RETURN_RED",
+      "after": "RETURN_RED",
+      "subject": "ambulance",
+      "front_on_exit": false,
+      "length_m": 5.0,
+      "front_m": 17.4,
+      "internal_count": 1,
+      "internal_occupancy": 0.246792
+    },
+    {
+      "time_s": 36.5,
+      "before": "RETURN_RED",
+      "after": "RETURN_RED",
+      "subject": "ambulance",
+      "front_on_exit": false,
+      "length_m": 5.0,
+      "front_m": 18.15,
+      "internal_count": 1,
+      "internal_occupancy": 0.246792
+    },
+    {
+      "time_s": 37.0,
+      "before": "RETURN_RED",
+      "after": "RETURN_RED",
+      "subject": "ambulance",
+      "front_on_exit": false,
+      "length_m": 5.0,
+      "front_m": 18.9,
+      "internal_count": 1,
+      "internal_occupancy": 0.246792
+    },
+    {
+      "time_s": 37.5,
+      "before": "RETURN_RED",
+      "after": "RETURN_RED",
+      "subject": "ambulance",
+      "front_on_exit": false,
+      "length_m": 5.0,
+      "front_m": 19.65,
+      "internal_count": 1,
+      "internal_occupancy": 0.246792
+    },
+    {
+      "time_s": 38.0,
+      "before": "RETURN_RED",
+      "after": "RETURN_RED",
+      "subject": "ambulance",
+      "front_on_exit": true,
+      "length_m": 5.0,
+      "front_m": 0.14,
+      "internal_count": 0,
+      "internal_occupancy": 0.239882
+    },
+    {
+      "time_s": 38.5,
+      "before": "RETURN_RED",
+      "after": "RETURN_RED",
+      "subject": "ambulance",
+      "front_on_exit": true,
+      "length_m": 5.0,
+      "front_m": 0.89,
+      "internal_count": 0,
+      "internal_occupancy": 0.202863
+    },
+    {
+      "time_s": 39.0,
+      "before": "RETURN_RED",
+      "after": "RETURN_RED",
+      "subject": "ambulance",
+      "front_on_exit": true,
+      "length_m": 5.0,
+      "front_m": 1.64,
+      "internal_count": 0,
+      "internal_occupancy": 0.165844
+    },
+    {
+      "time_s": 39.5,
+      "before": "RETURN_RED",
+      "after": "RETURN_RED",
+      "subject": "ambulance",
+      "front_on_exit": true,
+      "length_m": 5.0,
+      "front_m": 2.39,
+      "internal_count": 0,
+      "internal_occupancy": 0.128825
+    },
+    {
+      "time_s": 40.0,
+      "before": "RETURN_RED",
+      "after": "RETURN_RED",
+      "subject": "ambulance",
+      "front_on_exit": true,
+      "length_m": 5.0,
+      "front_m": 3.14,
+      "internal_count": 0,
+      "internal_occupancy": 0.091807
+    },
+    {
+      "time_s": 40.5,
+      "before": "RETURN_RED",
+      "after": "RETURN_RED",
+      "subject": "ambulance",
+      "front_on_exit": true,
+      "length_m": 5.0,
+      "front_m": 3.89,
+      "internal_count": 0,
+      "internal_occupancy": 0.054788
+    },
+    {
+      "time_s": 41.0,
+      "before": "RETURN_RED",
+      "after": "RETURN_RED",
+      "subject": "ambulance",
+      "front_on_exit": true,
+      "length_m": 5.0,
+      "front_m": 4.64,
+      "internal_count": 0,
+      "internal_occupancy": 0.017769
+    },
+    {
+      "time_s": 41.5,
+      "before": "RETURN_RED",
+      "after": "NORMAL",
+      "subject": "ambulance",
+      "front_on_exit": true,
+      "length_m": 5.0,
+      "front_m": 5.39,
+      "internal_count": 0,
+      "internal_occupancy": 0.0
+    }
+  ],
+  "events": [
+    {
+      "time": 10.0,
+      "event": "REQUESTED",
+      "state": "rrrgGGgrrrgGGg"
+    },
+    {
+      "time": 10.0,
+      "event": "CLEARING",
+      "state": "rrryyyyrrryyyy"
+    },
+    {
+      "time": 15.0,
+      "event": "ALL_RED",
+      "state": "rrrrrrrrrrrrrr"
+    },
+    {
+      "time": 19.0,
+      "event": "PRIORITY",
+      "state": "Grrrrrrrrrrrrr"
+    },
+    {
+      "time": 29.0,
+      "event": "RETURN_YELLOW",
+      "state": "yrrrrrrrrrrrrr"
+    },
+    {
+      "time": 34.0,
+      "event": "RETURN_RED",
+      "state": "rrrrrrrrrrrrrr"
+    },
+    {
+      "time": 38.0,
+      "event": "PASSED",
+      "state": "rrrrrrrrrrrrrr"
+    },
+    {
+      "time": 41.5,
+      "event": "RESTORED",
+      "state": "rrrGrrgrrrGrrg"
+    }
+  ]
+}

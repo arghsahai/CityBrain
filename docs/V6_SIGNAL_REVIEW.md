@@ -82,3 +82,16 @@ Run `python -m pytest -q tests/v6/test_v6_corridor.py -k unconfirmed_restore`. T
 ## M4-COVERAGE-003 · Clearance across an ordinary phase change
 
 [Four boundary cases](v6-clearance-20261223/README.md) show a vehicle still on an internal lane after slot 1 went red and a separate vehicle waiting outside a blocked exit until the next green. The second junction remains observe-only. Any wider contract must account for vehicles already inside, including their full extent, the continuously green opposing slot, unmapped indications, pedestrian scope and safe recovery across controllers.
+
+## M4-CLEAR-001 · Partial occupancy at the controlled junction, 25 December
+
+The previous clearance predicate counted vehicles assigned to internal lanes. In SUMO 1.27.1 a vehicle can already have its front on the outgoing lane while its rear still contributes occupancy on the internal lane. In a deterministic two-vehicle test both [transition checks failed](v6-clearance-20261225/reproduction.txt) on ea23d84. Neither run reported a collision. The defect was a premature decision to release the all-red state.
+
+| Transition | [Count only](v6-clearance-20261225/before.json) | [Count and occupancy](v6-clearance-20261225/after.json) |
+|---|---|---|
+| Grant | 17 s, cross traffic front 1.8 m past exit, 23.1% internal occupancy | 19 s, front 5.8 m past exit, zero occupancy |
+| Restoration | 38 s, ambulance front 0.14 m past exit, 24.0% internal occupancy | 41.5 s, front 5.39 m past exit, zero occupancy |
+
+Both vehicles are 5 m long. The regression inserts a crossing probe on slot 4 at 2.5 s and an ambulance on conflicting slot 0 at 8.5 s, with maximum speeds of 2 and 1.5 m/s respectively. The original all-red minimum, timeout, yellow intervals and ten-second grant remain unchanged. The exit read-back at 38 s in return red counts as observed passage outside the grant. It does not prove that the intersection is empty or that the intervention was successful. The controller now requires zero vehicles and zero occupancy on **every** internal lane before granting or restoring.
+
+Run `PYTHONPATH=. python tools/check_v6_clearance.py --output NEW_FILE.json` and `python -m pytest -q tests/v6/test_v6_partial_clearance.py`. This challenge uses an owned disposable simulator, one reviewed controller and no other traffic. It provides longitudinal occupancy evidence only. The [normal four-role run](v6-clearance-20261225/normal.json) observed [priority](v6-clearance-20261225/control.png), passage and [restoration](v6-clearance-20261225/restored.png). The [injected loss](v6-clearance-20261225/interrupt.json) showed [unverified restoration](v6-clearance-20261225/stopped-control.png). Earlier published queue comparisons retain their original controller revision.
