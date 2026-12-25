@@ -95,3 +95,18 @@ The previous clearance predicate counted vehicles assigned to internal lanes. In
 Both vehicles are 5 m long. The regression inserts a crossing probe on slot 4 at 2.5 s and an ambulance on conflicting slot 0 at 8.5 s, with maximum speeds of 2 and 1.5 m/s respectively. The original all-red minimum, timeout, yellow intervals and ten-second grant remain unchanged. The exit read-back at 38 s in return red counts as observed passage outside the grant. It does not prove that the intersection is empty or that the intervention was successful. The controller now requires zero vehicles and zero occupancy on **every** internal lane before granting or restoring.
 
 Run `PYTHONPATH=. python tools/check_v6_clearance.py --output NEW_FILE.json` and `python -m pytest -q tests/v6/test_v6_partial_clearance.py`. This challenge uses an owned disposable simulator, one reviewed controller and no other traffic. It provides longitudinal occupancy evidence only. The [normal four-role run](v6-clearance-20261225/normal.json) observed [priority](v6-clearance-20261225/control.png), passage and [restoration](v6-clearance-20261225/restored.png). The [injected loss](v6-clearance-20261225/interrupt.json) showed [unverified restoration](v6-clearance-20261225/stopped-control.png). Earlier published queue comparisons retain their original controller revision.
+
+## M4-COVERAGE-004 · Empty slots and pedestrian scope, 25 December
+
+At 7732945699 the retained graph has residential edge 828342699 leaving the junction. Its reverse approach -828342699 is absent. The [offline comparison](v6-clearance-20261225/slots.json) uses the pinned © OpenStreetMap contributors extract (ODbL), the retained type map and SUMO netconvert 1.27.1. In a disposable network with both directions present, the simulated signal assigns slot 2 to the turn from -828342699 to -30424374#15 and slot 3 to the turn from -828342699 to 30424374#16. Removing only this approach reproduces the pilot's four external lane pairs, internal via IDs and six-position phase strings. Internal lane IDs change on removal. The ordinary program still shows green in the two empty slots during its third phase. Neither slot authorizes any movement in the pilot.
+
+This establishes a sufficient explanation for the mapping gap in this import. It cannot establish on-street one-way restrictions, physical signals or pedestrian safety. The audit never loads the disposable networks into the controller. Keep the retained second junction observe-only. A future design must handle the continuously green slot 4, verified clearances and coordinated failure across controllers.
+
+The retained model has no explicit crossing or walking-area edges, yet its lane connections allow the pedestrian class on all four mapped slots and all 14 slots of the controlled junction. V6 demand is vehicle-only. Two [owned regressions](../tests/v6/test_v6_corridor.py) introduce an unexpected waiting person on 30424374#15 during the controlled junction's pre-grant and return all-red intervals respectively. In both cases the next observed step stopped the simulation with an unchanged event history and no restoration claim. The actual signal stayed red and a subsequent tick could not advance. This guard excludes pedestrian demand. It does not model crossing times.
+
+[Three passing checks](v6-clearance-20261225/scope.txt). Reproduce offline with new output paths.
+
+```bash
+PYTHONPATH=. python tools/audit_v6_signal_slots.py --output NEW_SLOTS.json
+python -m pytest -q tests/v6/test_v6_signal_slots.py tests/v6/test_v6_corridor.py -k 'person_on_ordinary or omitted_residential'
+```

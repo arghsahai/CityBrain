@@ -2,6 +2,12 @@
 
 **Standing authorization, 18 December 2026.** [Owner instruction](V6_USER_AUTHORIZATION_20261218.md) supersedes all earlier intermediate approval holds below, including the 9 and 15 December scopes. Continue from the earliest unfinished M1–M5 requirement with independent verification. Personal testing remains pending. Neither Mac execution nor production readiness is established.
 
+## M4-COVERAGE-004 · 25 December · Unused slots explained
+
+At 792b94b, removing one residential approach from a disposable topology reproduced both unused slots and the ordinary phase program. [Signal review](V6_SIGNAL_REVIEW.md) and [observations](v6-clearance-20261225/slots.json). Both junctions permit the pedestrian class. Two additional owned simulations stopped on unexpected pedestrian presence before grant or restoration. [All three checks passed](v6-clearance-20261225/scope.txt). No change to runtime, network files or signal authority. The second junction still needs an independently reviewed clearance and joint recovery design.
+
+**M5-CLEAR-001 · recheck underway.** Run the integrated V6 arm on normal, moderate and heavy demand at seed 42 and queue demand at 42–44. Compare measured outputs against the recorded pilot, preserving the originals. This checks whether the new occupancy predicate affects published examples.
+
 ## M4-CLEAR-001 · 25 December · Premature grant and restoration fixed
 
 Starting from clean ea23d84, [two failing probes](v6-clearance-20261225/reproduction.txt) showed that a zero internal vehicle count can coexist with partial occupancy at both transitions. The V6 controller now checks the occupancy as well. [Read-back and reproduction](V6_SIGNAL_REVIEW.md) distinguish front passage at 38 s from verified restoration at 41.5 s. The grant remained ten seconds. The second junction remains observe-only.

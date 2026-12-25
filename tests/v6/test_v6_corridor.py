@@ -343,3 +343,31 @@ def test_unconfirmed_restore_never_publishes_success(tmp_path, monkeypatch, canc
         sim.tick()
         assert len(attempts) == 1 and sim.connection.simulation.getTime() == attempts[0]
         assert c.snapshot() == failed
+
+
+@pytest.mark.parametrize('mode', ['ALL_RED', 'RETURN_RED'])
+def test_person_on_ordinary_approach_stops_controlled_junction(tmp_path, mode):
+    """A pedestrian outside the reviewed TLS must still invalidate its vehicle-only contract."""
+    with owned(tmp_path) as (c, sim):
+        hospital_leg(c, sim)
+        co = sim.corridor
+        advance(sim, lambda: co.mode == mode and c.state['time'] >= co.since + 1.5)
+        conn = sim.connection
+        assert not conn.person.getIDList()
+        before = c.snapshot()
+        assert before['corridor']['signals'] == RED
+        conn.person.add('test-walker', '30424374#15', 5)
+        conn.person.appendWaitingStage('test-walker', 30)
+        sim.tick()
+        assert conn.person.getIDList() == ('test-walker',)
+        assert conn.person.getRoadID('test-walker') == '30424374#15'
+        stopped = c.snapshot()
+        assert sim.terminal and stopped['simulation'] == 'FAILED_SAFE'
+        assert stopped['corridor']['mode'] == 'FAILED_SAFE'
+        assert stopped['corridor']['signals'] is None
+        assert stopped['corridor']['history'] == before['corridor']['history']
+        assert co.io.read()['state'] == RED and co.restorations == 0
+        assert co.grants == (1 if mode == 'RETURN_RED' else 0)
+        frozen = conn.simulation.getTime()
+        sim.tick()
+        assert conn.simulation.getTime() == frozen and c.snapshot() == stopped
