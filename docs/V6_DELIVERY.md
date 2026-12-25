@@ -1,23 +1,23 @@
 # CityBrain V6 · Private university TEST showcase
 
-**Runtime revision** `4457e058a34042cdcb26305b96e5f0523b4be78b`. On 23 December we fixed stalled confirmation after acceptance, added recovery for unavailable maps or workspace data and corrected the idle crew camera and position label. Later evidence-only commits leave this runtime unchanged. Rebuild from the runtime revision for the identical source manifest and ZIP checksum. No live services, clinical decisions or physical control. Personal evaluation, native Apple Silicon execution and an owner-accessible Cloud preview remain open.
+**Runtime revision** `792b94bcd91c65454e27714d36f294faedc470bf`. On 25 December the V6 pilot began requiring both zero vehicle count and zero measured occupancy on every internal lane before a priority grant or return to normal control. Later evidence-only commits leave this runtime unchanged. Rebuild from the runtime revision for the identical source manifest and ZIP checksum. No live services, clinical decisions or physical control. Personal evaluation, native Apple Silicon execution and an owner-accessible Cloud preview remain open.
 
 ## Package and scope
 
-`CityBrain-V6-TEST-4457e05.zip` is a private runtime source package. It contains the four interfaces, Python application, retained road network, local launch instructions and dependency versions. The tests, comparisons and research documentation are separate. The [112-file manifest](v6-release-20261223/manifest.json) and [SHA-256](v6-release-20261223/CityBrain-V6-TEST-4457e05.zip.sha256) identify the exact source. The ZIP is 462,260 bytes. To check it on macOS, run `shasum -a 256 CityBrain-V6-TEST-4457e05.zip` and compare with the checksum file.
+`CityBrain-V6-TEST-792b94b.zip` is a private runtime source package. It contains the four interfaces, Python application, retained road network, local launch instructions and dependency versions. The tests, comparisons and research documentation are separate. The [112-file manifest](v6-release-20261225/manifest.json) and [SHA-256](v6-release-20261225/CityBrain-V6-TEST-792b94b.zip.sha256) identify the exact source. The ZIP is 462,346 bytes. To check it on macOS, run `shasum -a 256 CityBrain-V6-TEST-792b94b.zip` and compare with the checksum file.
 
 From the repository at the release revision, build and verify using new paths outside the checkout.
 
 ```bash
-python tools/build_v6_test_bundle.py --output /tmp/CityBrain-V6-TEST-4457e05.zip
-python tools/check_v6_bundle.py --bundle /tmp/CityBrain-V6-TEST-4457e05.zip --output /tmp/new-extraction
+python tools/build_v6_test_bundle.py --output /tmp/CityBrain-V6-TEST-792b94b.zip
+python tools/check_v6_bundle.py --bundle /tmp/CityBrain-V6-TEST-792b94b.zip --output /tmp/new-extraction
 ```
 
-[Fresh extraction and execution](v6-release-20261223/package.json) passed in a new Linux directory containing spaces. A fresh installation ran the default ×1 journey through [hospital navigation](v6-release-20261223/extracted-hospital-leg.png) and [handover](v6-release-20261223/extracted-handover.png) with no page errors and clean shutdown. Browser auto-opening was disabled for this automated check. The ZIP passed CRC verification. Each file's SHA-256 matched the corresponding Git blob at the runtime revision.
+[Fresh extraction and execution](v6-release-20261225/package.json) passed in a new Linux directory containing spaces. A fresh installation ran the default ×1 journey through [hospital navigation](v6-release-20261225/extracted-hospital-leg.png) and [handover](v6-release-20261225/extracted-handover.png) with no page errors and clean shutdown. Browser auto-opening was disabled for this automated check. The ZIP passed CRC verification. Each file's SHA-256 matched the corresponding Git blob at the runtime revision.
 
 The separate four-workspace Chromium priority test ran against the repository runtime and stepped its actual SUMO worker. With twenty seconds of background warmup and immediate scripted responses, the simulator observed priority at 107 s, passage at 110.5 s, restoration at 124 s and handover at 142.5 s. The default browser journey ran at standard speed without priority.
 
-The [normal journey](v6-release-20261223/normal.json) and [injected loss of read-back](v6-release-20261223/interrupt.json) used separate owned SUMO sessions. [The signal review](V6_SIGNAL_REVIEW.md) shows the four workspaces before and after the failure fix. [Package verification](v6-release-20261223/verification.json) ties the final archive to its runtime. Of the 112 files, only `dashboard/v6/app.js` differs from the 22 December ccc5cf7 package.
+The [normal journey](v6-clearance-20261225/normal.json) and [injected loss of read-back](v6-clearance-20261225/interrupt.json) used separate owned SUMO sessions. [The signal review](V6_SIGNAL_REVIEW.md) shows the four workspaces before and after the failure fix. [Package verification](v6-release-20261225/verification.json) ties the final archive to its runtime. Of the 112 files, only `citybrain/v6/corridor.py` differs from the 23 December 4457e05 package.
 
 ## Run a demonstration
 
@@ -63,14 +63,26 @@ Open the printed loopback URLs in separate tabs. The optional flags select the p
 | Idle camera and completed position label | 4457e05 | [Before](v6-recovery-20261223/idle-before.png) · [After](v6-recovery-20261223/idle-after.png) · [Handover](v6-recovery-20261223/arrival-after.png) |
 | Ordinary phase change | 4eda184 | [Second junction remains observe-only](v6-clearance-20261223/README.md) |
 | Queued demand before insertion | 2d414f3 | [Ten paired runs](v6-entry-20261223/paired.csv) · [Interpretation](V6_EVALUATION.md) |
+| Partial internal occupancy | 792b94b | [Two transitions reproduced and fixed](V6_SIGNAL_REVIEW.md) |
+| Signal slots and pedestrian scope | cb9128f | [Single-approach removal](v6-clearance-20261225/slots.json) |
+| Integrated demand checks | 26ec3d5 | [Six replays](V6_EVALUATION.md) |
+| Stopped vehicle during all-red | 8ebca08 | [Verified stop at deadline](v6-clearance-20261225/hold.txt) |
 
 ### What this demonstrates
 
-A deterministic coordinator joins the four workspaces. Measured poses come from the owned simulator, with staged locations and arrived endpoints distinguished from moving positions. The application uses a retained 781-edge pilot and a passenger-access proxy. Only one reviewed intersection can be changed. The other retains normal control. The original 20-run matrix observed no reroutes. Both new matched closure pairs verified a diversion. A separate injected closure check verified legal diversion and TraCI read-back. Heavy demand increased background delay. Across the new five queued pairs the filter saved background time in three cases and delayed those ambulances by 2–3 seconds. The controller remains unchanged. All numbers are for this synthetic fixture and clock.
+A deterministic coordinator joins the four workspaces. Measured poses come from the owned simulator, with staged locations and arrived endpoints distinguished from moving positions. The application uses a retained 781-edge pilot and a passenger-access proxy. Only one reviewed intersection can be changed. The other retains normal control. The original 20-run matrix observed no reroutes. Both new matched closure pairs verified a diversion. A separate injected closure check verified legal diversion and TraCI read-back. Heavy demand increased background delay. Across the new five queued pairs the filter saved background time in three cases and delayed those ambulances by 2–3 seconds. The candidate eligibility filter remains research-only. All numbers are for this synthetic fixture and clock.
 
 An explicit private localhost mode trusts the person using the machine. The scoped views are presentation safeguards and cannot authenticate another local caller. Stopping the server discards the session. Terminal simulator loss freezes actions. A fresh restart cannot restore a previous mission or certify signal restoration. No field safety, clinical capacity, public operation, native Mac or full historical research certification is implied.
 
 ## Browser and integrity verification
+
+### 25 December · Cloud/Linux
+
+The [full run](v6-release-20261225/pytest.txt) on the application files in 792b94b returned **803 passed, one failed**. The only failure was `tests/test_chennai.py::test_historical_integrity`. The [separate integrity check](v6-release-20261225/integrity.json) recorded 2,172 expected, 24 present and 2,148 missing with no other discrepancies. The [ten legacy scripts](v6-release-20261225/legacy.txt) exited zero. Tests added after collection ran [separately](v6-release-20261225/later-tests.txt). No CI status is inferred.
+
+Chromium ran both four-role corridor modes on the repository runtime. The freshly extracted package separately ran the default journey at ×1. No frontend files changed. The broader 13-script matrix below is dated 23 December.
+
+[Citizen](v6-release-20261225/extracted-citizen-tracking.png) · [Crew](v6-release-20261225/extracted-crew-navigation.png) · [Hospital matching](v6-release-20261225/extracted-m2-matching.png) · [Second leg](v6-release-20261225/extracted-hospital-leg.png) · [Handover](v6-release-20261225/extracted-handover.png) · [Monitor](v6-clearance-20261225/control.png) · [Restored](v6-clearance-20261225/restored.png) · [Stopped](v6-clearance-20261225/stopped-control.png)
 
 ### 23 December · Cloud/Linux
 

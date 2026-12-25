@@ -2,9 +2,17 @@
 
 **Standing authorization, 18 December 2026.** [Owner instruction](V6_USER_AUTHORIZATION_20261218.md) supersedes all earlier intermediate approval holds below, including the 9 and 15 December scopes. Continue from the earliest unfinished M1–M5 requirement with independent verification. Personal testing remains pending. Neither Mac execution nor production readiness is established.
 
+## Release checkpoint · 25 December 2026
+
+The published Cloud executor recovered. Clean start ea23d84a1bcf5d9aaaf506e35bc18dde1d918d0f. Published and independently verified [runtime 792b94bcd91c65454e27714d36f294faedc470bf](https://github.com/arghsahai/CityBrain/commit/792b94bcd91c65454e27714d36f294faedc470bf), cb9128f (signal slots and pedestrian scope), 26ec3d5 (six replays) and 8ebca08 (persistent exit blockage). No later runtime changes.
+
+[Delivery guide](V6_DELIVERY.md) · [ZIP verification](v6-release-20261225/verification.json). CityBrain-V6-TEST-792b94b.zip has SHA-256 `6504081100c80ba63b983205421310c13970ab5751967abdb6061d2a75ae5de7`. The clean Linux installation completed both legs and handover with no page errors and clean shutdown. Normal and interrupted corridor browser checks passed. [Full pytest](v6-release-20261225/pytest.txt) returned 803 passed and one failure. All [ten later tests](v6-release-20261225/later-tests.txt) and [ten legacy scripts](v6-release-20261225/legacy.txt) passed separately. [Historical integrity](v6-release-20261225/integrity.json) remains the only failure, 2,172 expected, 24 present, 2,148 missing, no extras or hash or size changes. CI unverified.
+
+**Next checkpoint.** Preserve the one-junction control boundary. Before any second intervention, review a joint recovery contract for loss of either controller during clearance, grant or restoration and establish pedestrian clearance requirements independently of this vehicle-only simulation. The two unused slots are now explained. Queue policy changes still require independent demand and an explicit trade-off objective. Native Apple Silicon launch, personal evaluation and private HTTP access remain open. This instance advertises only SSH. The earlier preview 480 cause is unknown.
+
 ## M4-CLEAR-002 · 25 December · Persistent partial occupancy verified
 
-At 26ec3d5 an owned SUMO crossing probe stopped 2 m into its exit with 3 m still inside. Despite zero internal vehicle counts, all-red held through the 12 s deadline and the worker froze without a grant, passage or restoration. The accepted reservation remained intact. [Focused result](v6-clearance-20261225/hold.txt) and [procedure](V6_SIGNAL_REVIEW.md). No further runtime edits. Next publish the verified package record and remaining limits.
+At 26ec3d5 an owned SUMO crossing probe stopped 2 m into its exit with 3 m still inside. Despite zero internal vehicle counts, all-red held through the 12 s deadline and the worker froze without a grant, passage or restoration. The accepted reservation remained intact. [Focused result](v6-clearance-20261225/hold.txt) and [procedure](V6_SIGNAL_REVIEW.md). No further runtime edits. Package results are linked above.
 
 ## M4-COVERAGE-004 · 25 December · Unused slots explained
 
@@ -18,7 +26,7 @@ After the 792b94b change, six new owned SUMO runs matched the original measured 
 
 Starting from clean ea23d84, [two failing probes](v6-clearance-20261225/reproduction.txt) showed that a zero internal vehicle count can coexist with partial occupancy at both transitions. The V6 controller now checks the occupancy as well. [Read-back and reproduction](V6_SIGNAL_REVIEW.md) distinguish front passage at 38 s from verified restoration at 41.5 s. The grant remained ten seconds. The second junction remains observe-only.
 
-[27 focused tests](v6-clearance-20261225/focused.txt) and both normal and interrupted Chromium priority journeys passed. Ten legacy scripts exited zero. Historical integrity failed with the known 2,148 missing files and no other discrepancies. Full regression in progress. Next test the clean package and trace the unassigned movements in the second junction's retained inputs.
+[27 focused tests](v6-clearance-20261225/focused.txt) and both normal and interrupted Chromium priority journeys passed. Ten legacy scripts exited zero. Historical integrity failed with the known 2,148 missing files and no other discrepancies. See the release checkpoint above for the full run and clean package results.
 
 ## Release checkpoint · 23 December 2026
 

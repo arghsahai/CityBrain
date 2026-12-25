@@ -49,6 +49,8 @@ The hospital stream is filtered to its selected facility with coded observations
 
 [Signal review and read-back contract](V6_SIGNAL_REVIEW.md). The single simulator worker also samples demand and owns priority. The controller never accepts a remote address. Its adapter reuses the isolated SimulationIO implementation. The previous synthetic controller's timing contract cannot be transferred unchanged to this network. Route recalculation uses PilotGraph validation, current fractional start and immediate read-back. Normal and priority runs share the same clock. The Monitor exposes active responses, exceptions, restoration and actual movement indications. Crew shows only relevant approach and navigation information.
 
+The priority controller samples every internal lane before grant and restoration. A zero lane count alone can miss a vehicle whose front has reached the next lane. Any remaining occupancy keeps the signal all red until clearance or the existing terminal deadline. An unexpected simulated pedestrian also stops the worker. Only one junction can receive commands. The second remains under ordinary SUMO control.
+
 ## M5 coordination and exceptions
 
 The coordinator serializes report, dispatch, crew review, facility and handover changes. It retries busy-fleet incidents in report order when a resource becomes free, preserving prior exclusions. An unavailable route may be rechecked in Monitor after conditions change. A revision check prevents concurrent rechecks from offering twice. Fresh hospital intake reports can resume unallocated demand without replaying a decline. The browser never infers acceptance or movement. No autonomous medication, clinical decision or admission is modeled.
