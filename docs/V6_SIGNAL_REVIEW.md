@@ -110,3 +110,9 @@ The retained model has no explicit crossing or walking-area edges, yet its lane 
 PYTHONPATH=. python tools/audit_v6_signal_slots.py --output NEW_SLOTS.json
 python -m pytest -q tests/v6/test_v6_signal_slots.py tests/v6/test_v6_corridor.py -k 'person_on_ordinary or omitted_residential'
 ```
+
+## M4-CLEAR-002 · Occupancy through the clearance deadline
+
+On the normal-demand hospital journey, a synthetic crossing vehicle on link 11 enters at 99 s and stops 2 m into its receiving lane at about 109 s. Its length is 5 m. All internal vehicle counts reach zero while the crossing lane retains about 11.2% occupancy. The controlled intersection stays all red from 105 s until the simulation stops at 117 s. The verified application clock freezes at 116.5 s because the failed step rolls back. There is no grant, passage or restoration. The existing accepted hospital inventory stays frozen. Another tick changes neither clock nor snapshot.
+
+[Regression result](v6-clearance-20261225/hold.txt). Run `python -m pytest -q tests/v6/test_v6_corridor.py -k partial_exit`. The test uses a real simulated stop on a different receiving edge from the ambulance's intended exit. It exercises the clearance deadline independently of the intended exit blockage check.

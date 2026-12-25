@@ -2,6 +2,10 @@
 
 **Standing authorization, 18 December 2026.** [Owner instruction](V6_USER_AUTHORIZATION_20261218.md) supersedes all earlier intermediate approval holds below, including the 9 and 15 December scopes. Continue from the earliest unfinished M1–M5 requirement with independent verification. Personal testing remains pending. Neither Mac execution nor production readiness is established.
 
+## M4-CLEAR-002 · 25 December · Persistent partial occupancy verified
+
+At 26ec3d5 an owned SUMO crossing probe stopped 2 m into its exit with 3 m still inside. Despite zero internal vehicle counts, all-red held through the 12 s deadline and the worker froze without a grant, passage or restoration. The accepted reservation remained intact. [Focused result](v6-clearance-20261225/hold.txt) and [procedure](V6_SIGNAL_REVIEW.md). No further runtime edits. Next publish the verified package record and remaining limits.
+
 ## M4-COVERAGE-004 · 25 December · Unused slots explained
 
 At 792b94b, removing one residential approach from a disposable topology reproduced both unused slots and the ordinary phase program. [Signal review](V6_SIGNAL_REVIEW.md) and [observations](v6-clearance-20261225/slots.json). Both junctions permit the pedestrian class. Two additional owned simulations stopped on unexpected pedestrian presence before grant or restoration. [All three checks passed](v6-clearance-20261225/scope.txt). No change to runtime, network files or signal authority. The second junction still needs an independently reviewed clearance and joint recovery design.

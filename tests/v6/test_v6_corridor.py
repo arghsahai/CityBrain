@@ -371,3 +371,47 @@ def test_person_on_ordinary_approach_stops_controlled_junction(tmp_path, mode):
         frozen = conn.simulation.getTime()
         sim.tick()
         assert conn.simulation.getTime() == frozen and c.snapshot() == stopped
+
+
+def test_partial_exit_blockage_exhausts_clearance_without_grant(tmp_path):
+    """A crossing vehicle stops with three metres still inside the junction."""
+    with owned(tmp_path) as (c, sim):
+        mission = hospital_leg(c, sim)
+        advance(sim, lambda: c.state['time'] == 94)
+        conn = sim.connection
+        co = sim.corridor
+        vehicle = conn.vehicle
+        incoming, outgoing, via = co.links[11]
+        path = [lane.rsplit('_', 1)[0] for lane in (incoming, outgoing)]
+        key = 'crossing-probe'
+        conn.route.add(key, path)
+        vehicle.add(key, key, typeID='v6-ambulance', departLane='0',
+                    departPos=str(conn.lane.getLength(incoming) - 12))
+        vehicle.setStop(key, path[1], pos=2, duration=30)
+        sim.tick()
+        vehicle.setMaxSpeed(key, 3)
+        advance(sim, lambda: co.mode == 'ALL_RED')
+        assert co.owner['key'] == mission and co.owner['index'] == 0
+        assert vehicle.getLaneID(key) == via
+        advance(sim, lambda: vehicle.isStopped(key))
+        assert vehicle.getLaneID(key) == outgoing
+        assert vehicle.getLength(key) - vehicle.getLanePosition(key) == pytest.approx(3, abs=.01)
+        assert all(conn.lane.getLastStepVehicleNumber(lane) == 0 for lane in co.internal)
+        assert conn.lane.getLastStepOccupancy(via) > 0
+        assert not co.clear()
+        before = c.snapshot()
+        for _ in range(24):
+            sim.tick()
+            if sim.terminal:
+                break
+            assert co.mode == 'ALL_RED' and co.io.read()['state'] == RED
+        stopped = c.snapshot()
+        assert sim.terminal and stopped['simulation'] == 'FAILED_SAFE'
+        assert stopped['corridor']['signals'] is None
+        assert stopped['facilities'] == before['facilities']
+        assert co.grants == co.passages == co.restorations == 0
+        frozen = conn.simulation.getTime()
+        assert frozen == co.since + 12 and stopped['time'] == frozen - .5
+        assert co.io.read()['state'] == RED and conn.lane.getLastStepOccupancy(via) > 0
+        sim.tick()
+        assert conn.simulation.getTime() == frozen and c.snapshot() == stopped
