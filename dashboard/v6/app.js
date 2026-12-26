@@ -7,9 +7,18 @@ import {assessmentHTML,bindAssessment,resetAssessment} from '/assessment.js';
 const role=['citizen','crew','control','hospital'].includes(location.pathname.slice(1))?location.pathname.slice(1):'citizen';
 const $=s=>document.querySelector(s),panel=$('#panel');
 let opening=false,startFailed=false;
-let assessmentStage='',pointerHeld=false,lastHTML='',lastNotice='',locationRequest=0,lastScene='';
-panel.addEventListener('pointerdown',()=>{pointerHeld=true;});
-addEventListener('pointerup',()=>{setTimeout(()=>{pointerHeld=false;render();},60);});
+let assessmentStage='',lastHTML='',lastNotice='',locationRequest=0,lastScene='';
+// Preserve the button under a deliberate press until its click. Native pickers
+// can consume pointerup and touch scrolling can cancel the gesture altogether.
+const panelPresses=new Set();
+panel.addEventListener('pointerdown',e=>{
+ if(!e.target.closest('select'))panelPresses.add(e.pointerId);
+});
+addEventListener('pointerup',e=>{
+ if(panelPresses.delete(e.pointerId))setTimeout(render,60);
+});
+addEventListener('pointercancel',e=>{if(panelPresses.delete(e.pointerId))render();});
+addEventListener('blur',()=>{if(panelPresses.size){panelPresses.clear();render();}});
 let state=null,geo=null,pin=null,confirmed=false,missionId=null,command=null,ambulance='TEST-1',online=false,busy=false,uncertain=false,refreshed=false,error='',generation=0,stream=null,sessionChanged=false,follow=true,fitMission=null,view=null;
 const theme=matchMedia('(prefers-color-scheme: dark)');let dark=theme.matches;theme.addEventListener('change',e=>{dark=e.matches;draw();});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -133,7 +142,7 @@ function render(){
   if(clock&&offer)clock.textContent=String(Math.max(0,Math.ceil(offer.expires-state.time)));
  }
  const previous=$('#ambulance');
- if(state.simulation!=='FAILED_SAFE'&&(pointerHeld||document.activeElement===previous||
+ if(state.simulation!=='FAILED_SAFE'&&(panelPresses.size||
     (panel.contains(document.activeElement)&&document.activeElement.tagName==='TEXTAREA')))return;
  // Arrival confirmation and preparation can change the other tab's action
  // revision without changing its labels. Rebind only the displayed requests.
@@ -143,7 +152,7 @@ function render(){
  const bindings=requests.map(m=>[m.id,m.transport.ticket,m.transport.revision]);
  const key=JSON.stringify([active()?.id||assigned?.id,assigned?.offer?.id,bindings])+'|'+html;
  if(lastHTML===key){updateCountdown();showNotice();return;}
- const focused=document.activeElement,focusSelector=focused?.id=="crew-review"?'#crew-review':focused?.dataset.requirement?`[data-requirement="${focused.dataset.requirement}"][data-patient="${focused.dataset.patient}"]`:null;
+ const focused=document.activeElement,focusSelector=focused===previous?'#ambulance':focused?.id=="crew-review"?'#crew-review':focused?.dataset.requirement?`[data-requirement="${focused.dataset.requirement}"][data-patient="${focused.dataset.patient}"]`:null;
  const inventory=$('#inventory');
  const draft=inventory?.open&&!busy?new FormData($('#resources')):null;
  const revision=$('#resources')?.dataset.revision;
@@ -250,7 +259,7 @@ async function openWorkspace(){
  }
 }
 addEventListener('pagehide',()=>{
- generation++;locationRequest++;stream?.close();opening=false;online=false;
+ panelPresses.clear();generation++;locationRequest++;stream?.close();opening=false;online=false;
  pointers.clear();drag=null;pinch=null;view=null;fitMission=null;missionId=null;command=null;
  resetAssessment();pin=null;confirmed=false;state=null;geo=null;panel.replaceChildren();
  lastHTML='';lastScene='';svg.replaceChildren();

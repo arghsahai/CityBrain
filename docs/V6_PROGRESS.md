@@ -1,6 +1,10 @@
-# V6 active checkpoint · 25 December 2026
+# V6 active checkpoint · 26 December 2026
 
 **Standing authorization, 18 December 2026.** [Owner instruction](V6_USER_AUTHORIZATION_20261218.md) supersedes all earlier intermediate approval holds below, including the 9 and 15 December scopes. Continue from the earliest unfinished M1–M5 requirement with independent verification. Personal testing remains pending. Neither Mac execution nor production readiness is established.
+
+## M1-FOCUS-002 · 26 December · Live crew offers
+
+Clean start 16596b1bed17b507d5f86a51280b9273bb812634. [Before](v6-recovery-20261226/offer-before.json), a focused ambulance selector or cancelled touch prevented the offer from appearing. Switching with ArrowDown left [previous crew actions](v6-recovery-20261226/switch-before.png) visible. In dashboard/v6/app.js track panel presses by pointer, release on cancellation or loss of focus and allow live updates while retaining selector focus. [After](v6-recovery-20261226/offer-after.json), [the stale actions disappear](v6-recovery-20261226/switch-after.png). tools/check_v6_offer_browser.py passed in loopback Chromium with owned SUMO at 390, 430 and 1440 px, including a synthetic touch cancellation, timeout, reassignment and acceptance by keyboard after countdown updates. Idle crew map check passed. Next check citizen recovery when a different report is already at the same pin.
 
 ## Release checkpoint · 25 December 2026
 
