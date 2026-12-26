@@ -1,0 +1,20 @@
+ Retrying in 1 seconds
+INTERRUPTED 1 setRedYellowGreenState 100.0 (('online', 0, 'rrryyyyrrryyyy', 86500.0), ('0', 0, 'GgrrGG', 130.0))
+. Retrying in 1 seconds
+INTERRUPTED 2 setRedYellowGreenState 105.0 (('online', 0, 'rrrrrrrrrrrrrr', 86500.0), ('0', 0, 'GgrrGG', 130.0))
+. Retrying in 1 seconds
+INTERRUPTED 3 setRedYellowGreenState 107.0 (('online', 0, 'Grrrrrrrrrrrrr', 86500.0), ('0', 0, 'GgrrGG', 130.0))
+. Retrying in 1 seconds
+INTERRUPTED 4 setRedYellowGreenState 117.0 (('online', 0, 'yrrrrrrrrrrrrr', 86500.0), ('0', 0, 'GgrrGG', 130.0))
+. Retrying in 1 seconds
+INTERRUPTED 5 setRedYellowGreenState 122.0 (('online', 0, 'rrrrrrrrrrrrrr', 86500.0), ('0', 0, 'GgrrGG', 130.0))
+. Retrying in 1 seconds
+INTERRUPTED 6 setProgram 124.0 (('0', 0, 'rrrgGGgrrrgGGg', 125.0), ('0', 0, 'GgrrGG', 130.0))
+. Retrying in 1 seconds
+INTERRUPTED 7 setPhase 124.0 (('0', 0, 'rrrgGGgrrrgGGg', 159.0), ('0', 0, 'GgrrGG', 130.0))
+. Retrying in 1 seconds
+Could not connect to TraCI server at localhost:44907 [Errno 111] Connection refused
+ Retrying in 1 seconds
+INTERRUPTED 8 setPhaseDuration 124.0 (('0', 0, 'rrrgGGgrrrgGGg', 134.0), ('0', 0, 'GgrrGG', 130.0))
+.
+8 passed, 22 deselected in 51.37s

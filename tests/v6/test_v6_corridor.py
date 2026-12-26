@@ -415,3 +415,77 @@ def test_partial_exit_blockage_exhausts_clearance_without_grant(tmp_path):
         assert co.io.read()['state'] == RED and conn.lane.getLastStepOccupancy(via) > 0
         sim.tick()
         assert conn.simulation.getTime() == frozen and c.snapshot() == stopped
+
+
+# Priority injection and restoration both involve non-transactional TraCI writes.
+# Simulate a lost reply *after* the sole reviewed junction accepted each command.
+WRITE_SEQUENCE = ['setRedYellowGreenState'] * 5 + ['setProgram', 'setPhase', 'setPhaseDuration']
+
+
+@pytest.mark.parametrize('cut', range(1, 9), ids=[
+    'clearing', 'all-red', 'grant', 'return-yellow', 'return-red',
+    'restore-program', 'restore-phase', 'restore-duration',
+])
+def test_lost_write_reply_stops_both_signal_clocks(tmp_path, monkeypatch, cut):
+    with owned(tmp_path) as (c, sim):
+        key = hospital_leg(c, sim)
+        conn = sim.connection
+        lights = conn.trafficlight
+        ordinary = '7732945699'
+        calls = []
+
+        def interrupt(method):
+            original = getattr(lights, method)
+
+            def write(junction, value):
+                result = original(junction, value)
+                calls.append((junction, method))
+                if len(calls) == cut:
+                    raise ConnectionError('Injected loss after successful signal write')
+                return result
+            return write
+
+        for name in set(WRITE_SEQUENCE):
+            monkeypatch.setattr(lights, name, interrupt(name))
+
+        for _ in range(400):
+            before = c.snapshot()
+            sim.tick()
+            if sim.terminal:
+                break
+        assert sim.terminal
+        expected = [(TLS, method) for method in WRITE_SEQUENCE[:cut]]
+        assert calls == expected
+        failed = c.snapshot()
+        assert failed['simulation'] == 'FAILED_SAFE' and failed['time'] == before['time']
+        assert failed['missions'][key]['state'] == 'FAILED'
+        assert failed['facilities'] == before['facilities']
+        history = failed['corridor']
+        assert history['mode'] == 'FAILED_SAFE' and history['signals'] is None
+        assert history['history'] == before['corridor']['history']
+        assert history['grants'] == int(cut > 3)
+        assert history['passages'] == int(cut > 3)
+        assert history['restorations'] == sim.corridor.restorations == 0
+
+        # Only the test observer can inspect the interrupted simulator. A program
+        # ID of 0 alone cannot establish verified restoration of the full cycle.
+        def observe(junction):
+            return (lights.getProgram(junction), lights.getPhase(junction),
+                    lights.getRedYellowGreenState(junction), lights.getNextSwitch(junction))
+
+        stopped = conn.simulation.getTime()
+        observed = observe(TLS), observe(ordinary)
+        assert stopped == before['time'] + .5
+        assert observed[0][0] == ('online' if cut <= 5 else '0')
+        if cut >= 6:
+            # Same visible program, phase and colors, three different clocks
+            # in the pinned normal-demand hospital fixture.
+            assert stopped == 124
+            assert observed[0] == ('0', 0, 'rrrgGGgrrrgGGg', {6: 125, 7: 159, 8: 134}[cut])
+        assert observed[1] == ('0', 0, 'GgrrGG', 130)
+        for _ in range(3):
+            sim.tick()
+        assert calls == expected and conn.simulation.getTime() == stopped
+        assert (observe(TLS), observe(ordinary)) == observed
+        assert c.snapshot() == failed
+        print('INTERRUPTED', cut, calls[-1][1], stopped, observed)

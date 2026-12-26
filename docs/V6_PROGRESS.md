@@ -2,6 +2,10 @@
 
 **Standing authorization, 18 December 2026.** [Owner instruction](V6_USER_AUTHORIZATION_20261218.md) supersedes all earlier intermediate approval holds below, including the 9 and 15 December scopes. Continue from the earliest unfinished M1–M5 requirement with independent verification. Personal testing remains pending. Neither Mac execution nor production readiness is established.
 
+## M4-FAIL-005 · 26 December · Interrupted individual writes
+
+[Runtime c6bba89cd8ffd529d7a513ce3b43184192a8d725](https://github.com/arghsahai/CityBrain/commit/c6bba89cd8ffd529d7a513ce3b43184192a8d725) published and fetched. [Eight new owned SUMO cases](v6-recovery-20261226/interrupted.txt) in tests/v6/test_v6_corridor.py passed separately from the full suite already underway. The shared clock froze after each lost command reply. At 124 s identical indications masked three distinct next switches. No unverified restoration was published. The [signal review](V6_SIGNAL_REVIEW.md) records a proposed joint recovery boundary. One writer only, no controller changes. Next finish the current package and browser verification. A second writer still requires independent review and pedestrian clearance evidence.
+
 ## M1-RECOVERY-004 · 26 December · Citizen submission identity
 
 From independently verified 0fa71ffe23df5dd9dfc2c551d38e2b098bd1e53e. [Before](v6-recovery-20261226/report-before.json), Chromium aborted the POST before delivery and the citizen still saw [another report's timeline](v6-recovery-20261226/dropped-before.png) based on location and age. The change-location button also remained active during the write.

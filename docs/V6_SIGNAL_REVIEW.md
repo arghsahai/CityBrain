@@ -116,3 +116,28 @@ python -m pytest -q tests/v6/test_v6_signal_slots.py tests/v6/test_v6_corridor.p
 On the normal-demand hospital journey, a synthetic crossing vehicle on link 11 enters at 99 s and stops 2 m into its receiving lane at about 109 s. Its length is 5 m. All internal vehicle counts reach zero while the crossing lane retains about 11.2% occupancy. The controlled intersection stays all red from 105 s until the simulation stops at 117 s. The verified application clock freezes at 116.5 s because the failed step rolls back. There is no grant, passage or restoration. The existing accepted hospital inventory stays frozen. Another tick changes neither clock nor snapshot.
 
 [Regression result](v6-clearance-20261225/hold.txt). Run `python -m pytest -q tests/v6/test_v6_corridor.py -k partial_exit`. The test uses a real simulated stop on a different receiving edge from the ambulance's intended exit. It exercises the clearance deadline independently of the intended exit blockage check.
+
+## M4-FAIL-005 · Interrupted individual writes, 26 December
+
+The earlier restoration test lost a read after all writes. This test lets owned SUMO apply **one more command** and raises a connection error before that call returns to the worker. Each of eight independent normal-demand hospital journeys loses a different reply. The test observer reads the frozen simulation separately. The application cannot use those diagnostic reads for recovery.
+
+| Applied command with lost reply | Stopped SUMO time (s) | What could be verified before the command |
+|---|---:|---|
+| Clearance yellow | 100 | Ordinary operation |
+| All-red | 105 | Clearance yellow |
+| Priority green | 107 | All-red, no verified grant |
+| Return yellow | 117 | Grant and measured passage |
+| Return all-red | 122 | Return yellow |
+| Select ordinary program | 124 | Return all-red |
+| Set ordinary phase | 124 | Return all-red |
+| Set remaining duration | 124 | Return all-red |
+
+At 124 s all three interrupted restoration sequences showed program 0, phase 0 and identical indications. Yet the next switch was **125 s**, **159 s** or **134 s** respectively. Advancing after the first interruption could leave only one second before the next switch. Even the last sequence lacks a verified reply. None counts as restored.
+
+[Eight instrumented cases](v6-recovery-20261226/interrupted.txt) verify that only the reviewed signal received writes, the failing write was the last one, and three further worker calls changed neither junction nor the simulation clock. The app retained its last committed time, half a second behind the fault, preserved accepted capacity, withdrew live indications and reported FAILED_SAFE. The ordinary junction stayed on its unmodified cycle with its next switch at 130 s.
+
+Reproduce with `python -m pytest -q -s tests/v6/test_v6_corridor.py -k lost_write_reply` using the pinned SUMO 1.27.1. Each output tuple gives program, phase, indications and next switch time for the controlled and ordinary junctions in that order.
+
+### Boundary for a future joint recovery review
+
+Any proposal for a second writer must address a partially applied command at either junction. Require one owner for stepping, complete same-step observations before intervention and per-command verification before another write. An unknown outcome at either junction must stop all remaining writes and simulation steps, including attempted compensating writes. Keep committed passage history separate from interrupted observations. Require a fresh disposable run after terminal failure. Verify both command orders and loss before and after every write, including cancellation and partial restoration. This is a proposed review criterion. These tests exercise one writer only. Pedestrian clearance and independent review remain open.
