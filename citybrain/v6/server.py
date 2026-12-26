@@ -29,7 +29,9 @@ def make_server(c,port=8786):
             try:
                 self.boundary();parsed=urlparse(self.path);path=parsed.path;query=parse_qs(parsed.query)
                 workspace=query.get('workspace',['citizen'])[0];ambulance=query.get('ambulance',[''])[0]
-                if path=='/api/v6/state':return self.reply(c.snapshot(workspace,ambulance,query.get('facility',[''])[0]))
+                if path=='/api/v6/state':
+                    return self.reply(c.snapshot(workspace, ambulance, query.get('facility',[''])[0],
+                                                 report_command=self.headers.get('X-CityBrain-Report-Command')))
                 if path=='/api/v6/geography':return self.reply(c.graph.geography())
                 if path=='/api/v6/events':
                     if not streams.acquire(False):return self.reply({'error':'STREAM_LIMIT'},503)
@@ -64,7 +66,9 @@ def make_server(c,port=8786):
                 body=json.loads(self.rfile.read(size))
                 if not isinstance(body,dict):raise LiveError('JSON_OBJECT_REQUIRED')
                 if self.path=='/api/v6/report':
-                    mission=c.report(body);mission.pop('assessment',None);mission.pop('transport',None);mission.pop('attempted',None);return self.reply(mission)
+                    mission=c.report(body)
+                    mission['report_command'] = body['command']
+                    mission.pop('assessment',None);mission.pop('transport',None);mission.pop('attempted',None);return self.reply(mission)
                 if self.path=='/api/v6/hospital':
                     outcome = c.hospital(body)
                     return self.reply(outcome, 200 if outcome['applied'] else 409)

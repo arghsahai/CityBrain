@@ -78,3 +78,36 @@ def test_hospital_report_session_cas_and_no_inventory_injection(service):
  assert send(body)==200 and send(body)==400
  assert c.state['facilities']['F-1']['revision']==1
  assert c.state['facilities']['F-1']['resources']['bed']['reserved']==0
+
+
+def test_citizen_receipt_lookup_is_exact_and_scoped(service):
+    c, port = service
+    headers = {'Content-Type': 'application/json', 'X-CityBrain-Test': 'local-only',
+               'X-CityBrain-Session': c.snapshot()['session_id']}
+
+    def submit(command):
+        body = json.dumps(dict(command=command, coordinates=c.example, confirmed=True))
+        status, _, raw = request(port, '/api/v6/report', 'POST', body, headers)
+        assert status == 200
+        return json.loads(raw)
+
+    def state(command, workspace='citizen'):
+        lookup = {'X-CityBrain-Report-Command': command} if command else {}
+        status, response, raw = request(port, '/api/v6/state?workspace='+workspace, headers=lookup)
+        assert status == 200 and response['Cache-Control'] == 'no-store'
+        result = json.loads(raw)
+        assert 'commands' not in result
+        return result
+
+    first = submit('first_submission')
+    assert state('same_pin')['report_mission_id'] is None
+    duplicate = submit('same_pin')
+    assert duplicate['id'] == first['id']
+    assert duplicate['report_command'] == 'same_pin'
+    assert state('first_submission')['report_mission_id'] == first['id']
+    assert state('same_pin')['report_mission_id'] == first['id']
+    assert 'report_mission_id' not in state(None)
+    for role in ('crew', 'control', 'hospital'):
+        assert 'report_mission_id' not in state('same_pin', role)
+    assert 'same_pin' not in json.dumps(c.snapshot('citizen'))
+    assert len(c.snapshot()['missions']) == 1

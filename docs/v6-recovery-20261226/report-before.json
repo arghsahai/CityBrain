@@ -1,0 +1,26 @@
+[
+  {
+    "case": "dropped",
+    "registered": false,
+    "timeline": true,
+    "posts": 1,
+    "locked_during_send": false,
+    "gated_before_ack": true
+  },
+  {
+    "case": "alias",
+    "registered": true,
+    "timeline": true,
+    "posts": 1,
+    "locked_during_send": false,
+    "gated_before_ack": true
+  },
+  {
+    "case": "original",
+    "registered": true,
+    "timeline": true,
+    "posts": 1,
+    "locked_during_send": false,
+    "gated_before_ack": true
+  }
+]

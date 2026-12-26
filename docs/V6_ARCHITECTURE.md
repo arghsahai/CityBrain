@@ -25,6 +25,14 @@ Each fresh coordinator/database creates a stable opaque `session_id`; event vers
 
 An established tab receiving a different session identity clears prior report/pin/route/state, closes its stream, increments its async generation and pauses all writes. It presents an explicit Open fresh TEST session action that reloads the page. Late old successes/failures cannot restore the previous view; no report/action is replayed and no old mission restoration is claimed. Lower versions within the same session are still discarded. Reconnecting to the same session continues ordinary authoritative refresh/uncertain-write acknowledgment.
 
+### Citizen report recovery and live offers · 26 December
+
+Only the coordinator decides whether to combine two nearby incidents. The report response echoes the submitted command separately from the original mission command. An event can confirm an exact original command. To recover a combined report, the citizen state read supplies the pending command in the `X-CityBrain-Report-Command` header. The coordinator resolves that one binding under its snapshot lock and returns a mission ID or null. The full command map stays server-side. This is a consistency check in the disposable local TEST session. It grants no access privileges.
+
+Within the same session an older read can confirm a permanent binding for the still pending command if the current snapshot contains the mission. It cannot rewind the displayed state. An unconfirmed report stays on the pin screen. After acknowledgment a manual retry uses the same command. Changing the location starts a new submission. No automatic replay.
+
+The focused ambulance selector keeps receiving offers. A panel press can delay a redraw during a click. Cancellation, window blur and page exit release that hold. Native selectors do not acquire it.
+
 ### Startup and recovery · 23 December
 
 The map and initial workspace state must load before any commands are available. Each read has an eight-second deadline. Startup failure presents an explicit retry. A follow-up read after a command may time out while the event stream continues. A newer snapshot from the same session remains usable. Otherwise the UI pauses actions until a fresh snapshot arrives. An uncertain command still needs explicit acknowledgment and is never automatically replayed. Page exit invalidates pending callbacks. The [browser checks](V6_PROGRESS.md) cover both intact and damaged acceptance replies.

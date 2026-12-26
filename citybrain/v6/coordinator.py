@@ -36,11 +36,15 @@ class Coordinator:
         row=self.db.execute('INSERT INTO events(clock,type,payload) VALUES (?,?,?)',(self.state['time'],kind,json.dumps(payload)))
         self.state['version']=row.lastrowid
         self.db.execute('DELETE FROM events WHERE id<?',(max(0,row.lastrowid-2000),))
-    def snapshot(self,workspace=None,ambulance=None,facility=None):
+    def snapshot(self,workspace=None,ambulance=None,facility=None,*,report_command=None):
         with self.lock:
             result=deepcopy(self.state);result.pop('commands');result['events']=[dict(id=i,time=t,type=k,**json.loads(p)) for i,t,k,p in self.db.execute('SELECT * FROM events ORDER BY id DESC LIMIT 20')][::-1]
             result.update(test=True,position_source='ACTUAL_SUMO for moving vehicles; synthetic staging otherwise',example=self.example)
             result['assessment_options']=dict(resources=RESOURCES,observations=LABELS)
+            # A duplicate may share a mission with a different original command.
+            # Resolve only the supplied key in the same transaction view as the mission.
+            if workspace == 'citizen' and report_command is not None:
+                result['report_mission_id'] = self.state['commands'].get(report_command)
             if workspace is not None:
                 for m in list(result['missions'].values()):
                     assigned = (workspace == 'crew' and m['ambulance'] == ambulance

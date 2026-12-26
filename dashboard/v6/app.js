@@ -37,23 +37,52 @@ const texts={
  ROUTE_LOST:'The route is no longer available. The hold was released. No transport was accepted.',
  HOLD_EXPIRED:'The hold expired before acceptance. Check the latest requests.',
  REQUEST_CHANGED:'Request or inventory changed. Review the updated card before continuing.',RESOURCE_IN_USE:'Reserved or occupied resources must stay functional in this TEST model.',ASSESSMENT_CHANGED:'This assessment changed in another tab. Review the refreshed version before submitting again.',FACILITY_CHANGED_REVIEW_AGAIN:'That facility no longer meets the current requirements. Refresh the options and review again.',OFFER_CHANGED:'This offer changed. The latest mission is shown.',RESOURCE_CHANGED:'This ambulance is no longer available.',OUTSIDE_ROUTING_PILOT:'Choose a road inside the outlined TEST area.',OFF_ROAD:'Choose a point closer to a mapped TEST road.',SIMULATION_NOT_READY:'Simulator unavailable. Stop and restart a fresh TEST session.',ACTUAL_ARRIVAL_REQUIRED:'Arrival has not been detected by SUMO yet.',UNREACHABLE:'No legal supported route reaches that location.'};
-function showNotice(){const box=$('#notice');box.hidden=!error&&!uncertain;const content=uncertain?`Connection interrupted during an action. Its outcome may have changed. ${refreshed?'Review the refreshed mission below before continuing.':'Waiting for authoritative state…'}<button id="ack" ${refreshed?'':'disabled'}>I reviewed the refreshed state</button>`:esc(error);if(content===lastNotice)return;lastNotice=content;box.innerHTML=content;$('#ack')?.addEventListener('click',()=>{uncertain=false;error='';render();});}
-async function write(path,body){if(!writable())return;busy=true;error='';const g=generation;render();let authoritative=false;try{const response=await fetch('/api/v6/'+path,{method:'POST',headers:{'Content-Type':'application/json','X-CityBrain-Test':'local-only','X-CityBrain-Session':state.session_id},body:JSON.stringify(body),signal:AbortSignal.timeout(8000)});const result=await response.json();if(g!==generation)return;const object=result&&typeof result==='object'&&!Array.isArray(result);if(object&&result.error==='TEST_SESSION_CHANGED'){replacementSession();return;}if(!response.ok){authoritative=response.status>=400&&response.status<500&&object&&typeof result.error==='string';throw new Error(texts[result?.error]||'That action could not be completed. Check the latest TEST state.');}if(path==='hospital'){if(!object||result.applied!==true||result.action!==body.action||!Number.isInteger(result.version))throw new Error('Unconfirmed hospital action');}else if(!object||typeof result.id!=='string'||!/^[a-f0-9]{24}$/.test(result.id)||typeof result.command!=='string'||!Array.isArray(result.coordinates)||result.coordinates.length!==2||!result.coordinates.every(Number.isFinite)||!['REPORTED','QUEUED','OFFERED','UNAVAILABLE','STARTING','EN_ROUTE','ARRIVAL_DETECTED','AT_INCIDENT','REQUESTED','NO_CAPACITY','AT_HOSPITAL','COMPLETED','FAILED'].includes(result.state)||(['action','assessment'].includes(path)&&result.id!==body.mission))throw new Error('Unconfirmed mutation response');authoritative=true;if(path==='report')missionId=result.id;await refresh();if(g===generation)return result;}catch(e){if(g!==generation)return;if(authoritative)error=e.message;else{uncertain=true;refreshed=false;await refresh();}}finally{if(g===generation){busy=false;render();}}}
+function showNotice(){
+ const box=$('#notice');
+ box.hidden=!error&&!uncertain;
+ const ready=refreshed&&!busy&&online;
+ const review=role==='citizen'&&!missionId
+  ? 'This TEST report is unconfirmed. Nothing was resent. Review the pin before trying again.'
+  : 'Review the refreshed mission below before continuing.';
+ const content=uncertain?`Connection interrupted during an action. ${ready?review:'Waiting for authoritative state…'}<button id="ack" ${ready?'':'disabled'}>I reviewed the refreshed state</button>`:esc(error);
+ if(content===lastNotice)return;
+ lastNotice=content;
+ box.innerHTML=content;
+ $('#ack')?.addEventListener('click',()=>{if(!refreshed||busy||!online)return;uncertain=false;error='';render();});
+}
+async function write(path,body){if(!writable())return;busy=true;error='';const g=generation;render();let authoritative=false;try{const response=await fetch('/api/v6/'+path,{method:'POST',headers:{'Content-Type':'application/json','X-CityBrain-Test':'local-only','X-CityBrain-Session':state.session_id},body:JSON.stringify(body),signal:AbortSignal.timeout(8000)});const result=await response.json();if(g!==generation)return;const object=result&&typeof result==='object'&&!Array.isArray(result);if(object&&result.error==='TEST_SESSION_CHANGED'){replacementSession();return;}if(!response.ok){authoritative=response.status>=400&&response.status<500&&object&&typeof result.error==='string';throw new Error(texts[result?.error]||'That action could not be completed. Check the latest TEST state.');}if(path==='hospital'){if(!object||result.applied!==true||result.action!==body.action||!Number.isInteger(result.version))throw new Error('Unconfirmed hospital action');}else if(!object||typeof result.id!=='string'||!/^[a-f0-9]{24}$/.test(result.id)||typeof result.command!=='string'||!Array.isArray(result.coordinates)||result.coordinates.length!==2||!result.coordinates.every(Number.isFinite)||!['REPORTED','QUEUED','OFFERED','UNAVAILABLE','STARTING','EN_ROUTE','ARRIVAL_DETECTED','AT_INCIDENT','REQUESTED','NO_CAPACITY','AT_HOSPITAL','COMPLETED','FAILED'].includes(result.state)||(path==='report'&&result.report_command!==body.command)||(['action','assessment'].includes(path)&&result.id!==body.mission))throw new Error('Unconfirmed mutation response');authoritative=true;if(path==='report')missionId=result.id;await refresh();if(g===generation)return result;}catch(e){if(g!==generation)return;if(authoritative)error=e.message;else{uncertain=true;refreshed=false;await refresh();}}finally{if(g===generation){busy=false;render();}}}
 function replacementSession(){sessionChanged=true;generation++;locationRequest++;stream?.close();online=false;busy=false;uncertain=false;refreshed=false;error='';state=null;pin=null;confirmed=false;missionId=null;command=null;resetAssessment();view=null;fitMission=null;pointers.clear();drag=null;pinch=null;lastHTML='';lastNotice='';lastScene='';$('#fallback').replaceChildren();render();}
-function apply(s){if(sessionChanged||!navigator.onLine)return;if(state&&s.session_id!==state.session_id){replacementSession();return;}if(state&&s.version<state.version)return;state=s;online=true;if(uncertain)refreshed=true;if(!missionId&&command){const m=Object.values(s.missions).find(m=>m.command===command||(m.state!=='COMPLETED'&&pin&&s.time-m.created<300&&m.coordinates.reduce((n,v,i)=>n+(v-pin[i])**2,0)<1e-10));if(m)missionId=m.id;}render();draw();}
-async function readJSON(path){
- const response=await fetch(path,{cache:'no-store',signal:AbortSignal.timeout(8000)});
+function apply(s,lookup=null){
+ if(sessionChanged||!navigator.onLine)return;
+ if(state&&s.session_id!==state.session_id){replacementSession();return;}
+ // A command binding is permanent in this session. A slow lookup may recover
+ // a coalesced report without replacing newer live positions or the clock.
+ const stale=state&&s.version<state.version;
+ if(!stale){
+  state=s;online=true;
+  if(uncertain)refreshed=true;
+ }
+ if(!missionId&&command){
+  const receipt=lookup===command&&s.report_mission_id;
+  const match=Object.values(state.missions).find(m=>m.command===command||m.id===receipt);
+  if(match)missionId=match.id;
+ }
+ render();draw();
+}
+async function readJSON(path,headers={}){
+ const response=await fetch(path,{headers,cache:'no-store',signal:AbortSignal.timeout(8000)});
  if(!response.ok)throw new Error('Read unavailable');
  return response.json();
 }
 async function refresh(){
  const g=generation,previous=state;
  try{
-  const snapshot=await readJSON('/api/v6/state'+workspaceQuery());
+  const lookup=role==='citizen'&&!missionId?command:null;
+  const snapshot=await readJSON('/api/v6/state'+workspaceQuery(),lookup?{'X-CityBrain-Report-Command':lookup}:{});
   if(!snapshot?.session_id||!Number.isInteger(snapshot.version)||!Number.isFinite(snapshot.time)||
      !snapshot.fleet||!snapshot.missions||!snapshot.facilities||!Array.isArray(snapshot.example))
    throw new Error('Incomplete TEST state');
-  if(g===generation)apply(snapshot);
+  if(g===generation)apply(snapshot,lookup);
  }catch{
   // A slow follow-up GET must release the write lock. A newer live snapshot
   // remains authoritative, otherwise wait for the stream before allowing writes.
@@ -102,7 +131,7 @@ function render(){
    html+=(m.state==='QUEUED'?'<p class="muted">The TEST fleet is busy. Dispatch will check again automatically when an ambulance is released.</p>':'')+(m.state==='OFFERED'?'<p class="muted">Waiting for '+esc(state.fleet[m.offer.ambulance].name)+' to respond.</p>':'')+timeline(m)+(m.state==='UNAVAILABLE'?'<p class="warning">No eligible crew or supported route remains. Monitor can recheck changed road conditions.</p>':'')+'<p class="fine">Only this disposable local TEST session can track this report. No private receipt or real identity is stored.</p>'+safety;
   }else if(!pin){html+='<p class="eyebrow">Every second has a direction</p><h1>Where is help needed?</h1><p class="muted">Tap a road on the map to place your TEST incident pin.</p><div class="stack"><button id="locate" class="primary wide">Use my location</button><button id="example" class="secondary wide">Try the suggested TEST location</button></div>'+safety;}
   else if(!confirmed){html+='<p class="eyebrow">1 · Choose your location</p><h1>Is this the right place?</h1>'+locality+'<p class="muted">Move the pin by tapping the map. Location is not sent until you report.</p>'+button('confirm','Confirm this location')+safety;}
-  else{html+='<p class="eyebrow">2 · Confirm your report</p><h1>Report a TEST accident</h1>'+locality+'<p class="muted">A synthetic road accident. We’ll offer a legal route to an available TEST ambulance.</p><div class="stack">'+button('report',busy?'Sending…':'Send TEST report')+'<button id="change" class="secondary wide">Change location</button></div>'+safety;}
+  else{html+='<p class="eyebrow">2 · Confirm your report</p><h1>Report a TEST accident</h1>'+locality+'<p class="muted">A synthetic road accident. We’ll offer a legal route to an available TEST ambulance.</p><div class="stack">'+button('report',busy?'Sending…':'Send TEST report')+button('change','Change location','secondary wide')+'</div>'+safety;}
  }else if(role==='crew'){
   const m=crewMission();html+=`<div class="selection"><span class="eyebrow">Crew · synthetic resource</span><select id="ambulance" aria-label="Select TEST ambulance" ${busy||uncertain||m&&['STARTING','EN_ROUTE','ARRIVAL_DETECTED'].includes(m.state)?'disabled':''}>${Object.values(state.fleet).map(a=>`<option value="${a.id}" ${a.id===ambulance?'selected':''}>${esc(a.name)}</option>`).join('')}</select></div>`;
   if(m&&['STARTING','EN_ROUTE','ARRIVAL_DETECTED'].includes(m.state))html=handle+`<p class="eyebrow">${esc(state.fleet[ambulance].name)} · TEST crew</p>`;
@@ -158,7 +187,7 @@ function render(){
  const revision=$('#resources')?.dataset.revision;
  lastHTML=key;panel.innerHTML=html;updateCountdown();const stage=role==='crew'&&crewMission()?.state==='AT_INCIDENT'?crewMission().id+'|'+(crewMission().assessment?.phase||'DRAFT')+'|'+(crewMission().assessment?.selected?.id||''):'';if(stage!==assessmentStage){assessmentStage=stage;panel.scrollTop=0;}showNotice();
  $('#example')?.addEventListener('click',()=>{locationRequest++;pin=[...state.example];confirmed=false;error='';render();draw();focus(pin);});
- $('#confirm')?.addEventListener('click',()=>{locationRequest++;confirmed=true;render();});$('#change')?.addEventListener('click',()=>{locationRequest++;pin=null;confirmed=false;command=null;error='';render();focus(state.example);});
+ $('#confirm')?.addEventListener('click',()=>{locationRequest++;confirmed=true;render();});$('#change')?.addEventListener('click',()=>{if(!writable())return;locationRequest++;pin=null;confirmed=false;command=null;error='';render();focus(state.example);});
  $('#report')?.addEventListener('click',()=>{command??=crypto.randomUUID();write('report',{command,coordinates:pin,confirmed:true});});
  $('#locate')?.addEventListener('click',locate);
  $('#ambulance')?.addEventListener('change',e=>{ambulance=e.target.value;generation++;stream?.close();resetAssessment();follow=true;fitMission=null;online=false;render();reconnect();draw();});
