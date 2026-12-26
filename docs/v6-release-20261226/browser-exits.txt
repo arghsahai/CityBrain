@@ -1,0 +1,16 @@
+response 0
+refresh 0
+restart 0
+offer 0
+idle 0
+start 0
+stream 0
+arrival 0
+ledger 0
+exception 0
+m2 0
+transport 0
+corridor 0
+interrupt 0
+journey 0
+report 0

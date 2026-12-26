@@ -1,0 +1,4 @@
+citybrain/chennai/validate.py:25: ValueError
+=========================== short test summary info ============================
+FAILED tests/test_chennai.py::test_historical_integrity - ValueError: {'expec...
+1 failed, 814 passed in 560.25s (0:09:20)

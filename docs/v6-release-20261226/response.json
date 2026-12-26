@@ -1,0 +1,62 @@
+{
+  "status": "PASS",
+  "cases": [
+    {
+      "action": "report",
+      "damage": "invalid",
+      "committed": true,
+      "uncertain_ack_required": true,
+      "missions": 1
+    },
+    {
+      "action": "report",
+      "damage": "truncated",
+      "committed": true,
+      "uncertain_ack_required": true,
+      "missions": 1
+    },
+    {
+      "action": "report",
+      "damage": "shape",
+      "committed": true,
+      "uncertain_ack_required": true,
+      "missions": 1
+    },
+    {
+      "action": "report",
+      "damage": "decode-interrupted",
+      "committed": true,
+      "uncertain_ack_required": true,
+      "missions": 1
+    },
+    {
+      "action": "accept",
+      "damage": "invalid",
+      "committed": true,
+      "uncertain_ack_required": true,
+      "missions": 1
+    },
+    {
+      "action": "accept",
+      "damage": "truncated",
+      "committed": true,
+      "uncertain_ack_required": true,
+      "missions": 1
+    },
+    {
+      "action": "accept",
+      "damage": "shape",
+      "committed": true,
+      "uncertain_ack_required": true,
+      "missions": 1
+    },
+    {
+      "action": "accept",
+      "damage": "decode-interrupted",
+      "committed": true,
+      "uncertain_ack_required": true,
+      "missions": 1
+    }
+  ],
+  "page_errors": []
+}

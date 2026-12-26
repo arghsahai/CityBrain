@@ -1,0 +1,21 @@
+{
+  "status": "PASS",
+  "arrival": {
+    "source": "SUMO_ARRIVED_ID",
+    "time": 166.5,
+    "route_verified": true
+  },
+  "incident": {
+    "source": "SUMO_ARRIVED_ID",
+    "time": 108.0,
+    "route_verified": true
+  },
+  "measured_hospital_positions": 5,
+  "completed": 170.0,
+  "disconnect_and_uncertain_accept": true,
+  "arrival_before_ack": true,
+  "accepted": 123.5,
+  "occupied_beds": 1,
+  "errors": [],
+  "external": []
+}

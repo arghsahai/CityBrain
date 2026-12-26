@@ -1,23 +1,21 @@
 # CityBrain V6 · Private university TEST showcase
 
-**Runtime revision** `792b94bcd91c65454e27714d36f294faedc470bf`. On 25 December the V6 pilot began requiring both zero vehicle count and zero measured occupancy on every internal lane before a priority grant or return to normal control. Later evidence-only commits leave this runtime unchanged. Rebuild from the runtime revision for the identical source manifest and ZIP checksum. No live services, clinical decisions or physical control. Personal evaluation, native Apple Silicon execution and an owner-accessible Cloud preview remain open.
+**Runtime revision** `c6bba89cd8ffd529d7a513ce3b43184192a8d725`. Crew offers stay current through selector focus and cancelled touch. Citizen tracking requires a server-confirmed submission, including when two reports share a pin. Later evidence-only commits leave this runtime unchanged. Rebuild from the runtime revision for the identical source manifest and ZIP checksum. No live services, clinical decisions or physical control. Personal evaluation, native Apple Silicon execution and an owner-accessible Cloud preview remain open.
 
 ## Package and scope
 
-`CityBrain-V6-TEST-792b94b.zip` is a private runtime source package. It contains the four interfaces, Python application, retained road network, local launch instructions and dependency versions. The tests, comparisons and research documentation are separate. The [112-file manifest](v6-release-20261225/manifest.json) and [SHA-256](v6-release-20261225/CityBrain-V6-TEST-792b94b.zip.sha256) identify the exact source. The ZIP is 462,346 bytes. To check it on macOS, run `shasum -a 256 CityBrain-V6-TEST-792b94b.zip` and compare with the checksum file.
+`CityBrain-V6-TEST-c6bba89.zip` is a private runtime source package. It contains the four interfaces, Python application, retained road network, local launch instructions and dependency versions. The tests, comparisons and research documentation are separate. The [112-file manifest](v6-release-20261226/manifest.json) and [SHA-256](v6-release-20261226/CityBrain-V6-TEST-c6bba89.zip.sha256) identify the exact source. The ZIP is 462,854 bytes. To check it on macOS, run `shasum -a 256 CityBrain-V6-TEST-c6bba89.zip` and compare with the checksum file.
 
 From the repository at the release revision, build and verify using new paths outside the checkout.
 
 ```bash
-python tools/build_v6_test_bundle.py --output /tmp/CityBrain-V6-TEST-792b94b.zip
-python tools/check_v6_bundle.py --bundle /tmp/CityBrain-V6-TEST-792b94b.zip --output /tmp/new-extraction
+python tools/build_v6_test_bundle.py --output /tmp/CityBrain-V6-TEST-c6bba89.zip
+python tools/check_v6_bundle.py --bundle /tmp/CityBrain-V6-TEST-c6bba89.zip --output /tmp/new-extraction
 ```
 
-[Fresh extraction and execution](v6-release-20261225/package.json) passed in a new Linux directory containing spaces. A fresh installation ran the default ×1 journey through [hospital navigation](v6-release-20261225/extracted-hospital-leg.png) and [handover](v6-release-20261225/extracted-handover.png) with no page errors and clean shutdown. Browser auto-opening was disabled for this automated check. The ZIP passed CRC verification. Each file's SHA-256 matched the corresponding Git blob at the runtime revision.
+[Fresh extraction and execution](v6-release-20261226/package.json) passed in a new Linux directory containing spaces. A fresh installation ran the default ×1 journey through [hospital navigation](v6-release-20261226/extracted-hospital-leg.png) and [handover](v6-release-20261226/extracted-handover.png) with no page errors and clean shutdown. Browser auto-opening was disabled for this automated check. The ZIP passed CRC verification. Each file's SHA-256 matched the corresponding Git blob at the runtime revision.
 
-The separate four-workspace Chromium priority test ran against the repository runtime and stepped its actual SUMO worker. With twenty seconds of background warmup and immediate scripted responses, the simulator observed priority at 107 s, passage at 110.5 s, restoration at 124 s and handover at 142.5 s. The default browser journey ran at standard speed without priority.
-
-The [normal journey](v6-clearance-20261225/normal.json) and [injected loss of read-back](v6-clearance-20261225/interrupt.json) used separate owned SUMO sessions. [The signal review](V6_SIGNAL_REVIEW.md) shows the four workspaces before and after the failure fix. [Package verification](v6-release-20261225/verification.json) ties the final archive to its runtime. Of the 112 files, only `citybrain/v6/corridor.py` differs from the 23 December 4457e05 package.
+[Package verification](v6-release-20261226/verification.json) ties the final archive to its runtime. Only `citybrain/v6/coordinator.py`, `citybrain/v6/server.py` and `dashboard/v6/app.js` changed in the 112-file package since 792b94b. The [interrupted-write checks](V6_SIGNAL_REVIEW.md) exercise this same runtime.
 
 ## Run a demonstration
 
@@ -67,6 +65,9 @@ Open the printed loopback URLs in separate tabs. The optional flags select the p
 | Signal slots and pedestrian scope | cb9128f | [Single-approach removal](v6-clearance-20261225/slots.json) |
 | Integrated demand checks | 26ec3d5 | [Six replays](V6_EVALUATION.md) |
 | Stopped vehicle during all-red | 8ebca08 | [Verified stop at deadline](v6-clearance-20261225/hold.txt) |
+| Live offers through selector focus and touch cancellation | 0fa71ff | [Crew outcomes](v6-recovery-20261226/offer-after.json) |
+| Exact citizen report recovery | c6bba89 | [Submission outcomes](v6-recovery-20261226/report-after.json) |
+| Interrupted signal commands and partial restoration | e047e8f | [Eight cases](v6-recovery-20261226/interrupted.txt) |
 
 ### What this demonstrates
 
@@ -75,6 +76,20 @@ A deterministic coordinator joins the four workspaces. Measured poses come from 
 An explicit private localhost mode trusts the person using the machine. The scoped views are presentation safeguards and cannot authenticate another local caller. Stopping the server discards the session. Terminal simulator loss freezes actions. A fresh restart cannot restore a previous mission or certify signal restoration. No field safety, clinical capacity, public operation, native Mac or full historical research certification is implied.
 
 ## Browser and integrity verification
+
+### 26 December · Cloud/Linux
+
+[Full pytest](v6-release-20261226/pytest.txt) on the c6bba89 application files returned **814 passed, one failed**. The sole failure was historical integrity. The [independent check](v6-release-20261226/integrity.json) counted 2,172 expected, 24 present and 2,148 missing, with zero extra files, hash differences or size differences. [Eight additional signal tests](v6-recovery-20261226/interrupted.txt) added after collection passed separately. All [ten legacy scripts](v6-release-20261226/legacy.txt) exited successfully. No CI result was verified.
+
+All 15 repository Chromium scripts passed, including both modes of the corridor script. [Exit codes](v6-release-20261226/browser-exits.txt) use the script suffix after `check_v6_` and before `_browser.py`. Journey refers to `check_v6_browser.py`. Interrupt adds `--interrupt` to the corridor check. Use `PYTHONPATH=. python tools/check_v6_report_browser.py --output NEW_DIRECTORY` as the invocation pattern for each script.
+
+* [Crew](v6-release-20261226/offer.json) · Compare [stale actions](v6-recovery-20261226/switch-before.png), [cleared actions](v6-recovery-20261226/switch-after.png) and [actual reassignment](v6-recovery-20261226/reassigned-after.png).
+* [Citizen](v6-release-20261226/report.json) · Compare [false confirmation](v6-recovery-20261226/dropped-before.png), [unconfirmed pin](v6-recovery-20261226/dropped-after.png) and [recovered duplicate](v6-recovery-20261226/alias-after.png).
+* [Journey](v6-release-20261226/journey.json) · [Startup](v6-release-20261226/start.json) · [Restart](v6-release-20261226/restart.json) · [Idle camera](v6-release-20261226/idle.json) · [Damaged responses](v6-release-20261226/response.json) · Stalled reads with [intact](v6-release-20261226/intact.json) and [damaged](v6-release-20261226/damaged.json) replies.
+* [Crew review](v6-release-20261226/m2.json) · [Hospital leg](v6-release-20261226/transport.json) · [Arrival order](v6-release-20261226/arrival.json) · [Map alignment and reservation release](v6-release-20261226/ledger.json) · [Closure and diversion](v6-release-20261226/exception.txt). [All four tabs](v6-release-20261226/stream.json) remained connected throughout a 36 s observation.
+* [Normal priority](v6-release-20261226/corridor.json) · In the stepped hospital scenario the grant began at 107 s, passage was measured at 110.5 s, restoration at 124 s and handover at 142.5 s. [Read-back interruption](v6-release-20261226/interrupt.json) stopped a separate worker at 107.5 s with zero recorded passages and restorations. These two runs test behavior, without measuring comparative benefit.
+
+[Citizen tracking](v6-release-20261226/extracted-citizen-tracking.png) · [Crew navigation](v6-release-20261226/extracted-crew-navigation.png) · [Assessment](v6-release-20261226/assessment-mobile.png) · [Facility review](v6-release-20261226/facilities-1440-dark.png) · [Incoming request](v6-release-20261226/incoming-390.png) · [Monitor](v6-release-20261226/control-alignment.png) · [Diversion](v6-release-20261226/diverted.png) · [Restoration](v6-release-20261226/restored.png) · [Stopped crew](v6-release-20261226/stopped-crew.png)
 
 ### 25 December · Cloud/Linux
 

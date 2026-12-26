@@ -1,0 +1,19 @@
+[
+  {
+    "case": "focus",
+    "offer": true
+  },
+  {
+    "case": "cancel",
+    "offer": true
+  },
+  {
+    "case": "switch",
+    "stale": false,
+    "offer": true,
+    "countdown": [
+      "9"
+    ],
+    "accepted": "TEST-2"
+  }
+]

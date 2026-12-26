@@ -1,0 +1,24 @@
+{
+  "status": "PASS",
+  "offsets_css_px": {
+    "crew": {
+      "road": 0.41239921379843736,
+      "route": 0.1705932344221663,
+      "in_view": true
+    },
+    "control": {
+      "road": 0.41239921379843736,
+      "route": 0.1705932344221663,
+      "in_view": true
+    },
+    "citizen": {
+      "road": 0.41239921379843736,
+      "route": 0.1705932344221663,
+      "in_view": true
+    }
+  },
+  "http": 409,
+  "outcome": "ROUTE_LOST",
+  "replacement": "F-3",
+  "errors": []
+}
