@@ -215,10 +215,20 @@ function render(){
 }
 function locate(){if(!mapReady())return;if(!navigator.geolocation){error='Location is unavailable. Tap the map instead.';return render();}if(!confirm('Use your device location once for this local TEST pin? Nothing is sent until you report.'))return;const g=generation,request=++locationRequest;navigator.geolocation.getCurrentPosition(p=>{if(g!==generation||request!==locationRequest||active()||confirmed)return;pin=[p.coords.longitude,p.coords.latitude];confirmed=false;error='';render();draw();focus(pin);},()=>{if(g!==generation||request!==locationRequest)return;error='Location could not be read. Tap a supported TEST road instead.';render();},{enableHighAccuracy:true,timeout:10000,maximumAge:0});}
 function selectPin(p){if(!mapReady())return;if(role!=='citizen'||active()||busy||uncertain)return;locationRequest++;pin=p;confirmed=false;command=null;error='';render();draw();}
-function padding(){return innerWidth>650?{left:435,right:100,top:140,bottom:75}:{left:32,right:65,top:130,bottom:Math.min(innerHeight*.6+55,innerHeight-165)};}
+function padding(){
+ // Fit the visible part of the map, including compact landscape and device insets.
+ const sheet=panel.getBoundingClientRect(),tools=$('.map-tools').getBoundingClientRect();
+ const right=innerWidth-tools.left+23;
+ if(innerWidth>650||matchMedia('(min-width:530px) and (max-height:560px)').matches){
+  return {left:sheet.right+30,right,top:$('.top').getBoundingClientRect().bottom+35,
+          bottom:innerHeight-$('.map-footer').getBoundingClientRect().top+32};
+ }
+ return {left:32,right,top:$('.map-tag').getBoundingClientRect().bottom+24,
+         bottom:innerHeight-sheet.top+26};
+}
 // Fit the unobstructed map rectangle; roads, routes and actual markers use
 // this single Mercator projection. Camera changes never invent vehicle poses.
-function camera(points,maxZoom=16){const pad=padding(),w=innerWidth,h=innerHeight;const xy=points.map(p=>[(p[0]+180)/360,(1-Math.log(Math.tan(p[1]*Math.PI/180)+1/Math.cos(p[1]*Math.PI/180))/Math.PI)/2]);const xs=xy.map(p=>p[0]),ys=xy.map(p=>p[1]);const lo=[Math.min(...xs),Math.min(...ys)],hi=[Math.max(...xs),Math.max(...ys)];const scale=Math.min(512*2**maxZoom,(w-pad.left-pad.right)/Math.max(hi[0]-lo[0],1e-12),(h-pad.top-pad.bottom)/Math.max(hi[1]-lo[1],1e-12));const x=(lo[0]+hi[0])/2+(pad.right-pad.left)/2/scale,y=(lo[1]+hi[1])/2+(pad.bottom-pad.top)/2/scale;return {center:[x*360-180,Math.atan(Math.sinh(Math.PI*(1-2*y)))*180/Math.PI],zoom:Math.log2(scale/512),padding:0};}
+function camera(points,maxZoom=16){const pad=padding(),w=innerWidth,h=innerHeight;const xy=points.map(p=>[(p[0]+180)/360,(1-Math.log(Math.tan(p[1]*Math.PI/180)+1/Math.cos(p[1]*Math.PI/180))/Math.PI)/2]);const xs=xy.map(p=>p[0]),ys=xy.map(p=>p[1]);const lo=[Math.min(...xs),Math.min(...ys)],hi=[Math.max(...xs),Math.max(...ys)];const scale=Math.min(512*2**maxZoom,Math.max(1,w-pad.left-pad.right)/Math.max(hi[0]-lo[0],1e-12),Math.max(1,h-pad.top-pad.bottom)/Math.max(hi[1]-lo[1],1e-12));const x=(lo[0]+hi[0])/2+(pad.right-pad.left)/2/scale,y=(lo[1]+hi[1])/2+(pad.bottom-pad.top)/2/scale;return {center:[x*360-180,Math.atan(Math.sinh(Math.PI*(1-2*y)))*180/Math.PI],zoom:Math.log2(scale/512),padding:0};}
 function focus(p){if(!state||!geo||sessionChanged)return;view=camera([p],15.7);draw();}
 function fit(points){if(points.length)view=camera(points,15.7);}
 function features(){const m=role==='crew'?crewMission():role==='citizen'?active():role==='control'?monitored():incoming();const route=state.simulation==='FAILED_SAFE'||(role==='citizen'&&m?.incident_arrival)||m?.state==='REQUESTED'?null:m?.route||m?.offer?.route;const points=[];if(role==='citizen'){if(m)points.push({id:'incident',p:m.coordinates,type:'incident',label:'Reported TEST incident'});else if(pin)points.push({id:'pin',p:pin,type:'incident',label:'Selected TEST incident'});if(m?.ambulance&&!m.incident_arrival){const a=state.fleet[m.ambulance];points.push({id:a.id,p:a.position.coordinates,type:'ambulance',label:a.name});}}
@@ -233,7 +243,7 @@ function inverse(p){return [p[0]*360-180,Math.atan(Math.sinh(Math.PI*(1-2*p[1]))
 function project(p){const c=world(view.center),a=world(p),scale=512*2**view.zoom;return [innerWidth/2+(a[0]-c[0])*scale,innerHeight/2+(a[1]-c[1])*scale];}
 function unproject(x,y){const c=world(view.center),scale=512*2**view.zoom;return inverse([c[0]+(x-innerWidth/2)/scale,c[1]+(y-innerHeight/2)/scale]);}
 function draw(){if(!state||!geo||!view)return;const {m,route,points}=features();
- const fitKey=[m?.id,m?.leg,m?.transport?.ticket,m?.changed_at,facility].join('|');
+ const fitKey=[m?.id,m?.leg,m?.transport?.ticket,m?.changed_at,facility,panel.classList.contains('navigation')].join('|');
  // Fit the selected idle crew once, including on return from a mission.
  // Clock updates must leave a manually panned or zoomed map alone.
  if(role==='crew'&&!m&&state.fleet[ambulance]){

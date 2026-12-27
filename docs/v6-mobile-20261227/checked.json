@@ -1,0 +1,236 @@
+[
+  {
+    "width": 320,
+    "height": 568,
+    "citizen": {
+      "blocked": [],
+      "overflow": 0,
+      "mapHeight": 568
+    },
+    "tap_error_px": 0.0,
+    "confirmation": {
+      "blocked": [],
+      "overflow": 0,
+      "mapHeight": 568
+    },
+    "navigation": {
+      "blocked": [],
+      "overflow": 0,
+      "mapHeight": 568
+    },
+    "alignment": {
+      "road": 0.07047082539788303,
+      "route": 0.12489196553036423,
+      "in_view": true
+    },
+    "visible": true
+  },
+  {
+    "width": 360,
+    "height": 640,
+    "citizen": {
+      "blocked": [],
+      "overflow": 0,
+      "mapHeight": 640
+    },
+    "tap_error_px": 0.0,
+    "confirmation": {
+      "blocked": [],
+      "overflow": 0,
+      "mapHeight": 640
+    },
+    "navigation": {
+      "blocked": [],
+      "overflow": 0,
+      "mapHeight": 640
+    },
+    "alignment": {
+      "road": 0.25483605441911705,
+      "route": 0.2851206776888379,
+      "in_view": true
+    },
+    "visible": true
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "citizen": {
+      "blocked": [],
+      "overflow": 0,
+      "mapHeight": 667
+    },
+    "tap_error_px": 0.0,
+    "confirmation": {
+      "blocked": [],
+      "overflow": 0,
+      "mapHeight": 667
+    },
+    "navigation": {
+      "blocked": [],
+      "overflow": 0,
+      "mapHeight": 667
+    },
+    "alignment": {
+      "road": 0.1727163276103906,
+      "route": 0.05464781445195102,
+      "in_view": true
+    },
+    "visible": true
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "citizen": {
+      "blocked": [],
+      "overflow": 0,
+      "mapHeight": 844
+    },
+    "tap_error_px": 0.0,
+    "confirmation": {
+      "blocked": [],
+      "overflow": 0,
+      "mapHeight": 844
+    },
+    "navigation": {
+      "blocked": [],
+      "overflow": 0,
+      "mapHeight": 844
+    },
+    "alignment": {
+      "road": 0.02134941802298102,
+      "route": 0.1053686240669569,
+      "in_view": true
+    },
+    "visible": true
+  },
+  {
+    "width": 430,
+    "height": 932,
+    "citizen": {
+      "blocked": [],
+      "overflow": 0,
+      "mapHeight": 932
+    },
+    "tap_error_px": 0.0,
+    "confirmation": {
+      "blocked": [],
+      "overflow": 0,
+      "mapHeight": 932
+    },
+    "navigation": {
+      "blocked": [],
+      "overflow": 0,
+      "mapHeight": 932
+    },
+    "alignment": {
+      "road": 0.013297157017891924,
+      "route": 0.4641863317350369,
+      "in_view": true
+    },
+    "visible": true
+  },
+  {
+    "width": 568,
+    "height": 320,
+    "citizen": {
+      "blocked": [],
+      "overflow": 0,
+      "mapHeight": 320
+    },
+    "tap_error_px": 0.0,
+    "confirmation": {
+      "blocked": [],
+      "overflow": 0,
+      "mapHeight": 320
+    },
+    "navigation": {
+      "blocked": [],
+      "overflow": 0,
+      "mapHeight": 320
+    },
+    "alignment": {
+      "road": 0.4562163883151106,
+      "route": 0.24645758784050514,
+      "in_view": true
+    },
+    "visible": true
+  },
+  {
+    "width": 667,
+    "height": 375,
+    "citizen": {
+      "blocked": [],
+      "overflow": 0,
+      "mapHeight": 375
+    },
+    "tap_error_px": 0.0,
+    "confirmation": {
+      "blocked": [],
+      "overflow": 0,
+      "mapHeight": 375
+    },
+    "navigation": {
+      "blocked": [],
+      "overflow": 0,
+      "mapHeight": 375
+    },
+    "alignment": {
+      "road": 0.4633953033295615,
+      "route": 0.10493974117432707,
+      "in_view": true
+    },
+    "visible": true
+  },
+  {
+    "width": 844,
+    "height": 390,
+    "citizen": {
+      "blocked": [],
+      "overflow": 0,
+      "mapHeight": 390
+    },
+    "tap_error_px": 0.0,
+    "confirmation": {
+      "blocked": [],
+      "overflow": 0,
+      "mapHeight": 390
+    },
+    "navigation": {
+      "blocked": [],
+      "overflow": 0,
+      "mapHeight": 390
+    },
+    "alignment": {
+      "road": 0.014262683245462121,
+      "route": 0.46368196503764914,
+      "in_view": true
+    },
+    "visible": true
+  },
+  {
+    "width": 800,
+    "height": 960,
+    "citizen": {
+      "blocked": [],
+      "overflow": 0,
+      "mapHeight": 960
+    },
+    "tap_error_px": 0.0,
+    "confirmation": {
+      "blocked": [],
+      "overflow": 0,
+      "mapHeight": 960
+    },
+    "navigation": {
+      "blocked": [],
+      "overflow": 0,
+      "mapHeight": 960
+    },
+    "alignment": {
+      "road": 0.3993150966190871,
+      "route": 0.16532935620851644,
+      "in_view": true
+    },
+    "visible": true
+  }
+]

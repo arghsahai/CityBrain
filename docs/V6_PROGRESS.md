@@ -1,6 +1,12 @@
-# V6 active checkpoint · 26 December 2026
+# V6 active checkpoint · 27 December 2026
 
 **Standing authorization, 18 December 2026.** [Owner instruction](V6_USER_AUTHORIZATION_20261218.md) supersedes all earlier intermediate approval holds below, including the 9 and 15 December scopes. Continue from the earliest unfinished M1–M5 requirement with independent verification. Personal testing remains pending. Neither Mac execution nor production readiness is established.
+
+## M1-MAP-004 · 27 December · Short-screen pin and route alignment
+
+Clean start 425a7a045d6e3852f2dc6a0485340a1f25811236. No new issues or comments found in the repository since the last run. [Before](v6-mobile-20261227/original.json), the minimum map height shifted the rendered pin 150 CSS pixels below a tap at 568 × 320. The [ambulance was clipped](v6-mobile-20261227/crew-844-original.png) at 844 × 390 and the sheet covered zoom controls on short phones. dashboard/v6/style.css now uses the dynamic viewport and a scrollable side sheet in compact landscape. dashboard/v6/app.js fits the route to measured space between controls.
+
+[After](v6-mobile-20261227/checked.json), tools/check_v6_compact_browser.py passed at nine sizes in Chromium with touch emulation and an actual owned SUMO journey. All sampled taps aligned, the selected vehicle stayed visible with road and route offsets below one CSS pixel, and no map button or workspace link was covered at the tested centers. [Repaired crew view](v6-mobile-20261227/crew-844-checked.png) · [Dark landscape](v6-mobile-20261227/crew-667-checked.png). Before replay used the original 425a7a0 JS and CSS served over the same loopback fixture. Next check the unsupported device position flow.
 
 ## Release checkpoint · 26 December 2026
 
