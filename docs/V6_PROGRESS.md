@@ -2,6 +2,12 @@
 
 **Standing authorization, 18 December 2026.** [Owner instruction](V6_USER_AUTHORIZATION_20261218.md) supersedes all earlier intermediate approval holds below, including the 9 and 15 December scopes. Continue from the earliest unfinished M1–M5 requirement with independent verification. Personal testing remains pending. Neither Mac execution nor production readiness is established.
 
+## M1-LOCATION-001 · 27 December · Out-of-area device position
+
+From independently fetched 4dc391b5b140417fd0654f527de8eed80c3e606b. An explicitly consented synthetic location outside the pilot [previously opened a blank map with an enabled confirmation](v6-mobile-20261227/outside-before.png). dashboard/v6/app.js now checks the device position against retained bounds in the browser, [keeps the pilot visible](v6-mobile-20261227/outside-after.png) and waits for an explicit tap or [suggested location choice](v6-mobile-20261227/suggested.png). No substituted report or real device data.
+
+[Focused Chromium check](v6-mobile-20261227/location-after.json) in tools/check_v6_location_browser.py passed including declined consent, no initial POST and a late callback after a newer choice. All five workflows in tools/check_v6_browser.py passed including an independent HTTP 400 for an unsupported report and a successful retry with a supported simulated device location. Ten legacy scripts passed. Standalone historical validation still fails with 2,148 missing. Next verify the package and finish the full suite and remaining browser scripts.
+
 ## M1-MAP-004 · 27 December · Short-screen pin and route alignment
 
 Clean start 425a7a045d6e3852f2dc6a0485340a1f25811236. No new issues or comments found in the repository since the last run. [Before](v6-mobile-20261227/original.json), the minimum map height shifted the rendered pin 150 CSS pixels below a tap at 568 × 320. The [ambulance was clipped](v6-mobile-20261227/crew-844-original.png) at 844 × 390 and the sheet covered zoom controls on short phones. dashboard/v6/style.css now uses the dynamic viewport and a scrollable side sheet in compact landscape. dashboard/v6/app.js fits the route to measured space between controls.

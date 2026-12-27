@@ -213,7 +213,28 @@ function render(){
  $('#hospital-arrive')?.addEventListener('click',()=>decide(write,m,'CONFIRM_HOSPITAL'));
  if(role==='crew')bindAssessment(m,{send:write,render,focus,canWrite:writable});if(focusSelector)$(focusSelector)?.focus({preventScroll:true});
 }
-function locate(){if(!mapReady())return;if(!navigator.geolocation){error='Location is unavailable. Tap the map instead.';return render();}if(!confirm('Use your device location once for this local TEST pin? Nothing is sent until you report.'))return;const g=generation,request=++locationRequest;navigator.geolocation.getCurrentPosition(p=>{if(g!==generation||request!==locationRequest||active()||confirmed)return;pin=[p.coords.longitude,p.coords.latitude];confirmed=false;error='';render();draw();focus(pin);},()=>{if(g!==generation||request!==locationRequest)return;error='Location could not be read. Tap a supported TEST road instead.';render();},{enableHighAccuracy:true,timeout:10000,maximumAge:0});}
+function locate(){
+ if(!mapReady())return;
+ if(!navigator.geolocation){error='Location is unavailable. Tap the map instead.';return render();}
+ if(!confirm('Use your device location once for this local TEST pin? Nothing is sent until you report.'))return;
+ const g=generation,request=++locationRequest;
+ const current=()=>g===generation&&request===locationRequest&&!active()&&!confirmed;
+ navigator.geolocation.getCurrentPosition(({coords})=>{
+  if(!current())return;
+  const {longitude:x,latitude:y}=coords;
+  const [west,south,east,north]=geo.bounds;
+  // Never center a blank map on an unsupported device fix or substitute a pin.
+  // The server still checks road proximity and directed reachability on submission.
+  if(!(x>=west&&x<=east&&y>=south&&y<=north)){
+   error='Your location is outside the TEST area. Tap a mapped road or try the suggested location. No report was sent.';
+   render();focus(state.example);return;
+  }
+  selectPin([x,y]);if(pin)focus(pin);
+ },()=>{
+  if(!current())return;
+  error='Location could not be read. Tap a supported TEST road instead.';render();
+ },{enableHighAccuracy:true,timeout:10000,maximumAge:0});
+}
 function selectPin(p){if(!mapReady())return;if(role!=='citizen'||active()||busy||uncertain)return;locationRequest++;pin=p;confirmed=false;command=null;error='';render();draw();}
 function padding(){
  // Fit the visible part of the map, including compact landscape and device insets.
