@@ -1,0 +1,27 @@
+{
+  "status": "PASS",
+  "actual_owned_sumo": true,
+  "distinct_measured_positions": 4,
+  "arrival_source": "SUMO_ARRIVED_ID",
+  "arrival_and_crew_confirmation_gate": true,
+  "multiple_test_patients": true,
+  "concurrent_tab_preserves_unsent_observations": true,
+  "unsent_draft_survives_clock_updates": true,
+  "negation_uncertainty_and_no_inferred_ventilator": true,
+  "crew_confirmation_required": true,
+  "damaged_confirmation_requires_ack": true,
+  "resource_aware_candidates": 2,
+  "closer_unsuitable_excluded": true,
+  "advisory_selection_only": true,
+  "no_resource_reservation_or_second_leg": true,
+  "public_tracking_redacted": true,
+  "edit_invalidates_confirmation_and_selection": true,
+  "widths": [
+    390,
+    430,
+    800,
+    1440
+  ],
+  "page_errors": [],
+  "external_requests": []
+}

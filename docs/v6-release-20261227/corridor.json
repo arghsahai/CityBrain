@@ -1,0 +1,54 @@
+{
+  "status": "PASS",
+  "clock": "stepped owned SUMO",
+  "completed": 142.5,
+  "history": [
+    {
+      "time": 100.0,
+      "event": "REQUESTED",
+      "state": "rrrgGGgrrrgGGg"
+    },
+    {
+      "time": 100.0,
+      "event": "CLEARING",
+      "state": "rrryyyyrrryyyy"
+    },
+    {
+      "time": 105.0,
+      "event": "ALL_RED",
+      "state": "rrrrrrrrrrrrrr"
+    },
+    {
+      "time": 107.0,
+      "event": "PRIORITY",
+      "state": "Grrrrrrrrrrrrr"
+    },
+    {
+      "time": 110.5,
+      "event": "PASSED",
+      "state": "Grrrrrrrrrrrrr"
+    },
+    {
+      "time": 117.0,
+      "event": "RETURN_YELLOW",
+      "state": "yrrrrrrrrrrrrr"
+    },
+    {
+      "time": 122.0,
+      "event": "RETURN_RED",
+      "state": "rrrrrrrrrrrrrr"
+    },
+    {
+      "time": 124.0,
+      "event": "RESTORED",
+      "state": "rrrgGGgrrrgGGg"
+    }
+  ],
+  "traffic": {
+    "queue": 1,
+    "peak_occupancy": 0.06872852233676977,
+    "measured_at": 142.5,
+    "background": 11
+  },
+  "errors": []
+}

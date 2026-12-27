@@ -25,6 +25,12 @@ Each fresh coordinator/database creates a stable opaque `session_id`; event vers
 
 An established tab receiving a different session identity clears prior report/pin/route/state, closes its stream, increments its async generation and pauses all writes. It presents an explicit Open fresh TEST session action that reloads the page. Late old successes/failures cannot restore the previous view; no report/action is replayed and no old mission restoration is claimed. Lower versions within the same session are still discarded. Reconnecting to the same session continues ordinary authoritative refresh/uncertain-write acknowledgment.
 
+### Touch and device position · 27 December
+
+The map's SVG and pointer coordinates must share the same visible viewport. The task sheet scrolls independently and moves to the side in short landscape layouts. Fit the camera to the measured space around the sheet and controls, including when crew navigation begins. Keep the projection shared by roads, the route and the actual vehicle.
+
+Device position is a one-time, consented input. Reject an out-of-area fix locally, leave the pilot visible and require the user to choose a location. A newer manual choice invalidates a pending device callback. The bounds rectangle alone cannot establish road access. The server still checks each submission against retained directed roads.
+
 ### Citizen report recovery and live offers · 26 December
 
 Only the coordinator decides whether to combine two nearby incidents. The report response echoes the submitted command separately from the original mission command. An event can confirm an exact original command. To recover a combined report, the citizen state read supplies the pending command in the `X-CityBrain-Report-Command` header. The coordinator resolves that one binding under its snapshot lock and returns a mission ID or null. The full command map stays server-side. This is a consistency check in the disposable local TEST session. It grants no access privileges.
