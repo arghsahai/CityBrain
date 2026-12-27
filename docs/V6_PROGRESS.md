@@ -2,6 +2,14 @@
 
 **Standing authorization, 18 December 2026.** [Owner instruction](V6_USER_AUTHORIZATION_20261218.md) supersedes all earlier intermediate approval holds below, including the 9 and 15 December scopes. Continue from the earliest unfinished M1–M5 requirement with independent verification. Personal testing remains pending. Neither Mac execution nor production readiness is established.
 
+## Release verification · 27 December · In progress
+
+Runtime db563c0 pushed and fetched. Clean 112-file package passed CRC and matched Git. Verify the extracted installation through handover and shutdown, full pytest, all browser outcomes and final remote tree. The independently measured historical baseline is unchanged.
+
+## M3-MAP-001 · 27 December · Landscape hospital and Monitor verification
+
+With the 425a7a0 frontend, reaching the acceptance action scrolled [the page](v6-mobile-20261227/hospital-568-original.png) beyond the header. At 568 × 320 the map and page were [620 px tall](v6-mobile-20261227/transport-before.txt) and controls were obscured. Added coverage in tools/check_v6_transport_browser.py against the shared M1-MAP-004 fix. [Hospital](v6-mobile-20261227/hospital-568.png) and [Monitor](v6-mobile-20261227/control-568.png) now fit 568 × 320 and 844 × 390 with all seven navigation and map controls reachable. Only the task sheet needs scrolling. The [four-role run](v6-mobile-20261227/transport.json) checked the request remained pending before explicit acceptance, simulated a damaged acceptance reply, measured actual hospital arrival and completed handover. No further runtime changes. Continue release verification above.
+
 ## M1-LOCATION-001 · 27 December · Out-of-area device position
 
 From independently fetched 4dc391b5b140417fd0654f527de8eed80c3e606b. An explicitly consented synthetic location outside the pilot [previously opened a blank map with an enabled confirmation](v6-mobile-20261227/outside-before.png). dashboard/v6/app.js now checks the device position against retained bounds in the browser, [keeps the pilot visible](v6-mobile-20261227/outside-after.png) and waits for an explicit tap or [suggested location choice](v6-mobile-20261227/suggested.png). No substituted report or real device data.

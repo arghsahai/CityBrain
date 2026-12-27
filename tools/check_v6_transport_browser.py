@@ -36,6 +36,28 @@ async def main(output):
                 assert await tab.evaluate("document.documentElement.scrollWidth<=innerWidth && document.querySelector('#panel').scrollWidth<=document.querySelector('#panel').clientWidth+1")
                 await tab.screenshot(path=str(output/(name+'.png')))
 
+            landscape = []
+            async def compact(tab, role, width, height):
+                await tab.set_viewport_size(dict(width=width, height=height))
+                await tab.wait_for_function("w=>document.querySelector('#fallback').viewBox.baseVal.width===w", arg=width)
+                if role == 'hospital':
+                    # Scroll the request sheet, and check clickability without deciding yet.
+                    await tab.locator('[id^=ACCEPT-]').click(trial=True, timeout=5000)
+                await tab.screenshot(path=output/f'{role}-{width}.png')
+                dimensions = await tab.evaluate("""() => {
+                    const sheet=document.querySelector('#panel'),map=document.querySelector('#fallback');
+                    const controls=[...document.querySelectorAll('nav a,.map-tools button')];
+                    return {mapHeight:map.getBoundingClientRect().height, overflow:sheet.scrollWidth-sheet.clientWidth,
+                        pageHeight:document.documentElement.scrollHeight,
+                        reachable:controls.every(node=>{
+                            const b=node.getBoundingClientRect();
+                            return node.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
+                        })};
+                }""")
+                assert dimensions['mapHeight'] == dimensions['pageHeight'] == height, dimensions
+                assert dimensions['overflow'] <= 1 and dimensions['reachable'], dimensions
+                landscape.append(dict(role=role, width=width, height=height, **dimensions))
+
             citizen,crew,hospital,monitor=await asyncio.gather(*(page(r) for r in ('citizen','crew','hospital','control')))
             await hospital.locator('#inventory summary').click()
             await hospital.locator('[name=bed]').fill('5')
@@ -55,6 +77,9 @@ async def main(output):
             assert 'Bleeding (present)' in await hospital.locator('body').inner_text()
             for width in [390,430,800,1440]:
                 await shot(hospital,'incoming-'+str(width),width,width==800)
+            for w,h in ((568,320), (844,390)):
+                await compact(hospital,'hospital',w,h)
+            assert c.snapshot()['missions'][key]['state']=='REQUESTED'
             await hospital.context.set_offline(True)
             await hospital.get_by_text('Disconnected · actions paused',exact=True).wait_for()
             assert await hospital.locator('[id^=ACCEPT-]').is_disabled()
@@ -87,6 +112,8 @@ async def main(output):
             await hospital.unroute('**/api/v6/hospital',damaged)
             await shot(crew,'hospital-leg',390,True)
             await shot(monitor,'monitor',1440)
+            for w,h in ((568,320), (844,390)):
+                await compact(monitor,'control',w,h)
 
             # Deliberately acknowledge late. Arrival must be independently
             # measured, and neither preparation nor handover may be inferred.
@@ -110,7 +137,7 @@ async def main(output):
             assert c.snapshot()['facilities']['F-2']['resources']['bed']['occupied']==1
             assert not errors and not external,(errors,external)
             await browser.close()
-            result=dict(status='PASS',arrival=m['arrival'],incident=m['incident_arrival'],
+            result=dict(status='PASS',landscape=landscape,arrival=m['arrival'],incident=m['incident_arrival'],
                         measured_hospital_positions=len(poses),completed=m['completed'],
                         disconnect_and_uncertain_accept=True,arrival_before_ack=True,
                         accepted=arrived['transport']['accepted'],occupied_beds=1,errors=errors,external=external)
