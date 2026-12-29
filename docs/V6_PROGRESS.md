@@ -1,6 +1,12 @@
-# V6 active checkpoint · 27 December 2026
+# V6 active checkpoint · 29 December 2026
 
 **Standing authorization, 18 December 2026.** [Owner instruction](V6_USER_AUTHORIZATION_20261218.md) supersedes all earlier intermediate approval holds below, including the 9 and 15 December scopes. Continue from the earliest unfinished M1–M5 requirement with independent verification. Personal testing remains pending. Neither Mac execution nor production readiness is established.
+
+## M3-SCOPE-001 · 29 December · Hospital switch isolation
+
+Cloud execution recovered at clean 9688d9bb47a1463e71bdac9cb1759aca17ca4056. No new issue or commit comments found. With an incoming TEST request at Trauma B, delaying the Community A read left [the first ambulance visible](v6-hospital-20261229/scope-before.png) and prematurely announced readiness. dashboard/v6/app.js now removes scoped data and shows [a waiting state](v6-hospital-20261229/scope-after.png) until the selected facility snapshot arrives. The session fence remains active.
+
+tools/check_v6_facility_browser.py used an owned SUMO arrival and a delayed HTTP read in Chromium. [Before](v6-hospital-20261229/scope-before.json) and [after](v6-hospital-20261229/scope-after.json) cover zoom and recenter during the switch, no previous marker, summary or decision on the fixed screen, and exactly one acceptance on explicit return. Next verify disconnected resource editing and concurrent reports.
 
 ## Release checkpoint · 27 December 2026
 

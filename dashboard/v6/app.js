@@ -2,7 +2,7 @@ import {guidance,monitor} from '/monitor.js';
 let selected=null;
 const monitored=()=>state?.missions[selected]||Object.values(state?.missions||{}).reverse().find(m=>m.state!=='COMPLETED');
 import {hospitalHTML,bindHospital,decide} from '/hospital.js';
-let facility='F-2';
+let facility='F-2',facilityPending=false;
 import {assessmentHTML,bindAssessment,resetAssessment} from '/assessment.js';
 const role=['citizen','crew','control','hospital'].includes(location.pathname.slice(1))?location.pathname.slice(1):'citizen';
 const $=s=>document.querySelector(s),panel=$('#panel');
@@ -59,7 +59,7 @@ function apply(s,lookup=null){
  // a coalesced report without replacing newer live positions or the clock.
  const stale=state&&s.version<state.version;
  if(!stale){
-  state=s;online=true;
+  state=s;online=true;facilityPending=false;
   if(uncertain)refreshed=true;
  }
  if(!missionId&&command){
@@ -118,6 +118,12 @@ function render(){
    '<h1>Map unavailable</h1><p class="muted">Check that the local TEST app is running. Retry to load the map and current status.</p><button id="retry-start" class="primary wide">Retry connection</button>':
    '<h1>Opening your TEST map…</h1><p class="muted">Connecting to the local simulator.</p>')+(role==='citizen'?safety:'');
   $('#retry-start')?.addEventListener('click',openWorkspace);
+  return;
+ }
+ if(role==='hospital'&&facilityPending){
+  panel.innerHTML=handle+`<p class="eyebrow">Hospital · TEST</p><h1>${esc(state.facilities[facility].name)}</h1>
+   <p role="status">Waiting for facility data…</p><p class="muted">Requests and availability will appear when connected.</p>`;
+  showNotice();
   return;
  }
  if(role==='citizen'){
@@ -199,7 +205,13 @@ function render(){
  const m=crewMission();$('#accept')?.addEventListener('click',()=>action(m,'ACCEPT'));$('#decline')?.addEventListener('click',()=>action(m,'DECLINE'));$('#arrive')?.addEventListener('click',()=>action(m,'CONFIRM_ARRIVAL'));
  if(role==='hospital'){
   bindHospital(state,facility,write,id=>{
-   facility=id;generation++;stream?.close();online=false;fitMission=null;lastHTML='';panel.replaceChildren();render();focus(state.facilities[id].position.coordinates);reconnect();
+   if(!writable()||facility===id)return;
+   facility=id;generation++;stream?.close();stream=null;
+   // Retain the session fence and map directory, never the previous facility's
+   // vehicle or request data while the new read is pending or disconnected.
+   state={...state,missions:{},fleet:{}};
+   facilityPending=true;online=false;error='';fitMission=null;lastHTML='';
+   render();focus(state.facilities[id].position.coordinates);reconnect();
   });
   const form=$('#resources');
   form.dataset.revision=state.facilities[facility].revision;
