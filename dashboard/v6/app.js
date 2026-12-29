@@ -185,11 +185,17 @@ function render(){
  const requests=role==='hospital'?Object.values(state.missions).filter(m=>m.transport?.facility===facility&&m.state!=='COMPLETED'):
   role==='crew'&&assigned?.transport?[assigned]:[];
  const bindings=requests.map(m=>[m.id,m.transport.ticket,m.transport.revision]);
- const key=JSON.stringify([active()?.id||assigned?.id,assigned?.offer?.id,bindings])+'|'+html;
+ // Even an identical report in the same clock tick invalidates the old editor.
+ const ledger=role==='hospital'?state.facilities[facility].revision:null;
+ const key=JSON.stringify([active()?.id||assigned?.id,assigned?.offer?.id,bindings,ledger])+'|'+html;
  if(lastHTML===key){updateCountdown();showNotice();return;}
  const focused=document.activeElement,focusSelector=focused===previous?'#ambulance':focused?.id=="crew-review"?'#crew-review':focused?.dataset.requirement?`[data-requirement="${focused.dataset.requirement}"][data-patient="${focused.dataset.patient}"]`:null;
  const inventory=$('#inventory');
- const draft=inventory?.open&&!busy?new FormData($('#resources')):null;
+ // FormData omits disabled fields. Read the open editor directly so a
+ // disconnect cannot erase free counts or turn every checkbox off.
+ const draft=inventory?.open&&!busy&&state.simulation==='RUNNING'
+  ?new Map([...inventory.querySelectorAll('input')].map(el=>[el.name,el.type==='checkbox'?el.checked:el.value]))
+  :null;
  const revision=$('#resources')?.dataset.revision;
  lastHTML=key;panel.innerHTML=html;updateCountdown();const stage=role==='crew'&&crewMission()?.state==='AT_INCIDENT'?crewMission().id+'|'+(crewMission().assessment?.phase||'DRAFT')+'|'+(crewMission().assessment?.selected?.id||''):'';if(stage!==assessmentStage){assessmentStage=stage;panel.scrollTop=0;}showNotice();
  $('#example')?.addEventListener('click',()=>{locationRequest++;pin=[...state.example];confirmed=false;error='';render();draw();focus(pin);});
@@ -215,9 +221,13 @@ function render(){
   });
   const form=$('#resources');
   form.dataset.revision=state.facilities[facility].revision;
-  if(draft&&revision===form.dataset.revision&&online){
+  if(draft&&revision===form.dataset.revision){
    $('#inventory').open=true;
-   for(const el of form.querySelectorAll('input'))if(el.type==='checkbox')el.checked=draft.has(el.name);else el.value=draft.get(el.name);
+   for(const el of form.querySelectorAll('input')){
+    if(!draft.has(el.name))continue;
+    if(el.type==='checkbox')el.checked=draft.get(el.name);
+    else el.value=draft.get(el.name);
+   }
    if(focused?.name)form.elements.namedItem(focused.name)?.focus({preventScroll:true});
   }else if(draft&&revision!==form.dataset.revision){error='Inventory changed. Review the latest free units before reporting again.';showNotice();}
  }

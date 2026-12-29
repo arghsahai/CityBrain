@@ -1,0 +1,15 @@
+{
+  "open_offline": false,
+  "reconnected": {
+    "beds": "",
+    "automatic": false,
+    "oxygen": false,
+    "accepting": false,
+    "blank": 10
+  },
+  "peer_revision": "0",
+  "conflict": false,
+  "submitted_revisions": [
+    0
+  ]
+}

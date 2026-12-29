@@ -2,6 +2,12 @@
 
 **Standing authorization, 18 December 2026.** [Owner instruction](V6_USER_AUTHORIZATION_20261218.md) supersedes all earlier intermediate approval holds below, including the 9 and 15 December scopes. Continue from the earliest unfinished M1–M5 requirement with independent verification. Personal testing remains pending. Neither Mac execution nor production readiness is established.
 
+## M3-REV-002 · 29 December · Resource revision and offline drafts
+
+From verified 9e350e7450974d8161f44ac8e521b9193faf0767. In Chromium [before the fix](v6-hospital-20261229/inventory-before.json), disconnecting closed the inventory editor, reopening it offline left [all ten quantities blank](v6-hospital-20261229/reconnected-before.png) on reconnect, and a second tab publishing identical values at the same time left the first tab at revision 0. No incorrect submission was necessary to reproduce this.
+
+dashboard/v6/app.js keeps the open draft in memory across disabled states, only for the same inventory revision. A change invalidates the editor even when all visible quantities and times match. [After](v6-hospital-20261229/inventory-after.json), tools/check_v6_inventory_browser.py verified [the saved screen inputs](v6-hospital-20261229/reconnected-after.png), [revision warning](v6-hospital-20261229/peer-update-after.png), a fresh review and two explicit publications at revisions 0 and 1. No automatic write. Next check the idle readiness message against paused, expired and unavailable inventory.
+
 ## M3-SCOPE-001 · 29 December · Hospital switch isolation
 
 Cloud execution recovered at clean 9688d9bb47a1463e71bdac9cb1759aca17ca4056. No new issue or commit comments found. With an incoming TEST request at Trauma B, delaying the Community A read left [the first ambulance visible](v6-hospital-20261229/scope-before.png) and prematurely announced readiness. dashboard/v6/app.js now removes scoped data and shows [a waiting state](v6-hospital-20261229/scope-after.png) until the selected facility snapshot arrives. The session fence remains active.
