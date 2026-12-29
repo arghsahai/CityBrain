@@ -4,15 +4,29 @@ export function decide(send,m,action){
  return send('hospital',{action,mission:m.id,ambulance:m.ambulance,facility:t.facility,revision:t.revision,ticket:t.ticket});
 }
 
-export function hospitalHTML(state,facility,{esc,mins,button,canWrite}){
+// Report only local intake conditions. Eligibility for a specific mission
+// still depends on the coordinator's route and resource checks.
+function intake(state,f,online){
+ if(state.simulation==='FAILED_SAFE')return ['Intake stopped','Restart the disposable TEST session to continue.'];
+ if(!online)return ['Waiting for connection','Showing the last reported counts. Updates are paused.'];
+ if(!(f.reported_at<=state.time&&state.time<f.expires_at))
+  return ['Availability expired','Review and publish current resources to renew the report.'];
+ if(!f.accepting)return ['Intake paused','Enable new requests in the resource report to resume intake.'];
+ if(!f.resources.bed.functional)return ['Beds unavailable','Check bed functionality before reporting availability.'];
+ if(f.resources.bed.available<1)return ['No free beds','Update the report when a TEST bed becomes available.'];
+ return ['Ready for requests','New requests appear here automatically.'];
+}
+
+export function hospitalHTML(state,facility,{esc,mins,button,canWrite,online}){
  const f=state.facilities[facility],labels=state.assessment_options.resources;
  const disabled=canWrite?'':'disabled';
  const reports=Object.values(state.missions).filter(m=>m.transport?.facility===facility);
  const active=reports.filter(m=>m.state!=='COMPLETED');
  const bed=f.resources.bed;
- const status=state.simulation==='FAILED_SAFE'?'Intake stopped':state.time>=f.expires_at?'Expired · renew report':f.accepting?'Open to requests':'Intake paused';
+ const [heading,detail]=intake(state,f,online);
+ const status=heading==='Ready for requests'?'Open to requests':heading;
  let html=`<div class="selection"><span class="eyebrow">Hospital · TEST</span><select id="facility" aria-label="TEST facility" ${disabled}>${Object.values(state.facilities).map(r=>`<option value="${r.id}" ${r.id===f.id?'selected':''}>${esc(r.name)}</option>`).join('')}</select></div>`;
- if(!active.length)html+=`<h1>${reports.length?'Handover complete':'Ready for requests'}</h1><p class="muted">${reports.length?'Occupied units remain in use. ':''}New requests appear here automatically.</p>`;
+ if(!active.length)html+=`<h1>${reports.length?'Handover complete':heading}</h1><p class="muted">${reports.length?'Occupied units remain in use. ':''}${detail}</p>`;
  for(const m of active){
   const t=m.transport,pending=m.state==='REQUESTED';
   const action=(kind,label,cls='primary wide')=>button(kind+'-'+m.id,label,cls);
@@ -28,7 +42,7 @@ export function hospitalHTML(state,facility,{esc,mins,button,canWrite}){
    (!t.prepared?action('PREPARE','Confirm preparation'):m.state==='AT_HOSPITAL'?action('HANDOVER','Confirm TEST handover'):'<p class="pill">Prepared · awaiting crew confirmation</p>')}`}
    </article>`;
  }
- html+=`<div class="ledger"><strong>${bed.available} beds free</strong> · ${bed.reserved} reserved · ${bed.occupied} occupied
+ html+=`<div class="ledger"><strong>${bed.available} ${bed.functional?'beds free':'beds listed · unavailable'}</strong> · ${bed.reserved} reserved · ${bed.occupied} occupied
   <p class="fine">${status} · Reported ${Math.floor(f.reported_at)}s · Expires ${Math.floor(f.expires_at)}s${f.automatic?' · Simulated auto-accept on':''}</p>
   <details id="inventory"><summary>Update resources & intake</summary>
   <form id="resources"><fieldset ${disabled}><label><input type="checkbox" name="accepting" ${f.accepting?'checked':''}> Accept new requests</label>

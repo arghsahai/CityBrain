@@ -169,7 +169,7 @@ function render(){
   else{html+='<h1>Navigation paused</h1><p class="muted">Stop and restart a fresh TEST session. No further movement or arrival is inferred.</p>';}
  }else if(role==='control'){
   html+=monitor(state,monitored()?.id,{esc,dist,mins,button});
- }else html+=hospitalHTML(state,facility,{esc,mins,button,canWrite:writable()});
+ }else html+=hospitalHTML(state,facility,{esc,mins,button,online,canWrite:writable()});
  // Keep the active offer controls mounted across countdown ticks. The offer ID
  // still participates in the render key so a replacement rebinds the actions.
  function updateCountdown(){

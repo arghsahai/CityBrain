@@ -1,0 +1,58 @@
+[
+  {
+    "case": "ready",
+    "one_bed_candidate": true,
+    "expected": "Ready for requests",
+    "heading": "Ready for requests",
+    "open_label": true
+  },
+  {
+    "case": "offline",
+    "one_bed_candidate": true,
+    "expected": "Waiting for connection",
+    "heading": "Ready for requests",
+    "open_label": true
+  },
+  {
+    "case": "paused",
+    "one_bed_candidate": false,
+    "expected": "Intake paused",
+    "heading": "Ready for requests",
+    "open_label": false
+  },
+  {
+    "case": "full",
+    "one_bed_candidate": false,
+    "expected": "No free beds",
+    "heading": "Ready for requests",
+    "open_label": true
+  },
+  {
+    "case": "unavailable",
+    "one_bed_candidate": false,
+    "expected": "Beds unavailable",
+    "heading": "Ready for requests",
+    "open_label": true
+  },
+  {
+    "case": "expired",
+    "one_bed_candidate": false,
+    "expected": "Availability expired",
+    "heading": "Ready for requests",
+    "open_label": false
+  },
+  {
+    "case": "renewed",
+    "one_bed_candidate": true,
+    "expected": "Ready for requests",
+    "heading": "Ready for requests",
+    "open_label": true
+  },
+  {
+    "case": "stopped",
+    "one_bed_candidate": true,
+    "expected": "Intake stopped",
+    "heading": "Ready for requests",
+    "open_label": false
+  }
+]

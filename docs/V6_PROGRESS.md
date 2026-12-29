@@ -2,6 +2,12 @@
 
 **Standing authorization, 18 December 2026.** [Owner instruction](V6_USER_AUTHORIZATION_20261218.md) supersedes all earlier intermediate approval holds below, including the 9 and 15 December scopes. Continue from the earliest unfinished M1–M5 requirement with independent verification. Personal testing remains pending. Neither Mac execution nor production readiness is established.
 
+## M3-INTAKE-001 · 29 December · Accurate hospital readiness
+
+From verified f6c96529419b18e795da0806ca3a810c557d47ac. [Before](v6-hospital-20261229/intake-before.json), the idle heading promised readiness in all eight cases, including [expired](v6-hospital-20261229/expired-before.png) reports and [stopped](v6-hospital-20261229/stopped-before.png) simulation. The hospital now explains disconnection, [paused intake](v6-hospital-20261229/paused-after.png), zero free beds, [nonfunctional beds](v6-hospital-20261229/unavailable-after.png), [expiry](v6-hospital-20261229/expired-after.png) and [terminal failure](v6-hospital-20261229/stopped-after.png). The normal and renewed states still show readiness.
+
+[All eight checks](v6-hospital-20261229/intake-after.json) passed in tools/check_v6_intake_browser.py with disposable loopback Chromium, a shortened fixture expiry, actual SUMO step and injected stop. One-bed eligibility is checked separately from connection and simulator status. Mission-specific routing, allocation and handover remain server decisions. Next verify the full suite and clean extracted package.
+
 ## M3-REV-002 · 29 December · Resource revision and offline drafts
 
 From verified 9e350e7450974d8161f44ac8e521b9193faf0767. In Chromium [before the fix](v6-hospital-20261229/inventory-before.json), disconnecting closed the inventory editor, reopening it offline left [all ten quantities blank](v6-hospital-20261229/reconnected-before.png) on reconnect, and a second tab publishing identical values at the same time left the first tab at revision 0. No incorrect submission was necessary to reproduce this.
