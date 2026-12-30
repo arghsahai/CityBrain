@@ -2,7 +2,30 @@
 let context=null;
 export function resetAssessment(){context=null;}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function load(m){const a=m.assessment,key=m.id+'|'+(a?.revision||0);if(context?.key!==key){if(context?.mission===m.id&&context.dirty&&!context.submitted){context.conflict=true;return context;}context={key,mission:m.id,dirty:false,submitted:false,conflict:false,patients:(a?.patients||[{text:'',chips:[]}]).map(p=>({text:p.text,chips:[...p.chips]})),requirements:a?.patients?.map(p=>[...p.proposed])||[],reviewed:false};}return context;}
+function observations(a){
+ return (a?.patients||[{text:'',chips:[]}]).map(p=>({text:p.text,chips:[...p.chips]}));
+}
+
+function applied(d,a){
+ const pending=d.submitted;
+ if(!pending||a?.revision!==pending.revision+1)return false;
+ // A busy redraw, failed POST or another tab's different proposal cannot
+ // replace local observations. Only a matching review can consume them.
+ return pending.action!=='PROPOSE'||(a.phase==='REVIEW'&&
+  JSON.stringify(observations(a))===JSON.stringify(d.patients));
+}
+
+function load(m){
+ const a=m.assessment,key=m.id+'|'+(a?.revision||0);
+ if(context?.key===key)return context;
+ if(context?.mission===m.id&&context.dirty&&!applied(context,a)){
+  context.conflict=true;
+  return context;
+ }
+ context={key,mission:m.id,dirty:false,submitted:null,conflict:false,patients:observations(a),
+  requirements:a?.patients?.map(p=>[...p.proposed])||[],reviewed:false};
+ return context;
+}
 export function assessmentHTML(m,state,canWrite){
  const d=load(m),a=m.assessment,options=state.assessment_options;
  const disabled=canWrite?'':'disabled';
@@ -16,7 +39,7 @@ export function assessmentHTML(m,state,canWrite){
 export function bindAssessment(m,{send,render,focus,canWrite}){
  if(!m||!['AT_INCIDENT','NO_CAPACITY'].includes(m.state))return;
  const d=load(m),a=m.assessment;
- const submit=async(action,body={})=>{if(!canWrite())return;d.submitted=true;try{return await send('assessment',{mission:m.id,ambulance:m.ambulance,revision:a?.revision||0,action,...body});}finally{if(context===d)d.submitted=false;}};
+ const submit=async(action,body={})=>{if(!canWrite())return;d.submitted={action,revision:a?.revision||0};try{return await send('assessment',{mission:m.id,ambulance:m.ambulance,revision:a?.revision||0,action,...body});}finally{if(context===d)d.submitted=null;}};
  const discard=document.getElementById('discard-draft');if(discard)discard.onclick=()=>{context=null;render();};
  const retain=document.getElementById('retain-draft');if(retain)retain.onclick=()=>submit('PROPOSE',{patients:d.patients});
  const count=document.getElementById('patient-count');if(count)count.onchange=()=>{const n=Number(count.value);d.dirty=true;d.patients=Array.from({length:n},(_,i)=>d.patients[i]||{text:'',chips:[]});render();};

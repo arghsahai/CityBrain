@@ -1,0 +1,18 @@
+{
+  "dropped": [
+    1
+  ],
+  "recovered": false,
+  "focused_conflict": true,
+  "retained": true,
+  "sent_revision": 2,
+  "response": 200,
+  "held": true,
+  "navigation": true,
+  "peer_review_enabled": true,
+  "focused_navigation": true,
+  "writes": [
+    "PROPOSE"
+  ],
+  "errors": []
+}

@@ -2,6 +2,12 @@
 
 **Standing authorization, 18 December 2026.** [Owner instruction](V6_USER_AUTHORIZATION_20261218.md) supersedes all earlier intermediate approval holds below, including the 9 and 15 December scopes. Continue from the earliest unfinished M1–M5 requirement with independent verification. Personal testing remains pending. Neither Mac execution nor production readiness is established.
 
+## M2-STATE-003 · 30 December · Dropped retained proposals
+
+From verified 187c3b3d6c3ce3f72d1488cc635295c6c2f1c00c. Chromium [dropped the retained proposal](v6-crew-20261230/drop-before.json) before server receipt. The busy redraw discarded local observations and [showed the peer review](v6-crew-20261230/drop-before.png). dashboard/v6/assessment.js tracks the submitted action and revision. A proposal now needs matching observations in the next server review to replace the pending draft.
+
+The extended tools/check_v6_draft_browser.py [confirmed](v6-crew-20261230/drop-after.json) exactly one dropped attempt, no server change, no automatic replay and [retained text after acknowledgment](v6-crew-20261230/drop-after.png). The multi-patient M2 workflow passed through advisory matching, redaction and edit invalidation. Next check the return to review after cancelling a hold.
+
 ## M2-STATE-002 · 30 December · Live assessment changes
 
 From verified fd265fcb1d0bef024db81eb006fc59b37a6a452e. [Before](v6-crew-20261230/draft-original.json), typing hid a [peer update](v6-crew-20261230/conflict-original.png) and a second focused tab [still showed observations during the hospital trip](v6-crew-20261230/navigation-original.png). A repeated proposal with unchanged text left the conflict handler sending revision 1 instead of 2, which the coordinator correctly rejected with HTTP 400.

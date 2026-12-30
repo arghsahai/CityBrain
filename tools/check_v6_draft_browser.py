@@ -49,7 +49,7 @@ async def main(output):
             peer = await page('crew', 800)
             hospital = await page('hospital', 430)
             reader = await page('crew', 1440)
-            await reader.locator('textarea').fill('bleeding')
+            await reader.locator('textarea').fill('head injury')
 
             async def step():
                 sim.tick()
@@ -68,6 +68,27 @@ async def main(output):
             saved = 'possible fracture' in await crew.locator('#panel').inner_text()
             await crew.screenshot(path=output/'conflict.png')
 
+            # Losing a retained proposal before the server sees it must leave
+            # the original local draft available after an explicit review.
+            dropped = []
+
+            async def drop(route):
+                dropped.append(route.request.post_data_json['revision'])
+                await route.abort()
+
+            await reader.route('**/api/v6/assessment', drop)
+            await reader.locator('#retain-draft').click()
+            await reader.locator('#ack:enabled').wait_for()
+            assert c.snapshot()['missions'][key]['assessment']['revision'] == 1
+            assert not await reader.locator('#retain-draft:enabled').count()
+            await reader.locator('#ack').click()
+            await step()
+            await reader.locator('#clock', has_text=f"{c.state['time']:.1f}s").wait_for()
+            recovered = (await reader.locator('#retain-draft:enabled').is_visible()
+                         and 'head injury' in await reader.locator('#panel').inner_text())
+            await reader.screenshot(path=output/'dropped.png')
+            await reader.unroute('**/api/v6/assessment', drop)
+
             # An identical peer proposal changes the revision but not the text
             # of the conflict. An explicit retain must use the current binding.
             if not conflict:
@@ -81,6 +102,8 @@ async def main(output):
                 await crew.locator('#retain-draft').click()
             response = await event.value
             revision = response.request.post_data_json['revision']
+            await step()
+            await peer.locator('#clock', has_text=f"{c.state['time']:.1f}s").wait_for()
             await peer.locator('#crew-review:enabled').wait_for()
             await peer.locator('#crew-review').check()
             review_enabled = await peer.locator('#request-hospital').is_enabled()
@@ -105,12 +128,13 @@ async def main(output):
             await reader.locator('#clock', has_text=f"{c.state['time']:.1f}s").wait_for()
             live = await reader.get_by_text('Route read-back verified', exact=True).is_visible()
             await reader.screenshot(path=output/'navigation.png')
-            result = dict(focused_conflict=conflict, retained=saved, sent_revision=revision,
+            result = dict(dropped=dropped, recovered=recovered, focused_conflict=conflict, retained=saved, sent_revision=revision,
                           response=response.status, held=held, navigation=navigation,
                           peer_review_enabled=review_enabled, focused_navigation=live, writes=writes, errors=errors)
             await browser.close()
     (output/'result.json').write_text(json.dumps(result, indent=2)+'\n')
     print(result)
+    assert dropped == [1] and recovered
     assert conflict and saved and revision == 2 and response.ok and held and navigation
     assert review_enabled and live and not errors and writes == ['PROPOSE']
 
