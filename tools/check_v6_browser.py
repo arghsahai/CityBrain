@@ -2,11 +2,39 @@
 import argparse,asyncio,json,shutil,tempfile,threading,time
 from contextlib import contextmanager
 from pathlib import Path
-from playwright.async_api import async_playwright
+from playwright.async_api import TimeoutError as BrowserTimeout, async_playwright
 from citybrain.live.graph import PilotGraph
 from citybrain.v6.coordinator import Coordinator
 from citybrain.v6.simulation import Simulation
 from citybrain.v6.server import make_server
+
+async def confirm_incident(crew, coordinator, diagnostic, timeout=90000):
+    """Record gate state on timeout, without logging requests or private observations."""
+    try:
+        await crew.locator('#arrive').click(timeout=timeout)
+    except BrowserTimeout:
+        state = coordinator.snapshot()
+        info = {
+            'simulation': state['simulation'],
+            'time': state['time'],
+            'missions': [m['state'] for m in state['missions'].values()],
+            'arrival_sources': [(m.get('arrival') or {}).get('source') for m in state['missions'].values()],
+        }
+        if not crew.is_closed():
+            info['screen'] = await crew.evaluate("""() => {
+                const get = id => document.getElementById(id);
+                return {
+                    online: navigator.onLine,
+                    connected: get('connection').textContent.includes('SUMO connected'),
+                    clock: get('clock').textContent,
+                    arrivalDisabled: get('arrive')?.disabled ?? null,
+                    acknowledgmentDisabled: get('ack')?.disabled ?? null,
+                    noticeVisible: !get('notice').hidden
+                };
+            }""")
+        diagnostic.write_text(json.dumps(info, indent=2)+'\n')
+        raise
+
 
 @contextmanager
 def service(speed=5,offer=600,*,manual=False,traffic=None,priority=False):
@@ -84,6 +112,16 @@ async def main(output):
     response=await route.fetch();assert response.status==200;await route.abort()
    await ctx.route('**/api/v6/action',lose_response);await crew.get_by_role('button',name='Accept & navigate').click();await crew.get_by_role('button',name='I reviewed the refreshed state').wait_for();await ctx.unroute('**/api/v6/action',lose_response)
    await until(lambda:c.snapshot()['missions'][m['id']]['state']=='ARRIVAL_DETECTED',60);await crew.get_by_role('button',name='Confirm incident arrival').wait_for();assert await crew.get_by_role('button',name='Confirm incident arrival').is_disabled();assert c.db.execute("SELECT count(*) FROM events WHERE type='AMBULANCE_ACCEPTED'").fetchone()[0]==1
+   # Intentionally exercise the timeout diagnostic on a known, gated arrival.
+   probe=output/'expected-gate.json'
+   try:
+    await confirm_incident(crew,c,probe,timeout=300)
+   except BrowserTimeout:
+    captured=json.loads(probe.read_text())
+    assert captured['missions']==['ARRIVAL_DETECTED'] and captured['arrival_sources']==['SUMO_ARRIVED_ID']
+    assert captured['screen']['arrivalDisabled'] is True and captured['screen']['acknowledgmentDisabled'] is False
+   else:
+    raise AssertionError('Unacknowledged arrival was actionable')
    await crew.get_by_role('button',name='I reviewed the refreshed state').click();await crew.get_by_role('button',name='Confirm incident arrival').click();await crew.get_by_role('heading',name='At the TEST incident.').wait_for();await ctx.close();results.append(dict(workflow='Fresh restart and lost committed accept response requires refreshed-state acknowledgment before arrival write',passed=True))
   # Real-clock timeout and decline fallback; fallback renderer and unsupported-location error.
   with service(speed=5,offer=20) as (c,sim,url):

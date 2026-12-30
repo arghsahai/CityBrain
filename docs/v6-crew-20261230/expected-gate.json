@@ -1,0 +1,18 @@
+{
+  "simulation": "RUNNING",
+  "time": 160.5,
+  "missions": [
+    "ARRIVAL_DETECTED"
+  ],
+  "arrival_sources": [
+    "SUMO_ARRIVED_ID"
+  ],
+  "screen": {
+    "online": true,
+    "connected": true,
+    "clock": "\u00b7 160.5s",
+    "arrivalDisabled": true,
+    "acknowledgmentDisabled": false,
+    "noticeVisible": true
+  }
+}

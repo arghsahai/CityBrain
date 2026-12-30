@@ -2,6 +2,12 @@
 
 **Standing authorization, 18 December 2026.** [Owner instruction](V6_USER_AUTHORIZATION_20261218.md) supersedes all earlier intermediate approval holds below, including the 9 and 15 December scopes. Continue from the earliest unfinished M1–M5 requirement with independent verification. Personal testing remains pending. Neither Mac execution nor production readiness is established.
 
+## M3-QA-001 · 30 December · Open intermittent arrival timeout
+
+At verified runtime 5ff7c00cb804cb8c385981fbafe6fa3040581b0f a concurrent repeat timed out with disabled incident confirmation. An instrumented replay and the original script on its own passed. The cause remains unknown. tools/check_v6_transport_browser.py now records simulator time and arrival source, connection, UI clock, acknowledgment and action status on timeout. It rethrows the failure. No private observation text or request bodies are captured.
+
+[The browser regression](v6-crew-20261230/qa-journey.json) in tools/check_v6_browser.py used an intentional lost acceptance reply to [verify diagnostic capture](v6-crew-20261230/expected-gate.json). Arrival correctly stayed gated until manual acknowledgment. This controlled case does not explain the original timeout. [The updated four-role check](v6-crew-20261230/qa-transport.json) passed without changing the 90-second timeout. Next publish the complete verification record and inspect arrival-timeout.json if the failure recurs.
+
 ## M3-CREW-002 · 30 December · Fresh review after cancellation
 
 From verified 21f419307500f8139c016c382905a288c18652cd. After a second hold in the same tab, [cancellation](v6-crew-20261230/cancel-before.json) reported [a nonexistent peer edit](v6-crew-20261230/cancel-before.png). dashboard/v6/assessment.js retires the pending confirmation on its transition to a requested hold. A cancellation opens [a fresh requirements review](v6-crew-20261230/cancel-after.png).

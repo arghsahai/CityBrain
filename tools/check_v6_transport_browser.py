@@ -6,7 +6,7 @@ from pathlib import Path
 import shutil
 
 from playwright.async_api import async_playwright
-from tools.check_v6_browser import service, until
+from tools.check_v6_browser import confirm_incident, service, until
 
 
 async def main(output):
@@ -66,7 +66,7 @@ async def main(output):
             for btn in ('example','confirm','report'):
                 await citizen.locator('#'+btn).click()
             await crew.locator('#accept').click()
-            await crew.locator('#arrive').click(timeout=90000)
+            await confirm_incident(crew, c, output/'arrival-timeout.json')
             await crew.locator('textarea').fill('heavy bleeding')
             await crew.locator('#propose-assessment').click()
             await crew.locator('#crew-review').check()
