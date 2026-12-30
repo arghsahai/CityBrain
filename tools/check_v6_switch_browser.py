@@ -80,13 +80,31 @@ async def main(output):
                     await until(lambda: c.state['missions'][key]['state'] == 'AT_INCIDENT', 5)
                     assert not any(r['reserved'] for r in c.state['facilities']['F-2']['resources'].values())
                     result['released'] = True
+
+                    # Repeat the hold in the same tab. Ending our own reservation
+                    # must not be mistaken for a competing edit by another crew.
+                    await tab.locator('#crew-review:enabled').wait_for()
+                    assert not await tab.locator('#crew-review').is_checked()
+                    await tab.locator('#crew-review').check()
+                    await tab.locator('#request-hospital').click()
+                    await tab.locator('#cancel-hold:enabled').wait_for()
+                    assert c.state['facilities']['F-2']['resources']['bed']['reserved'] == 1
+                    await tab.locator('#cancel-hold').click()
+                    await tab.locator('#crew-review:enabled, #retain-draft:enabled').wait_for()
+                    assert not any(r['reserved'] for r in c.state['facilities']['F-2']['resources'].values())
+                    result['false_conflict'] = await tab.locator('#retain-draft').is_visible()
+                    result['review_required'] = (await tab.locator('#crew-review').is_visible()
+                                                 and not await tab.locator('#crew-review').is_checked()
+                                                 and await tab.locator('#request-hospital').is_disabled())
+                    await tab.screenshot(path=output/'cancelled.png')
             finally:
                 release.set()
                 await browser.close()
     (output/'result.json').write_text(json.dumps(result, indent=2)+'\n')
     print(result)
     assert not errors and result['read_started'] and result['waiting'] and not result['false_idle']
-    assert writes == ['CANCEL'] and result['released']
+    assert writes == ['CANCEL', 'CONFIRM', 'CANCEL'] and result['released']
+    assert not result['false_conflict'] and result['review_required']
 
 
 if __name__ == '__main__':

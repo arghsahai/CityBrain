@@ -2,6 +2,12 @@
 
 **Standing authorization, 18 December 2026.** [Owner instruction](V6_USER_AUTHORIZATION_20261218.md) supersedes all earlier intermediate approval holds below, including the 9 and 15 December scopes. Continue from the earliest unfinished M1–M5 requirement with independent verification. Personal testing remains pending. Neither Mac execution nor production readiness is established.
 
+## M3-CREW-002 · 30 December · Fresh review after cancellation
+
+From verified 21f419307500f8139c016c382905a288c18652cd. After a second hold in the same tab, [cancellation](v6-crew-20261230/cancel-before.json) reported [a nonexistent peer edit](v6-crew-20261230/cancel-before.png). dashboard/v6/assessment.js retires the pending confirmation on its transition to a requested hold. A cancellation opens [a fresh requirements review](v6-crew-20261230/cancel-after.png).
+
+[The extended switch check](v6-crew-20261230/cancel-after.json) in tools/check_v6_switch_browser.py verified both releases, no false conflict and disabled submission until fresh crew acknowledgment. The focused draft workflow also passed. Next verify the clean package, full suite and four-role journeys.
+
 ## M2-STATE-003 · 30 December · Dropped retained proposals
 
 From verified 187c3b3d6c3ce3f72d1488cc635295c6c2f1c00c. Chromium [dropped the retained proposal](v6-crew-20261230/drop-before.json) before server receipt. The busy redraw discarded local observations and [showed the peer review](v6-crew-20261230/drop-before.png). dashboard/v6/assessment.js tracks the submitted action and revision. A proposal now needs matching observations in the next server review to replace the pending draft.
