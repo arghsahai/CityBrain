@@ -2,6 +2,12 @@
 
 **Standing authorization, 18 December 2026.** [Owner instruction](V6_USER_AUTHORIZATION_20261218.md) supersedes all earlier intermediate approval holds below, including the 9 and 15 December scopes. Continue from the earliest unfinished M1–M5 requirement with independent verification. Personal testing remains pending. Neither Mac execution nor production readiness is established.
 
+## M2-STATE-002 · 30 December · Live assessment changes
+
+From verified fd265fcb1d0bef024db81eb006fc59b37a6a452e. [Before](v6-crew-20261230/draft-original.json), typing hid a [peer update](v6-crew-20261230/conflict-original.png) and a second focused tab [still showed observations during the hospital trip](v6-crew-20261230/navigation-original.png). A repeated proposal with unchanged text left the conflict handler sending revision 1 instead of 2, which the coordinator correctly rejected with HTTP 400.
+
+dashboard/v6/app.js now preserves focus only while the same draft remains writable. An assessment revision is part of the event binding even if visible content is unchanged. [The new Chromium check](v6-crew-20261230/draft-after.json) in tools/check_v6_draft_browser.py verified uninterrupted typing on a clock tick, a [retained draft](v6-crew-20261230/conflict-after.png), one explicit proposal at revision 2, crew review, a hold and [verified second-leg navigation](v6-crew-20261230/navigation-after.png). The existing M2 journey passed. Next check a dropped proposal during conflict recovery.
+
 ## M3-CREW-001 · 30 December · Switching to a held transport
 
 Clean Cloud head 89d5db41bc628550537a64d1e707a2bbfdd4ed68. No new repository review comments found. After SUMO arrival, crew confirmation and a hospital request, switching away and back to Ambulance 1 [threw a missing-name error](v6-crew-20261230/switch-before.json) before starting a fresh read. The crew saw [false availability](v6-crew-20261230/switch-before.png). The previous snapshot legitimately omitted transport details.

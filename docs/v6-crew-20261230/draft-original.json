@@ -1,0 +1,14 @@
+{
+  "focused_conflict": false,
+  "retained": false,
+  "sent_revision": 1,
+  "response": 400,
+  "held": true,
+  "navigation": true,
+  "peer_review_enabled": false,
+  "focused_navigation": false,
+  "writes": [
+    "PROPOSE"
+  ],
+  "errors": []
+}

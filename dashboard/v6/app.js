@@ -7,7 +7,7 @@ import {assessmentHTML,bindAssessment,resetAssessment} from '/assessment.js';
 const role=['citizen','crew','control','hospital'].includes(location.pathname.slice(1))?location.pathname.slice(1):'citizen';
 const $=s=>document.querySelector(s),panel=$('#panel');
 let opening=false,startFailed=false;
-let assessmentStage='',lastHTML='',lastNotice='',locationRequest=0,lastScene='';
+let assessmentStage='',draftBinding=null,lastHTML='',lastNotice='',locationRequest=0,lastScene='';
 // Preserve the button under a deliberate press until its click. Native pickers
 // can consume pointerup and touch scrolling can cancel the gesture altogether.
 const panelPresses=new Set();
@@ -179,17 +179,23 @@ function render(){
   if(clock&&offer)clock.textContent=String(Math.max(0,Math.ceil(offer.expires-state.time)));
  }
  const previous=$('#ambulance');
- if(state.simulation!=='FAILED_SAFE'&&(panelPresses.size||
-    (panel.contains(document.activeElement)&&document.activeElement.tagName==='TEXTAREA')))return;
+ const assigned=crewMission();
+ const assessmentRevision=role==='crew'?assigned?.assessment?.revision:null;
+ // Keep the caret on clock ticks only. A peer revision, disconnect or
+ // transport transition must replace even a focused observation editor.
+ const editor=role==='crew'&&assigned?.state==='AT_INCIDENT'&&writable()
+  ?assigned.id+'|'+(assessmentRevision||0):null;
+ const typing=editor&&editor===draftBinding&&panel.contains(document.activeElement)
+  &&document.activeElement.tagName==='TEXTAREA';
+ if(state.simulation!=='FAILED_SAFE'&&(panelPresses.size||typing))return;
  // Arrival confirmation and preparation can change the other tab's action
  // revision without changing its labels. Rebind only the displayed requests.
- const assigned=crewMission();
  const requests=role==='hospital'?Object.values(state.missions).filter(m=>m.transport?.facility===facility&&m.state!=='COMPLETED'):
   role==='crew'&&assigned?.transport?[assigned]:[];
  const bindings=requests.map(m=>[m.id,m.transport.ticket,m.transport.revision]);
  // Even an identical report in the same clock tick invalidates the old editor.
  const ledger=role==='hospital'?state.facilities[facility].revision:null;
- const key=JSON.stringify([active()?.id||assigned?.id,assigned?.offer?.id,bindings,ledger])+'|'+html;
+ const key=JSON.stringify([active()?.id||assigned?.id,assigned?.offer?.id,bindings,ledger,assessmentRevision])+'|'+html;
  if(lastHTML===key){updateCountdown();showNotice();return;}
  const focused=document.activeElement,focusSelector=focused===previous?'#ambulance':focused?.id=="crew-review"?'#crew-review':focused?.dataset.requirement?`[data-requirement="${focused.dataset.requirement}"][data-patient="${focused.dataset.patient}"]`:null;
  const inventory=$('#inventory');
@@ -199,7 +205,7 @@ function render(){
   ?new Map([...inventory.querySelectorAll('input')].map(el=>[el.name,el.type==='checkbox'?el.checked:el.value]))
   :null;
  const revision=$('#resources')?.dataset.revision;
- lastHTML=key;panel.innerHTML=html;updateCountdown();const stage=role==='crew'&&crewMission()?.state==='AT_INCIDENT'?crewMission().id+'|'+(crewMission().assessment?.phase||'DRAFT')+'|'+(crewMission().assessment?.selected?.id||''):'';if(stage!==assessmentStage){assessmentStage=stage;panel.scrollTop=0;}showNotice();
+ draftBinding=editor;lastHTML=key;panel.innerHTML=html;updateCountdown();const stage=role==='crew'&&crewMission()?.state==='AT_INCIDENT'?crewMission().id+'|'+(crewMission().assessment?.phase||'DRAFT')+'|'+(crewMission().assessment?.selected?.id||''):'';if(stage!==assessmentStage){assessmentStage=stage;panel.scrollTop=0;}showNotice();
  $('#example')?.addEventListener('click',()=>{locationRequest++;pin=[...state.example];confirmed=false;error='';render();draw();focus(pin);});
  $('#confirm')?.addEventListener('click',()=>{locationRequest++;confirmed=true;render();});$('#change')?.addEventListener('click',()=>{if(!writable())return;locationRequest++;pin=null;confirmed=false;command=null;error='';render();focus(state.example);});
  $('#report')?.addEventListener('click',()=>{command??=crypto.randomUUID();write('report',{command,coordinates:pin,confirmed:true});});
