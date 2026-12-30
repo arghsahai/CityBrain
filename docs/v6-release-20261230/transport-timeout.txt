@@ -1,0 +1,18 @@
+playwright._impl._errors.TimeoutError: Locator.click: Timeout 90000ms exceeded.
+Call log:
+  - waiting for locator("#arrive")
+    - locator resolved to <button disabled id="arrive" class="primary wide">Confirm incident arrival</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is not enabled
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is not enabled
+    - retrying click action
+      - waiting 100ms
+    134 × waiting for element to be visible, enabled and stable
+        - element is not enabled
+      - retrying click action
+        - waiting 500ms
+    - waiting for element to be visible, enabled and stable

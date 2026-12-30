@@ -1,0 +1,59 @@
+{
+  "status": "PASS",
+  "landscape": [
+    {
+      "role": "hospital",
+      "width": 568,
+      "height": 320,
+      "mapHeight": 320,
+      "overflow": 0,
+      "pageHeight": 320,
+      "reachable": true
+    },
+    {
+      "role": "hospital",
+      "width": 844,
+      "height": 390,
+      "mapHeight": 390,
+      "overflow": 0,
+      "pageHeight": 390,
+      "reachable": true
+    },
+    {
+      "role": "control",
+      "width": 568,
+      "height": 320,
+      "mapHeight": 320,
+      "overflow": 0,
+      "pageHeight": 320,
+      "reachable": true
+    },
+    {
+      "role": "control",
+      "width": 844,
+      "height": 390,
+      "mapHeight": 390,
+      "overflow": 0,
+      "pageHeight": 390,
+      "reachable": true
+    }
+  ],
+  "arrival": {
+    "source": "SUMO_ARRIVED_ID",
+    "time": 168.0,
+    "route_verified": true
+  },
+  "incident": {
+    "source": "SUMO_ARRIVED_ID",
+    "time": 109.0,
+    "route_verified": true
+  },
+  "measured_hospital_positions": 5,
+  "completed": 171.0,
+  "disconnect_and_uncertain_accept": true,
+  "arrival_before_ack": true,
+  "accepted": 125.0,
+  "occupied_beds": 1,
+  "errors": [],
+  "external": []
+}

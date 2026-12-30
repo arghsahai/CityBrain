@@ -53,6 +53,12 @@ Coordinator assessment commands require AT_INCIDENT after actual arrival plus cr
 
 Default HTTP/SSE tracking and duplicate-report responses omit assessments; crew workspace selector returns only its assigned ambulance's assessment. This is trusted explicit loopback TEST presentation scoping, not authentication against another local caller. Free text is never emitted in event payloads, tracking, URLs or browser storage. Frontend drafts stay page-memory, are cleared at session replacement/navigation and preserve unsent observations on concurrent revisions with explicit reconciliation. Damaged assessment replies use the same uncertain-write acknowledgment fence as M1. No V5/runtime research behavior is changed.
 
+### Crew continuity · 30 December
+
+Changing ambulances retains the roster and session identity while dropping the previous missions, stream and local assessment. The new selection waits for its own snapshot, since the previous selection cannot supply the new crew's transport details. The editor keeps focus during ordinary clock ticks. Revisions, permissions and transport transitions update even a focused editor.
+
+The revision belongs to the rendered action, including when visible observations have not changed. A dropped retained proposal leaves the local draft available after refreshed-state acknowledgment. Only a matching next review consumes the pending proposal. A confirmed request retires the submitting tab's confirmation. Cancelling that hold releases the resources and requires a fresh review. The server remains authoritative for all revisions and reservations.
+
 ## M3 hospital transactions and navigation
 
 The primary Crew confirmation requests transport in the same SQLite transaction. The optional M2 preview remains advisory. Legal travel plus a fictional intake estimate (60 s plus 30 s per reserved or occupied bed) orders suitable facilities. Provisional holds expire after 180 simulator seconds or report expiry, whichever comes first. Rejection, closure, lost route or timeout releases once and tries an unattempted match. A crew cancellation returns to review. A new staff report replaces free counts only. Reports and ticket actions use independent revisions, so a repeated or stale decision has no duplicate effect and returns a conflict. No automatic replay.

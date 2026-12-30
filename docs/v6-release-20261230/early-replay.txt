@@ -1,0 +1,9 @@
+draft 0
+switch 0
+intake 0
+inventory 0
+facility 0
+transport 1
+ledger 0
+arrival 0
+stream 0
