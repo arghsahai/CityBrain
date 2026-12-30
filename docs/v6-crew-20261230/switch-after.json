@@ -1,0 +1,10 @@
+{
+  "read_started": true,
+  "false_idle": false,
+  "waiting": true,
+  "errors": [],
+  "writes": [
+    "CANCEL"
+  ],
+  "released": true
+}

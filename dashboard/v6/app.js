@@ -2,7 +2,7 @@ import {guidance,monitor} from '/monitor.js';
 let selected=null;
 const monitored=()=>state?.missions[selected]||Object.values(state?.missions||{}).reverse().find(m=>m.state!=='COMPLETED');
 import {hospitalHTML,bindHospital,decide} from '/hospital.js';
-let facility='F-2',facilityPending=false;
+let facility='F-2',scopePending=false;
 import {assessmentHTML,bindAssessment,resetAssessment} from '/assessment.js';
 const role=['citizen','crew','control','hospital'].includes(location.pathname.slice(1))?location.pathname.slice(1):'citizen';
 const $=s=>document.querySelector(s),panel=$('#panel');
@@ -59,7 +59,7 @@ function apply(s,lookup=null){
  // a coalesced report without replacing newer live positions or the clock.
  const stale=state&&s.version<state.version;
  if(!stale){
-  state=s;online=true;facilityPending=false;
+  state=s;online=true;scopePending=false;
   if(uncertain)refreshed=true;
  }
  if(!missionId&&command){
@@ -120,7 +120,7 @@ function render(){
   $('#retry-start')?.addEventListener('click',openWorkspace);
   return;
  }
- if(role==='hospital'&&facilityPending){
+ if(role==='hospital'&&scopePending){
   panel.innerHTML=handle+`<p class="eyebrow">Hospital · TEST</p><h1>${esc(state.facilities[facility].name)}</h1>
    <p role="status">Waiting for facility data…</p><p class="muted">Requests and availability will appear when connected.</p>`;
   showNotice();
@@ -141,7 +141,9 @@ function render(){
  }else if(role==='crew'){
   const m=crewMission();html+=`<div class="selection"><span class="eyebrow">Crew · synthetic resource</span><select id="ambulance" aria-label="Select TEST ambulance" ${busy||uncertain||m&&['STARTING','EN_ROUTE','ARRIVAL_DETECTED'].includes(m.state)?'disabled':''}>${Object.values(state.fleet).map(a=>`<option value="${a.id}" ${a.id===ambulance?'selected':''}>${esc(a.name)}</option>`).join('')}</select></div>`;
   if(m&&['STARTING','EN_ROUTE','ARRIVAL_DETECTED'].includes(m.state))html=handle+`<p class="eyebrow">${esc(state.fleet[ambulance].name)} · TEST crew</p>`;
-  if(!m){
+  if(scopePending){
+   html+='<h1>Waiting for crew data…</h1><p role="status">The selected ambulance’s current assignment will appear when connected.</p>';
+  }else if(!m){
    const unit=state.fleet[ambulance];
    const arrived=unit?.source==='SUMO_ARRIVED_ENDPOINT';
    const stopped=state.simulation==='FAILED_SAFE';
@@ -202,7 +204,15 @@ function render(){
  $('#confirm')?.addEventListener('click',()=>{locationRequest++;confirmed=true;render();});$('#change')?.addEventListener('click',()=>{if(!writable())return;locationRequest++;pin=null;confirmed=false;command=null;error='';render();focus(state.example);});
  $('#report')?.addEventListener('click',()=>{command??=crypto.randomUUID();write('report',{command,coordinates:pin,confirmed:true});});
  $('#locate')?.addEventListener('click',locate);
- $('#ambulance')?.addEventListener('change',e=>{ambulance=e.target.value;generation++;stream?.close();resetAssessment();follow=true;fitMission=null;online=false;render();reconnect();draw();});
+ $('#ambulance')?.addEventListener('change',e=>{
+  if(ambulance===e.target.value)return;
+  ambulance=e.target.value;generation++;stream?.close();stream=null;resetAssessment();
+  // Another crew's snapshot omits this ambulance's assessment and transport.
+  // Keep the roster and session fence, but wait for a scoped read before rendering a mission.
+  state={...state,missions:{}};
+  scopePending=true;follow=true;fitMission=null;online=false;error='';lastHTML='';
+  render();draw();reconnect();
+ });
  if(role==='control')for(const item of Object.values(state.missions)){
   const retry=document.getElementById('retry-'+item.id);
   if(retry)retry.onclick=()=>write('action',{action:'RECHECK',mission:item.id,revision:item.retry_revision});
@@ -216,7 +226,7 @@ function render(){
    // Retain the session fence and map directory, never the previous facility's
    // vehicle or request data while the new read is pending or disconnected.
    state={...state,missions:{},fleet:{}};
-   facilityPending=true;online=false;error='';fitMission=null;lastHTML='';
+   scopePending=true;online=false;error='';fitMission=null;lastHTML='';
    render();focus(state.facilities[id].position.coordinates);reconnect();
   });
   const form=$('#resources');

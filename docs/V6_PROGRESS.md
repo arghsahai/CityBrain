@@ -1,6 +1,12 @@
-# V6 active checkpoint · 29 December 2026
+# V6 active checkpoint · 30 December 2026
 
 **Standing authorization, 18 December 2026.** [Owner instruction](V6_USER_AUTHORIZATION_20261218.md) supersedes all earlier intermediate approval holds below, including the 9 and 15 December scopes. Continue from the earliest unfinished M1–M5 requirement with independent verification. Personal testing remains pending. Neither Mac execution nor production readiness is established.
+
+## M3-CREW-001 · 30 December · Switching to a held transport
+
+Clean Cloud head 89d5db41bc628550537a64d1e707a2bbfdd4ed68. No new repository review comments found. After SUMO arrival, crew confirmation and a hospital request, switching away and back to Ambulance 1 [threw a missing-name error](v6-crew-20261230/switch-before.json) before starting a fresh read. The crew saw [false availability](v6-crew-20261230/switch-before.png). The previous snapshot legitimately omitted transport details.
+
+dashboard/v6/app.js now clears missions on crew switch, retains the session fence and roster, and shows [a pending read](v6-crew-20261230/switch-after.png) until the selected crew receives its scoped snapshot. [Chromium regression](v6-crew-20261230/switch-after.json) in tools/check_v6_switch_browser.py verified no early action, [the restored hold](v6-crew-20261230/restored.png), continued clock updates and one explicit cancellation releasing capacity. Offer focus and idle map checks passed for both ambulances. Next investigate concurrent assessment changes during typing and verify the release.
 
 ## Release checkpoint · 29 December 2026
 
