@@ -1,6 +1,12 @@
-# V6 active checkpoint · 30 December 2026
+# V6 active checkpoint · 31 December 2026
 
 **Standing authorization, 18 December 2026.** [Owner instruction](V6_USER_AUTHORIZATION_20261218.md) supersedes all earlier intermediate approval holds below, including the 9 and 15 December scopes. Continue from the earliest unfinished M1–M5 requirement with independent verification. Personal testing remains pending. Neither Mac execution nor production readiness is established.
+
+## M1-RECOVERY-005 · 31 December · Reopen refused streams
+
+Clean Cloud head 4d06f185820624f6ea0e4ce1ae36bc5b24463b7a. No fresh repository review comments or M3-QA-001 timeout artifacts found. A single simulated HTTP 503 on each initial event subscription left [all four tabs disconnected](v6-stream-20261231/subscription-before.json). Chromium made no further attempt. The [crew missed an offer](v6-stream-20261231/crew-before.png).
+
+dashboard/v6/app.js now reopens a closed subscription after one second, backing off to 15 seconds on repeated refusal. Existing native reconnects remain in charge while connecting. Switching roles, going offline, page exit and replacement invalidate the old subscription. [The new Chromium check](v6-stream-20261231/subscription-after.json) in tools/check_v6_subscription_browser.py saw four second attempts, a retained [citizen pin](v6-stream-20261231/citizen-after.png), [live crew offer](v6-stream-20261231/crew-after.png), [hospital](v6-stream-20261231/hospital-after.png) and [Monitor](v6-stream-20261231/control-after.png) at the same SUMO clock, with zero browser writes. The restart workflow passed. Next test silent streams. These tests do not establish the cause of M3-QA-001.
 
 ## Release checkpoint · 30 December 2026
 

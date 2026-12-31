@@ -51,7 +51,7 @@ function showNotice(){
  $('#ack')?.addEventListener('click',()=>{if(!refreshed||busy||!online)return;uncertain=false;error='';render();});
 }
 async function write(path,body){if(!writable())return;busy=true;error='';const g=generation;render();let authoritative=false;try{const response=await fetch('/api/v6/'+path,{method:'POST',headers:{'Content-Type':'application/json','X-CityBrain-Test':'local-only','X-CityBrain-Session':state.session_id},body:JSON.stringify(body),signal:AbortSignal.timeout(8000)});const result=await response.json();if(g!==generation)return;const object=result&&typeof result==='object'&&!Array.isArray(result);if(object&&result.error==='TEST_SESSION_CHANGED'){replacementSession();return;}if(!response.ok){authoritative=response.status>=400&&response.status<500&&object&&typeof result.error==='string';throw new Error(texts[result?.error]||'That action could not be completed. Check the latest TEST state.');}if(path==='hospital'){if(!object||result.applied!==true||result.action!==body.action||!Number.isInteger(result.version))throw new Error('Unconfirmed hospital action');}else if(!object||typeof result.id!=='string'||!/^[a-f0-9]{24}$/.test(result.id)||typeof result.command!=='string'||!Array.isArray(result.coordinates)||result.coordinates.length!==2||!result.coordinates.every(Number.isFinite)||!['REPORTED','QUEUED','OFFERED','UNAVAILABLE','STARTING','EN_ROUTE','ARRIVAL_DETECTED','AT_INCIDENT','REQUESTED','NO_CAPACITY','AT_HOSPITAL','COMPLETED','FAILED'].includes(result.state)||(path==='report'&&result.report_command!==body.command)||(['action','assessment'].includes(path)&&result.id!==body.mission))throw new Error('Unconfirmed mutation response');authoritative=true;if(path==='report')missionId=result.id;await refresh();if(g===generation)return result;}catch(e){if(g!==generation)return;if(authoritative)error=e.message;else{uncertain=true;refreshed=false;await refresh();}}finally{if(g===generation){busy=false;render();}}}
-function replacementSession(){sessionChanged=true;generation++;locationRequest++;stream?.close();online=false;busy=false;uncertain=false;refreshed=false;error='';state=null;pin=null;confirmed=false;missionId=null;command=null;resetAssessment();view=null;fitMission=null;pointers.clear();drag=null;pinch=null;lastHTML='';lastNotice='';lastScene='';$('#fallback').replaceChildren();render();}
+function replacementSession(){sessionChanged=true;generation++;locationRequest++;closeStream();online=false;busy=false;uncertain=false;refreshed=false;error='';state=null;pin=null;confirmed=false;missionId=null;command=null;resetAssessment();view=null;fitMission=null;pointers.clear();drag=null;pinch=null;lastHTML='';lastNotice='';lastScene='';$('#fallback').replaceChildren();render();}
 function apply(s,lookup=null){
  if(sessionChanged||!navigator.onLine)return;
  if(state&&s.session_id!==state.session_id){replacementSession();return;}
@@ -90,7 +90,7 @@ async function refresh(){
  }
 }
 function workspaceQuery(){return '?workspace='+role+'&ambulance='+encodeURIComponent(ambulance)+'&facility='+encodeURIComponent(facility);}
-addEventListener('offline',()=>{stream?.close();stream=null;online=false;render();});
+addEventListener('offline',()=>{closeStream();online=false;render();});
 async function reconnect(){
  if(sessionChanged)return;
  if(!state)return openWorkspace();
@@ -99,7 +99,38 @@ async function reconnect(){
  if(g===generation)connect();
 }
 addEventListener('online',reconnect);
-function connect(){stream?.close();if(sessionChanged)return;const g=generation,source=new EventSource('/api/v6/events'+workspaceQuery());stream=source;source.onmessage=e=>{if(g!==generation||stream!==source)return;try{apply(JSON.parse(e.data));}catch{online=false;render();}};source.onerror=()=>{if(g!==generation||stream!==source)return;online=false;render();};}
+let retryTimer=null,retryDelay=1000;
+function closeStream(){
+ clearTimeout(retryTimer);
+ stream?.close();
+ stream=null;
+ retryDelay=1000;
+}
+function connect(){
+ clearTimeout(retryTimer);
+ stream?.close();
+ if(sessionChanged||!navigator.onLine||!state)return;
+ const g=generation,source=new EventSource('/api/v6/events'+workspaceQuery());
+ stream=source;
+ const current=()=>g===generation&&stream===source;
+ source.onmessage=e=>{
+  if(!current())return;
+  try{
+   apply(JSON.parse(e.data));
+   retryDelay=1000;
+  }catch{online=false;render();}
+ };
+ source.onerror=()=>{
+  if(!current())return;
+  online=false;render();
+  // Chromium handles transient disconnects while CONNECTING, but closes
+  // permanently after an HTTP refusal. Reopen only that subscription.
+  if(source.readyState===EventSource.CLOSED){
+   retryTimer=setTimeout(()=>{if(current())connect();},retryDelay);
+   retryDelay=Math.min(15000,retryDelay*2);
+  }
+ };
+}
 function timeline(m){const levels={OFFERED:1,UNAVAILABLE:1,STARTING:2,EN_ROUTE:3,ARRIVAL_DETECTED:4,AT_INCIDENT:5,FAILED:1};return `<ol class="timeline">${['TEST report received','Ambulance accepted','Ambulance on the way','SUMO arrival detected','Crew confirmed arrival'].map((s,i)=>`<li class="${i<(m.incident_arrival||['REQUESTED','NO_CAPACITY'].includes(m.state)?5:levels[m.state]||1)?'done':''}">${s}</li>`).join('')}</ol>`;}
 function action(m,kind){write('action',{mission:m.id,action:kind,offer:m.offer?.id,ambulance});}
 function mapReady(){return !!(state&&geo&&view&&!sessionChanged);}
@@ -212,7 +243,7 @@ function render(){
  $('#locate')?.addEventListener('click',locate);
  $('#ambulance')?.addEventListener('change',e=>{
   if(ambulance===e.target.value)return;
-  ambulance=e.target.value;generation++;stream?.close();stream=null;resetAssessment();
+  ambulance=e.target.value;generation++;closeStream();resetAssessment();
   // Another crew's snapshot omits this ambulance's assessment and transport.
   // Keep the roster and session fence, but wait for a scoped read before rendering a mission.
   state={...state,missions:{}};
@@ -228,7 +259,7 @@ function render(){
  if(role==='hospital'){
   bindHospital(state,facility,write,id=>{
    if(!writable()||facility===id)return;
-   facility=id;generation++;stream?.close();stream=null;
+   facility=id;generation++;closeStream();
    // Retain the session fence and map directory, never the previous facility's
    // vehicle or request data while the new read is pending or disconnected.
    state={...state,missions:{},fleet:{}};
@@ -357,7 +388,7 @@ async function openWorkspace(){
  }
 }
 addEventListener('pagehide',()=>{
- panelPresses.clear();generation++;locationRequest++;stream?.close();opening=false;online=false;
+ panelPresses.clear();generation++;locationRequest++;closeStream();opening=false;online=false;
  pointers.clear();drag=null;pinch=null;view=null;fitMission=null;missionId=null;command=null;
  resetAssessment();pin=null;confirmed=false;state=null;geo=null;panel.replaceChildren();
  lastHTML='';lastScene='';svg.replaceChildren();

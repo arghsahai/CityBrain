@@ -1,0 +1,28 @@
+{
+  "roles": {
+    "citizen": {
+      "attempts": 1,
+      "clock": "\u00b7 0.0s",
+      "connected": false,
+      "kept_pin": false
+    },
+    "crew": {
+      "attempts": 1,
+      "clock": "\u00b7 0.0s",
+      "connected": false,
+      "offer": false
+    },
+    "hospital": {
+      "attempts": 1,
+      "clock": "\u00b7 0.0s",
+      "connected": false
+    },
+    "control": {
+      "attempts": 1,
+      "clock": "\u00b7 0.0s",
+      "connected": false
+    }
+  },
+  "writes": [],
+  "errors": []
+}
