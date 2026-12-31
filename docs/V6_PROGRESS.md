@@ -2,6 +2,12 @@
 
 **Standing authorization, 18 December 2026.** [Owner instruction](V6_USER_AUTHORIZATION_20261218.md) supersedes all earlier intermediate approval holds below, including the 9 and 15 December scopes. Continue from the earliest unfinished M1–M5 requirement with independent verification. Personal testing remains pending. Neither Mac execution nor production readiness is established.
 
+## M1-RECOVERY-007 · 31 December · Incomplete event frames
+
+From verified 2f837d5a2860cc4fa0cbe10f58b962210da494ed. [An injected incomplete frame](v6-stream-20261231/frame-before.json) without an identity triggered a [false restart](v6-stream-20261231/identity-before.png). A frame with a high version and no fleet advanced the displayed [clock to 100 s](v6-stream-20261231/version-before.png) and rejected the real 0.5 s update.
+
+dashboard/v6/app.js checks snapshot identity, clock, version, simulator status, core collections and workspace selection on both GET and event data. [The new Chromium regression](v6-stream-20261231/frame-after.json) in tools/check_v6_frame_browser.py verified [paused controls and retained pin](v6-stream-20261231/identity-after.png), [recovery](v6-stream-20261231/version-resumed.png) on the next valid event and zero posts. Genuine replacement and all four startup recovery checks passed. Next verify the clean release, including actual dispatch and handover.
+
 ## M1-RECOVERY-006 · 31 December · Pause on silent subscriptions
 
 From verified adeb28eba83de6e328bcdd73dc4e97bd9b5ec95d. A test server sent one actual snapshot and held the socket open. SUMO reassigned the incident to Ambulance 2 at expiry. [Before](v6-stream-20261231/silence-before.json), the first crew still saw [the old offer and a live connection](v6-stream-20261231/silence-before.png). No acceptance was sent.

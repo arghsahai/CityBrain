@@ -52,6 +52,19 @@ function showNotice(){
 }
 async function write(path,body){if(!writable())return;busy=true;error='';const g=generation;render();let authoritative=false;try{const response=await fetch('/api/v6/'+path,{method:'POST',headers:{'Content-Type':'application/json','X-CityBrain-Test':'local-only','X-CityBrain-Session':state.session_id},body:JSON.stringify(body),signal:AbortSignal.timeout(8000)});const result=await response.json();if(g!==generation)return;const object=result&&typeof result==='object'&&!Array.isArray(result);if(object&&result.error==='TEST_SESSION_CHANGED'){replacementSession();return;}if(!response.ok){authoritative=response.status>=400&&response.status<500&&object&&typeof result.error==='string';throw new Error(texts[result?.error]||'That action could not be completed. Check the latest TEST state.');}if(path==='hospital'){if(!object||result.applied!==true||result.action!==body.action||!Number.isInteger(result.version))throw new Error('Unconfirmed hospital action');}else if(!object||typeof result.id!=='string'||!/^[a-f0-9]{24}$/.test(result.id)||typeof result.command!=='string'||!Array.isArray(result.coordinates)||result.coordinates.length!==2||!result.coordinates.every(Number.isFinite)||!['REPORTED','QUEUED','OFFERED','UNAVAILABLE','STARTING','EN_ROUTE','ARRIVAL_DETECTED','AT_INCIDENT','REQUESTED','NO_CAPACITY','AT_HOSPITAL','COMPLETED','FAILED'].includes(result.state)||(path==='report'&&result.report_command!==body.command)||(['action','assessment'].includes(path)&&result.id!==body.mission))throw new Error('Unconfirmed mutation response');authoritative=true;if(path==='report')missionId=result.id;await refresh();if(g===generation)return result;}catch(e){if(g!==generation)return;if(authoritative)error=e.message;else{uncertain=true;refreshed=false;await refresh();}}finally{if(g===generation){busy=false;render();}}}
 function replacementSession(){sessionChanged=true;generation++;locationRequest++;closeStream();online=false;busy=false;uncertain=false;refreshed=false;error='';state=null;pin=null;confirmed=false;missionId=null;command=null;resetAssessment();view=null;fitMission=null;pointers.clear();drag=null;pinch=null;lastHTML='';lastNotice='';lastScene='';$('#fallback').replaceChildren();render();}
+// Validate both transports before trusting identity or advancing the version.
+// An incomplete event is not evidence that a disposable session was replaced.
+function checkedSnapshot(s){
+ const record=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+ if(typeof s?.session_id!=='string'||!/^[a-f0-9]{24}$/.test(s.session_id)||
+    !Number.isSafeInteger(s.version)||s.version<0||!Number.isFinite(s.time)||s.time<0||
+    !['STARTING','RUNNING','FAILED_SAFE'].includes(s.simulation)||
+    !record(s.fleet)||!record(s.missions)||!record(s.facilities)||
+    !Array.isArray(s.example)||s.example.length!==2||!s.example.every(Number.isFinite)||
+    (role==='crew'&&!s.fleet[ambulance])||(role==='hospital'&&!s.facilities[facility]))
+  throw new Error('Incomplete TEST state');
+ return s;
+}
 function apply(s,lookup=null,live=false){
  if(sessionChanged||!navigator.onLine)return;
  if(state&&s.session_id!==state.session_id){replacementSession();return;}
@@ -80,10 +93,7 @@ async function refresh(){
  try{
   const lookup=role==='citizen'&&!missionId?command:null;
   const snapshot=await readJSON('/api/v6/state'+workspaceQuery(),lookup?{'X-CityBrain-Report-Command':lookup}:{});
-  if(!snapshot?.session_id||!Number.isInteger(snapshot.version)||!Number.isFinite(snapshot.time)||
-     !snapshot.fleet||!snapshot.missions||!snapshot.facilities||!Array.isArray(snapshot.example))
-   throw new Error('Incomplete TEST state');
-  if(g===generation)apply(snapshot,lookup);
+  if(g===generation)apply(checkedSnapshot(snapshot),lookup);
  }catch{
   // A slow follow-up GET must release the write lock. A newer live snapshot
   // remains authoritative, otherwise wait for the stream before allowing writes.
@@ -137,7 +147,7 @@ function connect(){
  source.onmessage=e=>{
   if(!current())return;
   try{
-   const snapshot=JSON.parse(e.data);
+   const snapshot=checkedSnapshot(JSON.parse(e.data));
    if(snapshot.session_id===state.session_id&&snapshot.version<state.version)return;
    apply(snapshot,null,true);
    if(current()){

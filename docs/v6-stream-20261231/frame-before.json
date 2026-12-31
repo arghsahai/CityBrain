@@ -1,0 +1,20 @@
+[
+  {
+    "case": "identity",
+    "paused": false,
+    "restarted": true,
+    "clock": "",
+    "recovered": false,
+    "writes": [],
+    "errors": []
+  },
+  {
+    "case": "version",
+    "paused": false,
+    "restarted": false,
+    "clock": "\u00b7 100.0s",
+    "recovered": false,
+    "writes": [],
+    "errors": []
+  }
+]
