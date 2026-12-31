@@ -2,6 +2,14 @@
 
 **Standing authorization, 18 December 2026.** [Owner instruction](V6_USER_AUTHORIZATION_20261218.md) supersedes all earlier intermediate approval holds below, including the 9 and 15 December scopes. Continue from the earliest unfinished M1–M5 requirement with independent verification. Personal testing remains pending. Neither Mac execution nor production readiness is established.
 
+## Release checkpoint · 31 December 2026
+
+Started at 4d06f185820624f6ea0e4ce1ae36bc5b24463b7a. Verified [refused streams](https://github.com/arghsahai/CityBrain/commit/adeb28eba83de6e328bcdd73dc4e97bd9b5ec95d), [stalled dispatch](https://github.com/arghsahai/CityBrain/commit/2f837d5a2860cc4fa0cbe10f58b962210da494ed) and [incomplete events](https://github.com/arghsahai/CityBrain/commit/78ec815c401a9f6ba0ca8c12b4aa61269151bd5b) independently with ls-remote and fetch. Tested runtime 78ec815c401a9f6ba0ca8c12b4aa61269151bd5b. The subsequent delivery update contains documentation and verification records only.
+
+[Delivery and screenshots](V6_DELIVERY.md) · [Package record](v6-release-20261231/verification.json). CityBrain-V6-TEST-78ec815.zip SHA-256 `0f00b060a6d0a807c02799adc51292059c3cf7cefc458c97cce9be6c2c8d8af8`. All 112 files matched Git. A [clean Linux installation](v6-release-20261231/package.json) completed the two legs, handover and shutdown. Inspected all four workspaces. [26 Chromium runs](v6-release-20261231/browser-exits.txt) and [ten legacy scripts](v6-release-20261231/legacy.txt) passed. [Full pytest](v6-release-20261231/pytest.txt) returned 822 passed and one historical integrity failure. [Separate inventory](v6-release-20261231/integrity.json) confirmed 2,172 expected, 24 present and 2,148 missing with no other differences. CI unverified.
+
+**Next checkpoint.** Inspect any fresh review findings and capture arrival-timeout.json on recurrence of M3-QA-001. The concurrent [four-role run](v6-release-20261231/transport.json) passed this time. The [intentional acknowledgment gate](v6-release-20261231/expected-gate.json) kept arrival disabled correctly. Neither observation explains the earlier timeout. Keep 7732945699 observe-only pending independent joint-stop and pedestrian clearance review. Keep M5 queue eligibility unchanged pending independent demand and a reviewed objective for ambulance delay versus background delay. Native Apple Silicon and personal testing remain open. Only SSH was advertised. No evidence established the cause of preview 480.
+
 ## M1-RECOVERY-007 · 31 December · Incomplete event frames
 
 From verified 2f837d5a2860cc4fa0cbe10f58b962210da494ed. [An injected incomplete frame](v6-stream-20261231/frame-before.json) without an identity triggered a [false restart](v6-stream-20261231/identity-before.png). A frame with a high version and no fleet advanced the displayed [clock to 100 s](v6-stream-20261231/version-before.png) and rejected the real 0.5 s update.

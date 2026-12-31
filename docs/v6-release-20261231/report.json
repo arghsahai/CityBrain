@@ -1,0 +1,35 @@
+[
+  {
+    "case": "dropped",
+    "registered": false,
+    "timeline": false,
+    "posts_before_retry": 1,
+    "locked_during_send": true,
+    "gated_before_ack": true,
+    "manual_retry_reused_command": true
+  },
+  {
+    "case": "alias",
+    "registered": true,
+    "timeline": true,
+    "posts_before_retry": 1,
+    "locked_during_send": true,
+    "gated_before_ack": true
+  },
+  {
+    "case": "original",
+    "registered": true,
+    "timeline": true,
+    "posts_before_retry": 1,
+    "locked_during_send": true,
+    "gated_before_ack": true
+  },
+  {
+    "case": "wrong-reply",
+    "registered": false,
+    "timeline": false,
+    "posts_before_retry": 1,
+    "locked_during_send": true,
+    "gated_before_ack": true
+  }
+]

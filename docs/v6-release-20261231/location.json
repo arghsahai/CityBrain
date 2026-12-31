@@ -1,0 +1,12 @@
+[
+  {
+    "confirmation": false,
+    "notice": "Your location is outside the TEST area. Tap a mapped road or try the suggested location. No report was sent.",
+    "suggested": true
+  },
+  {
+    "late_location_ignored": true,
+    "confirmed_example": true,
+    "posts": 1
+  }
+]

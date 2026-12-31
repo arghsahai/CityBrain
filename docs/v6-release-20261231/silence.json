@@ -1,0 +1,11 @@
+{
+  "retry": true,
+  "stale_action": false,
+  "paused": true,
+  "stale_route": false,
+  "live_indicator": false,
+  "server_time": 11.0,
+  "writes": [],
+  "errors": [],
+  "seconds_left": "9"
+}

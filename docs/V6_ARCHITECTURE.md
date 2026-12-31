@@ -39,6 +39,12 @@ Within the same session an older read can confirm a permanent binding for the st
 
 The focused ambulance selector keeps receiving offers. A panel press can delay a redraw during a click. Cancellation, window blur and page exit release that hold. Native selectors do not acquire it.
 
+### Event subscription recovery · 31 December
+
+The server sends a full snapshot on change and at approximately one-second intervals even with a stationary simulation clock. Both HTTP reads and event messages must have an identity, a nonnegative version and time, a known simulation state, the core collections and the selected workspace resource. An incomplete event suspends actions while keeping the last valid state. It cannot establish a new session. Equal-version heartbeats are valid. Older events cannot renew the connection timer.
+
+A browser may automatically reconnect a dropped stream. A refused subscription may instead close permanently. The client reopens closed subscriptions with a delay doubling from one second up to 15 seconds. Eight seconds without a current event triggers the same recovery. These are browser timers, subject to background-tab throttling. A paused crew cannot accept a stale offer. A fresh event is required to resume after stream failure, and an uncertain write still needs explicit acknowledgment. Session changes, page exit, offline mode and resource switches close the old stream and cancel timers. Recovery never sends a mutation.
+
 ### Startup and recovery · 23 December
 
 The map and initial workspace state must load before any commands are available. Each read has an eight-second deadline. Startup failure presents an explicit retry. A follow-up read after a command may time out while the event stream continues. A newer snapshot from the same session remains usable. Otherwise the UI pauses actions until a fresh snapshot arrives. An uncertain command still needs explicit acknowledgment and is never automatically replayed. Page exit invalidates pending callbacks. The [browser checks](V6_PROGRESS.md) cover both intact and damaged acceptance replies.
