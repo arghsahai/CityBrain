@@ -70,3 +70,5 @@
 @media (max-width:389px) {
  .sheet{bottom:calc(40px + env(safe-area-inset-bottom))}
 }
+
+.map-tag:not(.connected) .dot{background:#c68014}

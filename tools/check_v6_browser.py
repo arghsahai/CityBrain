@@ -37,9 +37,9 @@ async def confirm_incident(crew, coordinator, diagnostic, timeout=90000):
 
 
 @contextmanager
-def service(speed=5,offer=600,*,manual=False,traffic=None,priority=False):
+def service(speed=5,offer=600,*,manual=False,traffic=None,priority=False,server_factory=make_server):
  with tempfile.TemporaryDirectory(prefix='v6-browser-') as d:
-  c=Coordinator(PilotGraph(),Path(d)/'test.sqlite',offer_seconds=offer);sim=Simulation(c,d,speed=speed,traffic=traffic,priority=priority);server=make_server(c,0);t=threading.Thread(target=server.serve_forever,daemon=True)
+  c=Coordinator(PilotGraph(),Path(d)/'test.sqlite',offer_seconds=offer);sim=Simulation(c,d,speed=speed,traffic=traffic,priority=priority);server=server_factory(c,0);t=threading.Thread(target=server.serve_forever,daemon=True)
   try:
    sim.start(background=not manual);t.start();yield c,sim,f'http://127.0.0.1:{server.server_port}'
   finally:

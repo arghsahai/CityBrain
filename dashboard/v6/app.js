@@ -52,14 +52,15 @@ function showNotice(){
 }
 async function write(path,body){if(!writable())return;busy=true;error='';const g=generation;render();let authoritative=false;try{const response=await fetch('/api/v6/'+path,{method:'POST',headers:{'Content-Type':'application/json','X-CityBrain-Test':'local-only','X-CityBrain-Session':state.session_id},body:JSON.stringify(body),signal:AbortSignal.timeout(8000)});const result=await response.json();if(g!==generation)return;const object=result&&typeof result==='object'&&!Array.isArray(result);if(object&&result.error==='TEST_SESSION_CHANGED'){replacementSession();return;}if(!response.ok){authoritative=response.status>=400&&response.status<500&&object&&typeof result.error==='string';throw new Error(texts[result?.error]||'That action could not be completed. Check the latest TEST state.');}if(path==='hospital'){if(!object||result.applied!==true||result.action!==body.action||!Number.isInteger(result.version))throw new Error('Unconfirmed hospital action');}else if(!object||typeof result.id!=='string'||!/^[a-f0-9]{24}$/.test(result.id)||typeof result.command!=='string'||!Array.isArray(result.coordinates)||result.coordinates.length!==2||!result.coordinates.every(Number.isFinite)||!['REPORTED','QUEUED','OFFERED','UNAVAILABLE','STARTING','EN_ROUTE','ARRIVAL_DETECTED','AT_INCIDENT','REQUESTED','NO_CAPACITY','AT_HOSPITAL','COMPLETED','FAILED'].includes(result.state)||(path==='report'&&result.report_command!==body.command)||(['action','assessment'].includes(path)&&result.id!==body.mission))throw new Error('Unconfirmed mutation response');authoritative=true;if(path==='report')missionId=result.id;await refresh();if(g===generation)return result;}catch(e){if(g!==generation)return;if(authoritative)error=e.message;else{uncertain=true;refreshed=false;await refresh();}}finally{if(g===generation){busy=false;render();}}}
 function replacementSession(){sessionChanged=true;generation++;locationRequest++;closeStream();online=false;busy=false;uncertain=false;refreshed=false;error='';state=null;pin=null;confirmed=false;missionId=null;command=null;resetAssessment();view=null;fitMission=null;pointers.clear();drag=null;pinch=null;lastHTML='';lastNotice='';lastScene='';$('#fallback').replaceChildren();render();}
-function apply(s,lookup=null){
+function apply(s,lookup=null,live=false){
  if(sessionChanged||!navigator.onLine)return;
  if(state&&s.session_id!==state.session_id){replacementSession();return;}
  // A command binding is permanent in this session. A slow lookup may recover
  // a coalesced report without replacing newer live positions or the clock.
  const stale=state&&s.version<state.version;
  if(!stale){
-  state=s;online=true;scopePending=false;
+  if(live)waitingForStream=false;
+  state=s;online=!waitingForStream;scopePending=false;
   if(uncertain)refreshed=true;
  }
  if(!missionId&&command){
@@ -90,7 +91,7 @@ async function refresh(){
  }
 }
 function workspaceQuery(){return '?workspace='+role+'&ambulance='+encodeURIComponent(ambulance)+'&facility='+encodeURIComponent(facility);}
-addEventListener('offline',()=>{closeStream();online=false;render();});
+addEventListener('offline',()=>{closeStream();online=false;render();draw();});
 async function reconnect(){
  if(sessionChanged)return;
  if(!state)return openWorkspace();
@@ -99,36 +100,58 @@ async function reconnect(){
  if(g===generation)connect();
 }
 addEventListener('online',reconnect);
-let retryTimer=null,retryDelay=1000;
+let streamTimer=null,retryDelay=1000,waitingForStream=false;
 function closeStream(){
- clearTimeout(retryTimer);
+ clearTimeout(streamTimer);
  stream?.close();
  stream=null;
  retryDelay=1000;
 }
 function connect(){
- clearTimeout(retryTimer);
+ clearTimeout(streamTimer);
  stream?.close();
  if(sessionChanged||!navigator.onLine||!state)return;
  const g=generation,source=new EventSource('/api/v6/events'+workspaceQuery());
  stream=source;
  const current=()=>g===generation&&stream===source;
+ const pause=()=>{
+  waitingForStream=true;
+  online=false;
+  render();draw();
+ };
+ const retry=()=>{
+  if(!current())return;
+  clearTimeout(streamTimer);
+  source.close();
+  pause();
+  streamTimer=setTimeout(()=>{if(current())connect();},retryDelay);
+  retryDelay=Math.min(15000,retryDelay*2);
+ };
+ // The server sends a full snapshot every second even on a paused clock.
+ // A silent socket can otherwise leave an expired offer actionable indefinitely.
+ const watch=()=>{
+  clearTimeout(streamTimer);
+  streamTimer=setTimeout(retry,8000);
+ };
+ watch();
  source.onmessage=e=>{
   if(!current())return;
   try{
-   apply(JSON.parse(e.data));
-   retryDelay=1000;
-  }catch{online=false;render();}
+   const snapshot=JSON.parse(e.data);
+   if(snapshot.session_id===state.session_id&&snapshot.version<state.version)return;
+   apply(snapshot,null,true);
+   if(current()){
+    retryDelay=1000;
+    watch();
+   }
+  }catch{pause();}
  };
  source.onerror=()=>{
   if(!current())return;
-  online=false;render();
-  // Chromium handles transient disconnects while CONNECTING, but closes
-  // permanently after an HTTP refusal. Reopen only that subscription.
-  if(source.readyState===EventSource.CLOSED){
-   retryTimer=setTimeout(()=>{if(current())connect();},retryDelay);
-   retryDelay=Math.min(15000,retryDelay*2);
-  }
+  // Let Chromium retry transient failures. A refusal closes the source
+  // permanently. The watchdog also bounds a stalled native reconnect.
+  if(source.readyState===EventSource.CLOSED)retry();
+  else pause();
  };
 }
 function timeline(m){const levels={OFFERED:1,UNAVAILABLE:1,STARTING:2,EN_ROUTE:3,ARRIVAL_DETECTED:4,AT_INCIDENT:5,FAILED:1};return `<ol class="timeline">${['TEST report received','Ambulance accepted','Ambulance on the way','SUMO arrival detected','Crew confirmed arrival'].map((s,i)=>`<li class="${i<(m.incident_arrival||['REQUESTED','NO_CAPACITY'].includes(m.state)?5:levels[m.state]||1)?'done':''}">${s}</li>`).join('')}</ol>`;}
@@ -140,6 +163,7 @@ function render(){
  document.title=`CityBrain · ${role==='crew'?'Ambulance':role} TEST`;
  document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.pathname===location.pathname));
  $('#connection').textContent=sessionChanged?'TEST session changed · reload needed':opening&&!state?'Connecting…':!online?'Disconnected · actions paused':state?.simulation==='FAILED_SAFE'?'Simulator stopped':`SUMO connected · ×${state?.simulation_speed||1}`;
+ $('.map-tag').classList.toggle('connected',online&&state?.simulation==='RUNNING');
  $('#clock').textContent=state?`· ${state.time.toFixed(1)}s`:'';
  if(state?.simulation==='FAILED_SAFE')error=state.failure;
  let html=handle;panel.className='sheet';
@@ -174,6 +198,8 @@ function render(){
   if(m&&['STARTING','EN_ROUTE','ARRIVAL_DETECTED'].includes(m.state))html=handle+`<p class="eyebrow">${esc(state.fleet[ambulance].name)} · TEST crew</p>`;
   if(scopePending){
    html+='<h1>Waiting for crew data…</h1><p role="status">The selected ambulance’s current assignment will appear when connected.</p>';
+  }else if(!online&&state.simulation==='RUNNING'&&(!m||m.state==='OFFERED')){
+   html+='<h1>Waiting for live dispatch</h1><p role="status">Checking the latest assignment. Offers may have changed.</p>';
   }else if(!m){
    const unit=state.fleet[ambulance];
    const arrived=unit?.source==='SUMO_ARRIVED_ENDPOINT';
@@ -321,7 +347,10 @@ function padding(){
 function camera(points,maxZoom=16){const pad=padding(),w=innerWidth,h=innerHeight;const xy=points.map(p=>[(p[0]+180)/360,(1-Math.log(Math.tan(p[1]*Math.PI/180)+1/Math.cos(p[1]*Math.PI/180))/Math.PI)/2]);const xs=xy.map(p=>p[0]),ys=xy.map(p=>p[1]);const lo=[Math.min(...xs),Math.min(...ys)],hi=[Math.max(...xs),Math.max(...ys)];const scale=Math.min(512*2**maxZoom,Math.max(1,w-pad.left-pad.right)/Math.max(hi[0]-lo[0],1e-12),Math.max(1,h-pad.top-pad.bottom)/Math.max(hi[1]-lo[1],1e-12));const x=(lo[0]+hi[0])/2+(pad.right-pad.left)/2/scale,y=(lo[1]+hi[1])/2+(pad.bottom-pad.top)/2/scale;return {center:[x*360-180,Math.atan(Math.sinh(Math.PI*(1-2*y)))*180/Math.PI],zoom:Math.log2(scale/512),padding:0};}
 function focus(p){if(!state||!geo||sessionChanged)return;view=camera([p],15.7);draw();}
 function fit(points){if(points.length)view=camera(points,15.7);}
-function features(){const m=role==='crew'?crewMission():role==='citizen'?active():role==='control'?monitored():incoming();const route=state.simulation==='FAILED_SAFE'||(role==='citizen'&&m?.incident_arrival)||m?.state==='REQUESTED'?null:m?.route||m?.offer?.route;const points=[];if(role==='citizen'){if(m)points.push({id:'incident',p:m.coordinates,type:'incident',label:'Reported TEST incident'});else if(pin)points.push({id:'pin',p:pin,type:'incident',label:'Selected TEST incident'});if(m?.ambulance&&!m.incident_arrival){const a=state.fleet[m.ambulance];points.push({id:a.id,p:a.position.coordinates,type:'ambulance',label:a.name});}}
+function features(){
+ let m=role==='crew'?crewMission():role==='citizen'?active():role==='control'?monitored():incoming();
+ if(role==='crew'&&!online&&m?.state==='OFFERED')m=null;
+ const route=state.simulation==='FAILED_SAFE'||(role==='citizen'&&m?.incident_arrival)||m?.state==='REQUESTED'?null:m?.route||m?.offer?.route;const points=[];if(role==='citizen'){if(m)points.push({id:'incident',p:m.coordinates,type:'incident',label:'Reported TEST incident'});else if(pin)points.push({id:'pin',p:pin,type:'incident',label:'Selected TEST incident'});if(m?.ambulance&&!m.incident_arrival){const a=state.fleet[m.ambulance];points.push({id:a.id,p:a.position.coordinates,type:'ambulance',label:a.name});}}
  else{for(const a of Object.values(state?.fleet||{}))if(role!=='crew'||a.id===ambulance)points.push({id:a.id,p:a.position.coordinates,type:'ambulance',label:a.name});if(m)points.unshift({id:'incident',p:m.coordinates,type:'incident',label:'Reported TEST incident'});}
  if(role==='crew'&&m?.state==='AT_INCIDENT')for(const f of m.assessment?.recommendations?.candidates||[])points.push({id:f.id,p:f.position.coordinates,type:'hospital',label:f.name});
  const dest=role==='hospital'?state.facilities[facility]:m?.transport?state.facilities[m.transport.facility]:role==='control'&&m?.leg==='hospital'?Object.values(state.facilities).find(f=>f.position.edge===m.end.edge&&f.position.fraction===m.end.fraction):null;

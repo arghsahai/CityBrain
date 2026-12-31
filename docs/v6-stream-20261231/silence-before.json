@@ -1,0 +1,8 @@
+{
+  "retry": false,
+  "stale_action": true,
+  "paused": false,
+  "server_time": 11.0,
+  "writes": [],
+  "errors": []
+}

@@ -2,6 +2,12 @@
 
 **Standing authorization, 18 December 2026.** [Owner instruction](V6_USER_AUTHORIZATION_20261218.md) supersedes all earlier intermediate approval holds below, including the 9 and 15 December scopes. Continue from the earliest unfinished M1–M5 requirement with independent verification. Personal testing remains pending. Neither Mac execution nor production readiness is established.
 
+## M1-RECOVERY-006 · 31 December · Pause on silent subscriptions
+
+From verified adeb28eba83de6e328bcdd73dc4e97bd9b5ec95d. A test server sent one actual snapshot and held the socket open. SUMO reassigned the incident to Ambulance 2 at expiry. [Before](v6-stream-20261231/silence-before.json), the first crew still saw [the old offer and a live connection](v6-stream-20261231/silence-before.png). No acceptance was sent.
+
+dashboard/v6/app.js pauses actions after eight seconds without a current event, closes the stalled stream and waits for fresh live state. dashboard/v6/style.css marks the connection amber. [The regression](v6-stream-20261231/silence-final.json) in tools/check_v6_silence_browser.py used the loopback server fixture in tools/check_v6_browser.py. It verified [no stale action or route](v6-stream-20261231/silence-final.png), [the correct replacement offer with nine seconds left](v6-stream-20261231/reassigned.png) and no automatic writes. The refusal case also passed again. Next verify incomplete event data cannot be mistaken for a genuine server restart.
+
 ## M1-RECOVERY-005 · 31 December · Reopen refused streams
 
 Clean Cloud head 4d06f185820624f6ea0e4ce1ae36bc5b24463b7a. No fresh repository review comments or M3-QA-001 timeout artifacts found. A single simulated HTTP 503 on each initial event subscription left [all four tabs disconnected](v6-stream-20261231/subscription-before.json). Chromium made no further attempt. The [crew missed an offer](v6-stream-20261231/crew-before.png).
